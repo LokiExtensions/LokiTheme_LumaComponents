@@ -5,6 +5,7 @@ namespace LokiTheme\LumaComponents\Config;
 
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\View\DesignInterface;
+use Magento\Store\Model\ScopeInterface;
 
 class ThemeConfig
 {
@@ -16,7 +17,10 @@ class ThemeConfig
 
     public function getThemes(): array
     {
-        $themeNames = trim($this->scopeConfig->getValue('LokiTheme_LumaComponents/general/themes'), " \f\n\r\t\v\x00");
+        $themeNames = trim(
+            $this->scopeConfig->getValue('LokiTheme_LumaComponents/general/themes', ScopeInterface::SCOPE_STORE),
+            " \f\n\r\t\v\x00"
+        );
         if (empty($themeNames)) {
             return [];
         }
