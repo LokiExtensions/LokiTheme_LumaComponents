@@ -18,3 +18,4 @@ Removing the legacy JavaScript runtime also removes the native Knockout checkout
 - `magento/module-msrp` is optional. Its replacement is only applied when the module renders its own price template.
 - `yireo/magento2-csp-utilities`, already required by Loki Checkout, is declared and gated, because inline scripts are allowed through it under an enforced Content Security Policy.
 - Catalog, Directory, Quote, Tax and Theme are declared because replacement templates and their view model use them.
+- Checkout and Customer are declared for the account and cart replacements. `magento/module-re-captcha-ui` is optional and only used when reCAPTCHA renders.

@@ -47,7 +47,14 @@ class ReplacementConfigTest extends TestCase
     public function testRequiredModulesCoverCompanionsAndLayoutDependencies(): void
     {
         self::assertSame(
-            ['Loki_Base', 'LokiCheckout_Core', 'LokiCheckout_Luma', 'Magento_Swatches', 'Yireo_CspUtilities'],
+            [
+                'Loki_Base',
+                'LokiCheckout_Core',
+                'LokiCheckout_Csp',
+                'LokiCheckout_Luma',
+                'Magento_Swatches',
+                'Yireo_CspUtilities',
+            ],
             ReplacementConfig::REQUIRED_MODULES
         );
     }

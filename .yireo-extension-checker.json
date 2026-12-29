@@ -10,6 +10,13 @@
         "loki/magento2-base",
         "Magento_Msrp",
         "magento/module-msrp",
-        "mage-os/module-msrp"
+        "mage-os/module-msrp",
+        "LokiCheckout_Csp",
+        "loki-checkout/magento2-csp",
+        "Yireo_PageCacheCspNonceRegenerator",
+        "yireo/magento2-page-cache-csp-nonce-regenerator",
+        "Magento_ReCaptchaUi",
+        "magento/module-re-captcha-ui",
+        "mage-os/module-re-captcha-ui"
     ]
 }

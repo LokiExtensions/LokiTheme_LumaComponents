@@ -10,6 +10,7 @@ class ReplacementConfig
     public const REQUIRED_MODULES = [
         'Loki_Base',
         'LokiCheckout_Core',
+        'LokiCheckout_Csp',
         'LokiCheckout_Luma',
         'Magento_Swatches',
         'Yireo_CspUtilities',

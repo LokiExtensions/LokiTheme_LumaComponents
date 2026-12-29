@@ -4,10 +4,13 @@
         <sequence>
             <module name="Loki_Base"/>
             <module name="LokiCheckout_Core"/>
+            <module name="LokiCheckout_Csp"/>
             <module name="LokiCheckout_Luma"/>
             <module name="Magento_Backend"/>
             <module name="Magento_Catalog"/>
+            <module name="Magento_Checkout"/>
             <module name="Magento_Csp"/>
+            <module name="Magento_Customer"/>
             <module name="Magento_Directory"/>
             <module name="Magento_Quote"/>
             <module name="Magento_Store"/>
@@ -15,6 +18,7 @@
             <module name="Magento_Tax"/>
             <module name="Magento_Theme"/>
             <module name="Yireo_CspUtilities"/>
+            <module name="Yireo_PageCacheCspNonceRegenerator"/>
         </sequence>
     </module>
 </config>
