@@ -15,6 +15,7 @@ The module removes RequireJS, jQuery widgets and Knockout from Luma based themes
 - The price popup and the fullscreen gallery viewer are native `<dialog>` elements.
 - Recently viewed and compared product ids are kept in `localStorage` per origin. Product data is read from the anonymous `products-render-info` REST endpoint of the current store, so no product data is cached in the browser.
 - Upsell shuffling is not replaced, because only Adobe Commerce target rules enable it.
+- Cart and wishlist reconfigure pages include the product layout through an update handle, which adds no `loki_theme_` handle. Their own layout files include the replaced product layout, and the cart page also replaces the update button template and removes the core RequireJS files from its head.
 - Search suggestions use a `<datalist>`, not a custom dropdown.
 
 ## Consequences
