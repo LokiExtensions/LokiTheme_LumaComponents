@@ -5,7 +5,6 @@ namespace LokiTheme\LumaComponents\Test\Unit\Observer;
 
 use LokiTheme\LumaComponents\Config\ActivationConfig;
 use LokiTheme\LumaComponents\Observer\AddAlpineComponents;
-use LokiTheme\LumaComponents\Observer\AddJsComponents;
 use Magento\Framework\App\State;
 use Magento\Framework\DataObject;
 use Magento\Framework\Event;
@@ -15,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 
 class ComponentObserversTest extends TestCase
 {
-    public function testInactiveContractPreventsBothComponentModifiers(): void
+    public function testInactiveContractPreventsTheComponentModifier(): void
     {
         $activation = $this->createMock(ActivationConfig::class);
         $activation->method('isActive')->willReturn(false);
@@ -25,7 +24,6 @@ class ComponentObserversTest extends TestCase
         $observer->expects(self::never())->method('getEvent');
 
         (new AddAlpineComponents($activation, $state))->execute($observer);
-        (new AddJsComponents($activation))->execute($observer);
     }
 
     public function testActiveContractAddsComponentsOnlyToConfiguredBlock(): void
@@ -41,10 +39,8 @@ class ComponentObserversTest extends TestCase
         $definitions = ['other' => 'OtherComponent', 'disabled' => false, 'form.subscribe' => 'LumaNewsletter'];
 
         (new AddAlpineComponents($activation, $state, $definitions))->execute($observer);
-        (new AddJsComponents($activation, $definitions))->execute($observer);
 
         self::assertStringContainsString('x-data="LumaNewsletter"', $transport->getHtml());
-        self::assertStringContainsString('data-js-component="LumaNewsletter"', $transport->getHtml());
         self::assertStringContainsString('id="form-subscribe"', $transport->getHtml());
         self::assertStringContainsString('x-title="form-subscribe"', $transport->getHtml());
         self::assertStringNotContainsString('OtherComponent', $transport->getHtml());
@@ -69,7 +65,7 @@ class ComponentObserversTest extends TestCase
         $transport = $this->render('title', "\n<h1 class=\"a\"><b></b></h1>\n");
 
         self::assertSame(
-            "\n<h1 data-js-component=\"Title\" x-data=\"Title\" id=\"title\" class=\"a\"><b></b></h1>\n",
+            "\n<h1 x-data=\"Title\" id=\"title\" class=\"a\"><b></b></h1>\n",
             $transport->getHtml()
         );
     }
@@ -85,7 +81,6 @@ class ComponentObserversTest extends TestCase
         $state = $this->createMock(State::class);
 
         (new AddAlpineComponents($activation, $state, ['title' => 'Title']))->execute($observer);
-        (new AddJsComponents($activation, ['title' => 'Title']))->execute($observer);
 
         return $transport;
     }

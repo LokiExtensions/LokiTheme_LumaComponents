@@ -23,9 +23,5 @@
             name="LokiTheme_LumaComponents::addAlpineComponents"
             instance="LokiTheme\LumaComponents\Observer\AddAlpineComponents"
         />
-        <observer
-            name="LokiTheme_LumaComponents::addJsComponents"
-            instance="LokiTheme\LumaComponents\Observer\AddJsComponents"
-        />
     </event>
 </config>

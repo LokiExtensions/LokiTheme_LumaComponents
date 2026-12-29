@@ -12,14 +12,6 @@
         </arguments>
     </type>
 
-    <type name="LokiTheme\LumaComponents\Observer\AddJsComponents">
-        <arguments>
-            <argument name="componentDefinitions" xsi:type="array">
-                <item name="category.product.addto.wishlist" xsi:type="string">LumaAddToWishlist</item>
-                <item name="category.product.addto.compare" xsi:type="string">LumaAddToCompare</item>
-            </argument>
-        </arguments>
-    </type>
     <type name="Yireo\CspUtilities\Plugin\AddCspInlineScripts">
         <arguments>
             <argument name="allowedBlocks" xsi:type="array">
