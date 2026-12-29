@@ -1,6 +1,6 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {read, exists} = require('./support/dom.cjs');
+const {page, read, exists} = require('./support/dom.cjs');
 
 const layout = read('layout/loki_theme_default.xml');
 
@@ -18,4 +18,21 @@ test('the success page offers account creation as an ordinary link', () => {
     const template = read('templates/checkout/registration.phtml');
     assert.match(template, /href="<\?= \$escaper->escapeUrl\(\$block->getCreateAccountUrl\(\)\) \?>"/);
     assert.match(template, /getEmailAddress\(\)/);
+});
+
+test('an empty wishlist counter is hidden so no empty parentheses remain', async () => {
+    const {window, document, factories} = page(
+        '<ul><li class="link wishlist"><a>My Wish List <span class="counter qty">1 item</span></a></li></ul>',
+        'script/component/top-links.phtml',
+        w => {w.Alpine.store = () => ({get: async () => ({counter: null})});}
+    );
+    const style = document.createElement('style');
+    style.textContent = read('web/css/catalog.css').match(/\.link\.wishlist \.counter:empty \{[^}]*\}/)?.[0] || '';
+    document.head.append(style);
+    const links = factories.LumaTopLinks();
+    links.$el = document.querySelector('ul');
+    await links.showWishlistText();
+    const counter = document.querySelector('.counter');
+    assert.equal(counter.textContent, '');
+    assert.equal(window.getComputedStyle(counter).display, 'none');
 });

@@ -150,3 +150,6 @@ summary:focus-visible,
     box-shadow: 0 0 0 4px #fff;
     outline: 2px solid #006bb4;
 }
+.link.wishlist .counter:empty {
+    display: none;
+}
