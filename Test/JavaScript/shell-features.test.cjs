@@ -340,3 +340,8 @@ test('optional additional lines inside a required field stay optional', () => {
     assert.equal(document.getElementById('street_1').required, true);
     assert.equal(document.getElementById('street_2').required, false);
 });
+
+test('cart gift options use the core float slot so they cannot cover the order summary', () => {
+    const template = readFileSync(join(root, 'gift-message/cart.phtml'), 'utf8');
+    assert.match(template, /<details class="gift-options cart-gift-item">/);
+});

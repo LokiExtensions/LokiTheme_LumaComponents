@@ -29,7 +29,7 @@ foreach ($config['quoteItemData'] ?? [] as $quoteItem) {
 }
 ?>
 <?php if ($targets): ?>
-    <details class="gift-options">
+    <details class="gift-options cart-gift-item">
         <summary><?= $escaper->escapeHtml(__('Gift options')) ?></summary>
         <?php foreach ($targets as $target): ?>
             <form class="luma-gift-message"
