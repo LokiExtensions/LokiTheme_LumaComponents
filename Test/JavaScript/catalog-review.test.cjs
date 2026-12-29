@@ -75,3 +75,28 @@ test('the image viewer dialog has a translated name', () => {
     assert.equal(dialog().getAttribute('aria-label'), 'Product image viewer');
     assert.match(read('templates/catalog/gallery.phtml'), /data-viewer-text="<\?= \$escaper->escapeHtmlAttr\(__\(/);
 });
+
+test('a focused thumbnail looks different from the selected one', () => {
+    const css = read('web/css/catalog.css');
+    const focus = css.match(/\[data-gallery-thumbnails\] button:focus-visible \{([^}]*)\}/)?.[1] || '';
+    assert.match(focus, /box-shadow:/);
+    assert.match(css.match(/\[data-gallery-thumbnails\] \{([^}]*)\}/)[1], /padding:/);
+});
+
+test('the zoomed image is named, focused and pannable with the arrow keys', () => {
+    const {window, open, dialog} = gallery(photos);
+    open();
+    const viewer = dialog();
+    const stage = viewer.querySelector('.loki-viewer-stage');
+    const image = viewer.querySelector('img');
+    assert.equal(stage.getAttribute('role'), 'group');
+    assert.equal(stage.getAttribute('aria-label'), 'Image, use the arrow keys to pan');
+    viewer.querySelector('.loki-viewer-zoom').click();
+    assert.equal(window.document.activeElement, stage);
+    assert.equal(press(window, stage, 'ArrowRight').defaultPrevented, false);
+    assert.equal(image.getAttribute('src'), '/one-full.jpg');
+    viewer.querySelector('.loki-viewer-zoom').click();
+    assert.equal(press(window, stage, 'ArrowRight').defaultPrevented, true);
+    assert.equal(image.getAttribute('src'), '/two-full.jpg');
+    assert.match(read('templates/catalog/gallery.phtml'), /data-stage-text="<\?= \$escaper->escapeHtmlAttr\(__\(/);
+});

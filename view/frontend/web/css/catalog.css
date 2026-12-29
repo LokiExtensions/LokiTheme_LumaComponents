@@ -19,9 +19,13 @@
     display: flex;
     gap: .5rem;
     overflow-x: auto;
+    padding: 4px;
 }
 [data-gallery-thumbnails] button {
     flex-shrink: 0;
+}
+[data-gallery-thumbnails] button:focus-visible {
+    box-shadow: 0 0 0 4px #005fcc;
 }
 [data-gallery-thumbnails] [aria-pressed="true"] {
     outline: 2px solid currentColor;

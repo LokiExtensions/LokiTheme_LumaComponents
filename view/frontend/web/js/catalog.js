@@ -579,10 +579,18 @@
             dialog.className = 'loki-viewer';
             dialog.setAttribute('aria-label', text(root, 'viewerText', 'Product image viewer'));
             image = document.createElement('img');
-            zoom = button('zoom', '+', () => setZoom(!dialog.classList.contains('loki-zoomed')));
             const stage = document.createElement('div');
+            zoom = button('zoom', '+', () => {
+                const zoomed = !dialog.classList.contains('loki-zoomed');
+                setZoom(zoomed);
+                if (zoomed) {
+                    stage.focus();
+                }
+            });
             stage.className = 'loki-viewer-stage';
             stage.tabIndex = 0;
+            stage.setAttribute('role', 'group');
+            stage.setAttribute('aria-label', text(root, 'stageText', 'Image, use the arrow keys to pan'));
             stage.append(image);
             image.addEventListener('click', () => zoom.click());
             const toolbar = document.createElement('div');
@@ -592,7 +600,7 @@
             dialog.append(toolbar, stage);
             dialog.addEventListener('keydown', event => {
                 const direction = {ArrowRight: 1, ArrowLeft: -1}[event.key];
-                if (direction) {
+                if (direction && !dialog.classList.contains('loki-zoomed')) {
                     event.preventDefault();
                     step(direction);
                 }

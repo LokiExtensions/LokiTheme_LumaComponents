@@ -38,6 +38,7 @@ test('the gallery opens a fullscreen viewer with navigation and zoom, and keeps 
     button('Zoom').click();
     assert.equal(dialog.classList.contains('loki-zoomed'), true);
     assert.equal(button('Zoom').getAttribute('aria-pressed'), 'true');
+    button('Zoom').click();
     dialog.dispatchEvent(new window.KeyboardEvent('keydown', {key: 'ArrowLeft', bubbles: true}));
     assert.equal(image.getAttribute('src'), '/one-full.jpg');
     assert.equal(dialog.classList.contains('loki-zoomed'), false);

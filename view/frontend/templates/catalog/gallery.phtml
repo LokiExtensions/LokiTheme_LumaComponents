@@ -6,6 +6,7 @@ $mainImage = $block->getViewModel()->getMainProductImage();
 ?>
 <div class="loki-gallery" data-loki-gallery="<?= $escaper->escapeHtmlAttr($images) ?>"
      data-viewer-text="<?= $escaper->escapeHtmlAttr(__('Product image viewer')) ?>"
+     data-stage-text="<?= $escaper->escapeHtmlAttr(__('Image, use the arrow keys to pan')) ?>"
      data-close-text="<?= $escaper->escapeHtmlAttr(__('Close')) ?>"
      data-zoom-text="<?= $escaper->escapeHtmlAttr(__('Zoom')) ?>"
      data-next-text="<?= $escaper->escapeHtmlAttr(__('Next')) ?>"
