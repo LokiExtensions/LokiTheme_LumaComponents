@@ -147,6 +147,7 @@ declare(strict_types=1);
                 store.data = {};
                 let generation = 0;
                 const pending = new Map();
+                let batch;
                 const endpoint = '<?= $escaper->escapeJs($block->getUrl('customer/section/load')) ?>';
                 const cacheKey = 'luma-private:' + endpoint;
                 const signature = () => {
@@ -181,10 +182,11 @@ declare(strict_types=1);
                         sessionStorage.setItem(cacheKey, JSON.stringify({signature: context, data: store.data}));
                     } catch {}
                 };
-                const notify = () => {
+                const notify = sections => {
                     if (typeof localStorage === 'undefined') return;
                     try {
-                        localStorage.setItem('luma-private-invalidation', Date.now() + ':' + Math.random());
+                        const value = JSON.stringify({at: Date.now() + ':' + Math.random(), sections});
+                        localStorage.setItem('luma-private-invalidation', value);
                     } catch {}
                 };
                 store.revalidate = () => {
@@ -193,6 +195,7 @@ declare(strict_types=1);
                         context = next;
                         generation++;
                         pending.clear();
+                        batch = undefined;
                         store.data = {};
                         store.save();
                         notify();
@@ -208,6 +211,7 @@ declare(strict_types=1);
                 store.reset = () => {
                     generation++;
                     pending.clear();
+                    batch = undefined;
                     originalReset();
                     store.save();
                     notify();
@@ -215,20 +219,21 @@ declare(strict_types=1);
                 store.invalidateSections = names => {
                     generation++;
                     pending.clear();
+                    batch = undefined;
                     names.forEach(name => {delete store.data[name];});
                     store.save();
-                    notify();
+                    notify(names);
                 };
                 load();
-                store.refresh = (sections = 'customer,cart,wishlist,messages', force = false) => {
+                const send = queued => {
+                    if (batch === queued) batch = undefined;
                     store.revalidate();
-                    const names = Array.isArray(sections) ? sections.join(',') : sections;
-                    if (pending.has(names)) return pending.get(names);
                     const current = generation;
                     const url = new URL(endpoint, location.href);
-                    url.searchParams.set('sections', names);
-                    if (force) url.searchParams.set('force_new_section_timestamp', 'true');
-                    const request = fetch(url, {
+                    url.searchParams.set('sections', queued.names.join(','));
+                    if (queued.force) url.searchParams.set('force_new_section_timestamp', 'true');
+
+                    return fetch(url, {
                         credentials: 'same-origin',
                         headers: {'X-Requested-With': 'XMLHttpRequest'}
                     }).then(response => {
@@ -239,21 +244,49 @@ declare(strict_types=1);
                         if (current !== generation) return;
                         store.data = Object.assign({}, store.data, data);
                         store.save();
-                    }).finally(() => {
-                        if (current === generation) pending.delete(names);
+                    }).finally(() => queued.names.forEach(name => {
+                        if (pending.get(name) === queued.promise) pending.delete(name);
+                    }));
+                };
+                store.refresh = (sections = 'customer,cart,wishlist,messages', force = false) => {
+                    store.revalidate();
+                    const names = Array.isArray(sections) ? sections : sections.split(',');
+                    names.filter(name => !pending.has(name)).forEach(name => {
+                        if (!batch) {
+                            const queued = {names: [], force: false};
+                            queued.promise = Promise.resolve().then(() => send(queued));
+                            batch = queued;
+                        }
+                        batch.names.push(name);
+                        batch.force = batch.force || force;
+                        pending.set(name, batch.promise);
                     });
-                    pending.set(names, request);
-                    return request;
+
+                    return Promise.all(new Set(names.map(name => pending.get(name))));
                 };
                 window.addEventListener('storage', event => {
                     if (event.key !== 'mage-cache-storage' && event.key !== 'luma-private-invalidation') return;
+                    let named;
+                    try {
+                        if (event.key === 'luma-private-invalidation') named = JSON.parse(event.newValue).sections;
+                    } catch {}
+                    const used = [...Object.keys(store.data), ...pending.keys()];
                     generation++;
                     pending.clear();
+                    batch = undefined;
                     context = signature();
+                    if (Array.isArray(named)) {
+                        const stale = named.filter(name => used.includes(name));
+                        stale.forEach(name => {delete store.data[name];});
+                        store.save();
+                        if (stale.length) store.refresh(stale).catch(() => {});
+                        return;
+                    }
                     store.data = {};
                     store.save();
                     if (event.key === 'luma-private-invalidation') {
-                        store.refresh().catch(() => {});
+                        const defaults = ['customer', 'cart', 'wishlist', 'messages'];
+                        store.refresh([...new Set([...defaults, ...used])]).catch(() => {});
                     }
                 });
             },

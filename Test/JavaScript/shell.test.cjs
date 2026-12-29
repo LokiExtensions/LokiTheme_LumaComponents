@@ -176,6 +176,7 @@ test('private section response started before logout cannot restore cleared cust
     const store = {data: {customer: {fullname: 'Before'}}, save() {}, reset() {this.data = {};}};
     c.installPrivacy(store);
     const request = store.refresh();
+    await new Promise(resolve => setImmediate(resolve));
     store.reset();
     resolveResponse({ok: true, json: async () => ({customer: {fullname: 'Stale'}})});
     await request;
@@ -305,6 +306,7 @@ test('a cookie context change discards an already pending section response', asy
     const store = {data: {}, reset() {this.data = {};}};
     c.installPrivacy(store);
     const pending = store.refresh('customer');
+    await new Promise(resolve => setImmediate(resolve));
     version = 'after';
     respond({ok: true, json: async () => ({customer: {fullname: 'Stale'}})});
     await pending;
