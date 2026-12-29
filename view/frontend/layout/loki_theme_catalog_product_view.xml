@@ -1,13 +1,18 @@
 <?xml version="1.0"?>
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:View/Layout:etc/page_configuration.xsd">
     <body>
-        <referenceBlock name="loki.script.component">
-            <block
-                name="loki.script.component.product.addtocart"
-                template="LokiTheme_LumaComponents::script/component/product/addtocart.phtml"/>
-            <block
-                name="loki.script.component.tabs"
-                template="LokiTheme_LumaComponents::script/component/tabs.phtml"/>
+        <referenceBlock name="product.info.media.image" template="LokiTheme_LumaComponents::catalog/gallery.phtml"/>
+        <referenceBlock name="product.info.options" template="LokiTheme_LumaComponents::catalog/options.phtml"/>
+        <referenceBlock name="product.info.options.date" template="LokiTheme_LumaComponents::catalog/date.phtml"/>
+        <referenceBlock name="product.info.options.swatches" remove="true"/>
+        <referenceBlock name="product.info.options.configurable" remove="false" template="LokiTheme_LumaComponents::catalog/configurable.phtml"/>
+        <referenceBlock name="product.info.bundle.options" template="LokiTheme_LumaComponents::catalog/bundle.phtml"/>
+        <referenceBlock name="bundle.summary" template="LokiTheme_LumaComponents::catalog/bundle-summary.phtml"/>
+        <referenceBlock name="product.info.downloadable.options" template="LokiTheme_LumaComponents::catalog/downloadable.phtml"/>
+        <referenceBlock name="breadcrumbs" template="LokiTheme_LumaComponents::catalog/breadcrumbs.phtml"/>
+        <referenceBlock name="product.info.options.configurable">
+            <block class="Magento\Swatches\Block\Product\Renderer\Configurable" name="loki.swatch.config"
+                   as="swatch_config"/>
         </referenceBlock>
     </body>
 </page>

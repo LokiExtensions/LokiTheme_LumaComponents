@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+use Magento\Catalog\ViewModel\Product\Breadcrumbs;
+use Magento\Framework\Escaper;
+use Magento\Theme\Block\Html\Breadcrumbs as BreadcrumbsBlock;
+
+/** @var BreadcrumbsBlock $block */
+/** @var Escaper $escaper */
+
+/** @var Breadcrumbs $viewModel */
+$viewModel = $block->getData('viewModel');
+?>
+<nav class="breadcrumbs" data-loki-breadcrumbs aria-label="<?= $escaper->escapeHtmlAttr(__('Breadcrumb')) ?>">
+    <ul class="items">
+        <li class="item home">
+            <a href="<?= $escaper->escapeUrl($block->getBaseUrl()) ?>"><?= $escaper->escapeHtml(__('Home')) ?></a>
+        </li>
+        <li class="item product">
+            <strong aria-current="page"><?= $escaper->escapeHtml($viewModel->getProductName()) ?></strong>
+        </li>
+    </ul>
+</nav>

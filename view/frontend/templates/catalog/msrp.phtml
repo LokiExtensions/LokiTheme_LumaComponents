@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+use Magento\Framework\Escaper;
+use Magento\Framework\Pricing\Render;
+use Magento\Msrp\Block\Popup;
+use Magento\Msrp\Pricing\Render\PriceBox;
+
+/** @var PriceBox $block */
+/** @var Escaper $escaper */
+
+$priceType = $block->getPrice();
+$product = $block->getSaleableItem();
+$amount = $block->getMsrpPriceCalculator()->getMsrpPriceValue($product);
+$msrpPrice = $block->renderAmount(
+    $priceType->getCustomAmount($amount),
+    [
+        'price_id' => $block->getPriceId() ?: 'old-price-' . $product->getId(),
+        'include_container' => false,
+        'skip_adjustments' => true
+    ]
+);
+?>
+<?php if ($amount): ?>
+    <span class="old-price map-old-price"><?= /* @noEscape */ $msrpPrice ?></span>
+<?php endif; ?>
+<?php if ($priceType->isShowPriceOnGesture()): ?>
+    <details class="loki-msrp">
+        <summary class="action map-show-info"><?= $escaper->escapeHtml(__('Click for price')) ?></summary>
+        <span class="label"><?= $escaper->escapeHtml(__('Actual Price')) ?></span>
+        <?= /* @noEscape */ $block->getRealPriceHtml() ?>
+    </details>
+<?php else: ?>
+    <span class="msrp-message"><?= $escaper->escapeHtml($priceType->getMsrpPriceMessage()) ?></span>
+<?php endif; ?>
+<?php if ($block->getZone() === Render::ZONE_ITEM_VIEW): ?>
+    <details class="loki-msrp">
+        <summary class="action map-show-info"><?= $escaper->escapeHtml(__("What's this?")) ?></summary>
+        <div class="map-help-text">
+            <?= /* @noEscape */ $block->getLayout()->createBlock(Popup::class)->getExplanationMessageWhatsThis() ?>
+        </div>
+    </details>
+<?php endif; ?>

@@ -1,0 +1,31 @@
+<?php
+declare(strict_types=1);
+
+$product = $block->getProduct();
+?>
+<?php if ($product->isSaleable()): ?>
+    <?php
+    $swatchBlock = $block->getChildBlock('swatch_config');
+    $swatchConfig = $swatchBlock ? $swatchBlock->setProduct($product)->getJsonSwatchConfig() : '{}';
+    ?>
+    <div data-loki-configurable="<?= $escaper->escapeHtmlAttr($block->getJsonConfig()) ?>"
+         data-loki-swatches="<?= $escaper->escapeHtmlAttr($swatchConfig) ?>"
+         data-tier-text="<?= $escaper->escapeHtmlAttr(__('Buy %1 for %2 each', '%1', '%2')) ?>"
+         data-currency="<?= $escaper->escapeHtmlAttr($product->getStore()->getCurrentCurrencyCode()) ?>">
+        <?php foreach ($block->getAllowAttributes() as $attribute): ?>
+            <?php $id = (int) $attribute->getAttributeId() ?>
+            <div class="field configurable required">
+                <label class="label" for="attribute<?= (int) $id ?>">
+                    <span><?= $escaper->escapeHtml($attribute->getProductAttribute()->getStoreLabel()) ?></span>
+                </label>
+                <div class="control">
+                    <select required name="super_attribute[<?= (int) $id ?>]" id="attribute<?= (int) $id ?>"
+                            class="super-attribute-select">
+                        <option value=""><?= $escaper->escapeHtml(__('Choose an Option...')) ?></option>
+                    </select>
+                </div>
+            </div>
+        <?php endforeach; ?>
+        <ul class="prices-tier items" data-loki-tier-prices aria-live="polite"></ul>
+    </div>
+<?php endif; ?>

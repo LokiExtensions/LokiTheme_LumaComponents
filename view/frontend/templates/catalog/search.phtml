@@ -1,0 +1,40 @@
+<?php
+declare(strict_types=1);
+
+$configProvider = $block->getData('configProvider');
+$helper = $configProvider->getSearchHelperData();
+$additionalData = $block->getData('additionalSearchFormData');
+?>
+<div class="block block-search">
+    <div class="block block-content">
+        <form class="form minisearch" id="search_mini_form" method="get" data-loki-search
+              data-suggest-url="<?= $escaper->escapeUrl($helper->getSuggestUrl()) ?>"
+              data-min-length="<?= (int) $helper->getMinQueryLength() ?>"
+              action="<?= $escaper->escapeUrl($helper->getResultUrl()) ?>">
+            <?php foreach ($additionalData ? $additionalData->getFormData() : [] as $param): ?>
+                <input type="hidden" name="<?= $escaper->escapeHtmlAttr($param['name']) ?>"
+                       value="<?= $escaper->escapeHtmlAttr($param['value']) ?>">
+            <?php endforeach; ?>
+            <div class="field search">
+                <label class="label" for="search"><span><?= $escaper->escapeHtml(__('Search')) ?></span></label>
+                <div class="control">
+                    <input id="search" type="search"
+                           name="<?= $escaper->escapeHtmlAttr($helper->getQueryParamName()) ?>"
+                           value="<?= /* @noEscape */ $helper->getEscapedQueryText() ?>"
+                           list="loki-search-suggestions"
+                           class="input-text" required autocomplete="off"
+                           minlength="<?= (int) $helper->getMinQueryLength() ?>"
+                           maxlength="<?= (int) $helper->getMaxQueryLength() ?>"
+                           placeholder="<?= $escaper->escapeHtmlAttr(__('Search entire store here...')) ?>">
+                    <datalist id="loki-search-suggestions"></datalist>
+                    <?= $block->getChildHtml() ?>
+                </div>
+            </div>
+            <div class="actions">
+                <button type="submit" class="action search">
+                    <span><?= $escaper->escapeHtml(__('Search')) ?></span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

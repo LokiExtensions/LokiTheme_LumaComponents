@@ -1,0 +1,18 @@
+<?php
+declare(strict_types=1);
+?>
+<?php if ($block->getProduct()->isSaleable() && $block->hasOptions()): ?>
+    <div id="bundleSummary" class="block-bundle-summary">
+        <div class="title"><strong><?= $escaper->escapeHtml(__('Your Customization')) ?></strong></div>
+        <div class="content">
+            <div class="bundle-info">
+                <strong class="product name"><?= $escaper->escapeHtml($block->getProduct()->getName()) ?></strong>
+                <?= $block->getChildHtml() ?>
+            </div>
+            <div class="bundle-summary">
+                <strong class="subtitle"><?= $escaper->escapeHtml(__('Summary')) ?></strong>
+                <ul data-loki-bundle-summary class="bundle items" aria-live="polite"></ul>
+            </div>
+        </div>
+    </div>
+<?php endif; ?>

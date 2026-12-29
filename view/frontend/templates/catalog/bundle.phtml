@@ -1,0 +1,20 @@
+<?php
+declare(strict_types=1);
+
+$product = $block->getProduct();
+?>
+<?php if ($product->isSaleable()): ?>
+    <fieldset class="fieldset fieldset-bundle-options"
+              data-loki-bundle="<?= $escaper->escapeHtmlAttr($block->getJsonConfig()) ?>"
+              data-currency="<?= $escaper->escapeHtmlAttr($product->getStore()->getCurrentCurrencyCode()) ?>">
+        <legend id="customizeTitle" class="legend title">
+            <span><?= $escaper->escapeHtml(__('Customize %1', $product->getName())) ?></span>
+        </legend>
+        <?= $block->getChildHtml('product_info_bundle_options_top') ?>
+        <?php foreach ($block->getOptions((bool) $product->getConfigureMode()) as $option): ?>
+            <?php if ($option->getSelections()): ?>
+                <?= $block->getOptionHtml($option) ?>
+            <?php endif; ?>
+        <?php endforeach; ?>
+    </fieldset>
+<?php endif; ?>

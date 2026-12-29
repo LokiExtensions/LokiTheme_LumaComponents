@@ -1,0 +1,55 @@
+.loki-catalog-tablist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+.loki-catalog-tablist > .item.title {
+    float: none;
+    margin: 0;
+}
+.loki-catalog-tablist [role="tab"] {
+    display: block;
+    padding: 1rem;
+}
+.loki-catalog-tablist [aria-selected="true"] {
+    font-weight: bold;
+    text-decoration: underline;
+}
+[data-gallery-thumbnails] {
+    display: flex;
+    gap: .5rem;
+    overflow-x: auto;
+}
+[data-gallery-thumbnails] button {
+    flex-shrink: 0;
+}
+[data-gallery-thumbnails] [aria-pressed="true"] {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+}
+[data-gallery-main] {
+    max-width: 100%;
+    height: auto;
+}
+.loki-swatch-select:not(:focus) {
+    border: 0;
+    clip: rect(0, 0, 0, 0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    width: 1px;
+}
+.swatch-attribute-options button.swatch-option {
+    cursor: pointer;
+    min-height: 2.6rem;
+    min-width: 2.6rem;
+}
+.swatch-attribute-options button.swatch-option:disabled {
+    cursor: not-allowed;
+    opacity: .35;
+}
+.loki-msrp summary {
+    cursor: pointer;
+}

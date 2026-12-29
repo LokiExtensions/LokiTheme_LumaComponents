@@ -1,0 +1,16 @@
+<?php
+declare(strict_types=1);
+
+$images = $block->getGalleryImagesJson();
+$mainImage = $block->getViewModel()->getMainProductImage();
+?>
+<div class="gallery-placeholder" data-loki-gallery="<?= $escaper->escapeHtmlAttr($images) ?>">
+    <a data-gallery-full href="<?= $escaper->escapeUrl($mainImage) ?>"
+       aria-label="<?= $escaper->escapeHtmlAttr(__('View full size image or video')) ?>">
+        <img data-gallery-main class="gallery-placeholder__image"
+             src="<?= $escaper->escapeUrl($mainImage) ?>"
+             alt="<?= $escaper->escapeHtmlAttr($block->getProduct()->getName()) ?>">
+    </a>
+    <div data-gallery-thumbnails role="group"
+         aria-label="<?= $escaper->escapeHtmlAttr(__('Product images')) ?>"></div>
+</div>

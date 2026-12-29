@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+use Magento\Framework\Escaper;
+use Magento\Swatches\Block\Product\Renderer\Listing\Configurable;
+
+/** @var Configurable $block */
+/** @var Escaper $escaper */
+
+$product = $block->getProduct();
+?>
+<?php if ($product && $product->isAvailable()): ?>
+    <div class="swatch-opt" data-loki-configurable="<?= $escaper->escapeHtmlAttr($block->getJsonConfig()) ?>"
+         data-loki-swatches="<?= $escaper->escapeHtmlAttr($block->getJsonSwatchConfig()) ?>"
+         data-media-url="<?= $escaper->escapeUrl($block->getMediaCallback()) ?>"
+         data-currency="<?= $escaper->escapeHtmlAttr($product->getStore()->getCurrentCurrencyCode()) ?>">
+        <?php foreach ($block->getAllowAttributes() as $attribute): ?>
+            <?php $label = $attribute->getProductAttribute()->getStoreLabel(); ?>
+            <div class="field configurable">
+                <span class="label sr-only"><?= $escaper->escapeHtml($label) ?></span>
+                <select name="super_attribute[<?= (int) $attribute->getAttributeId() ?>]"
+                        class="super-attribute-select"
+                        aria-label="<?= $escaper->escapeHtmlAttr($label) ?>">
+                    <option value=""><?= $escaper->escapeHtml(__('Choose an Option...')) ?></option>
+                </select>
+            </div>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>

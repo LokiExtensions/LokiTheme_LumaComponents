@@ -1,0 +1,26 @@
+<?php
+declare(strict_types=1);
+
+$option = $block->getOption();
+$id = (int) $option->getId();
+$values = (array) $block->getProduct()->getPreconfiguredValues()->getData('options/' . $id);
+$date = substr((string) ($values['date_internal'] ?? ''), 0, 10);
+?>
+<div class="field date<?= $option->getIsRequire() ? ' required' : '' ?>" data-loki-date-option>
+    <fieldset class="fieldset">
+        <legend class="legend">
+            <span><?= $escaper->escapeHtml($option->getTitle()) ?></span>
+            <?= /* @noEscape */ $block->getFormattedPrice() ?>
+        </legend>
+        <?php if (in_array($option->getType(), ['date', 'date_time'], true)): ?>
+            <label for="loki-option-date-<?= (int) $id ?>"><?= $escaper->escapeHtml(__('Date')) ?></label>
+            <input id="loki-option-date-<?= (int) $id ?>" type="date" name="options[<?= (int) $id ?>][date]"
+                   value="<?= $escaper->escapeHtmlAttr($date) ?>" <?= $option->getIsRequire() ? 'required' : '' ?>>
+            <input type="hidden" name="options[<?= (int) $id ?>][date_internal]"
+                   value="<?= $escaper->escapeHtmlAttr($values['date_internal'] ?? '') ?>">
+        <?php endif; ?>
+        <?php if (in_array($option->getType(), ['time', 'date_time'], true)): ?>
+            <?= $block->getTimeHtml() ?>
+        <?php endif; ?>
+    </fieldset>
+</div>

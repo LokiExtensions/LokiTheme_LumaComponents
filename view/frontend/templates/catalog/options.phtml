@@ -1,0 +1,9 @@
+<?php
+declare(strict_types=1);
+?>
+<div data-loki-options="<?= $escaper->escapeHtmlAttr($block->getJsonConfig()) ?>"
+     data-currency="<?= $escaper->escapeHtmlAttr($block->getProduct()->getStore()->getCurrentCurrencyCode()) ?>">
+    <?php foreach ($block->getOptions() as $option): ?>
+        <?= $block->getOptionHtml($option) ?>
+    <?php endforeach; ?>
+</div>
