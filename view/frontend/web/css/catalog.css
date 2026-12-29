@@ -41,6 +41,9 @@
     position: absolute;
     width: 1px;
 }
+.swatch-attribute-options {
+    display: flow-root;
+}
 .swatch-attribute-options button.swatch-option {
     cursor: pointer;
     min-height: 2.6rem;

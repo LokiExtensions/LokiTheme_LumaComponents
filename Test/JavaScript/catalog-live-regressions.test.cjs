@@ -76,3 +76,11 @@ test('the mobile menu exposes the core navigation sections as tabs', () => {
     window.document.head.append(style);
     assert.equal(window.getComputedStyle(close).display, 'none');
 });
+
+test('floated swatches stay inside their group so product card actions do not cover them', () => {
+    const window = page(`<div class="swatch-attribute-options"><button type="button" class="swatch-option">S</button></div>`);
+    const style = window.document.createElement('style');
+    style.textContent = fs.readFileSync(path.join(root, 'web/css/catalog.css'), 'utf8');
+    window.document.head.append(style);
+    assert.equal(window.getComputedStyle(window.document.querySelector('.swatch-attribute-options')).display, 'flow-root');
+});
