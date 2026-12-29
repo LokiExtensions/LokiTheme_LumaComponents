@@ -49,6 +49,17 @@
                     <item name="gift-message/cart.phtml" xsi:type="string">view/frontend/templates/gift-message/cart.phtml</item>
                     <item name="script/component/storefront.phtml" xsi:type="string">view/frontend/templates/script/component/storefront.phtml</item>
                 </item>
+                <item name="recaptcha" xsi:type="array">
+                    <item name="recaptcha/widget.phtml" xsi:type="string">view/frontend/templates/recaptcha/widget.phtml</item>
+                    <item name="script/component/recaptcha.phtml" xsi:type="string">view/frontend/templates/script/component/recaptcha.phtml</item>
+                </item>
+                <item name="dob" xsi:type="array">
+                    <item name="customer/dob.phtml" xsi:type="string">view/frontend/templates/customer/dob.phtml</item>
+                    <item name="script/component/date-of-birth.phtml" xsi:type="string">view/frontend/templates/script/component/date-of-birth.phtml</item>
+                </item>
+                <item name="password" xsi:type="array">
+                    <item name="script/component/password.phtml" xsi:type="string">view/frontend/templates/script/component/password.phtml</item>
+                </item>
                 <item name="catalog" xsi:type="array">
                     <item name="catalog_js" xsi:type="string">view/frontend/web/js/catalog.js</item>
                     <item name="catalog_css" xsi:type="string">view/frontend/web/css/catalog.css</item>
@@ -132,6 +143,9 @@
                 <item name="loki.script.component.newsletter" xsi:type="string">loki.script.component.newsletter</item>
                 <item name="loki.script.component.top-links" xsi:type="string">loki.script.component.top-links</item>
                 <item name="loki.script.component.cookie-notice" xsi:type="string">loki.script.component.cookie-notice</item>
+                <item name="loki.script.component.recaptcha" xsi:type="string">loki.script.component.recaptcha</item>
+                <item name="loki.script.component.date-of-birth" xsi:type="string">loki.script.component.date-of-birth</item>
+                <item name="loki.script.component.password" xsi:type="string">loki.script.component.password</item>
                 <item name="loki.script.component.storefront" xsi:type="string">loki.script.component.storefront</item>
                 <item name="loki.script.component.sidebar" xsi:type="string">loki.script.component.sidebar</item>
                 <item name="customer_logout" xsi:type="string">customer_logout</item>

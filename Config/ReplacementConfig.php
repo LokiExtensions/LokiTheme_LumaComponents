@@ -34,6 +34,9 @@ class ReplacementConfig
         'captcha',
         'giftmessages',
         'msrp',
+        'recaptcha',
+        'dob',
+        'password',
     ];
 
     public function __construct(

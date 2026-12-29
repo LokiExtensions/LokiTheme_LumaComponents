@@ -13,7 +13,10 @@ use Magento\Store\Model\StoreManagerInterface;
 class ReplaceCoreTemplates implements ObserverInterface
 {
     private const REPLACEMENTS = [
+        'Magento_Customer::widget/dob.phtml' => 'customer/dob.phtml',
         'Magento_Msrp::product/price/msrp.phtml' => 'catalog/msrp.phtml',
+        'Magento_ReCaptchaFrontendUi::recaptcha.phtml' => 'recaptcha/widget.phtml',
+        'Magento_ReCaptchaNewsletter::recaptcha_newsletter.phtml' => 'recaptcha/widget.phtml',
         'Magento_Swatches::product/listing/renderer.phtml' => 'catalog/listing-swatches.phtml',
     ];
 

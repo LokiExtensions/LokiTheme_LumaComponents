@@ -31,6 +31,9 @@ class ReplaceCoreTemplatesTest extends TestCase
         return [
             ['Magento_Msrp::product/price/msrp.phtml', 'catalog/msrp.phtml'],
             ['Magento_Swatches::product/listing/renderer.phtml', 'catalog/listing-swatches.phtml'],
+            ['Magento_ReCaptchaFrontendUi::recaptcha.phtml', 'recaptcha/widget.phtml'],
+            ['Magento_ReCaptchaNewsletter::recaptcha_newsletter.phtml', 'recaptcha/widget.phtml'],
+            ['Magento_Customer::widget/dob.phtml', 'customer/dob.phtml'],
             ['product/widget/viewed/grid.phtml', 'catalog/recent.phtml'],
             ['Magento_Catalog::product/widget/compared/sidebar.phtml', 'catalog/recent.phtml'],
         ];

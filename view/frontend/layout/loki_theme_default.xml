@@ -55,6 +55,12 @@
             <block
                 name="loki.script.component.top-links"
                 template="LokiTheme_LumaComponents::script/component/top-links.phtml"/>
+            <block name="loki.script.component.date-of-birth"
+                   template="LokiTheme_LumaComponents::script/component/date-of-birth.phtml"/>
+            <block name="loki.script.component.password"
+                   template="LokiTheme_LumaComponents::script/component/password.phtml"/>
+            <block name="loki.script.component.recaptcha"
+                   template="LokiTheme_LumaComponents::script/component/recaptcha.phtml"/>
             <block name="loki.script.component.storefront"
                    template="LokiTheme_LumaComponents::script/component/storefront.phtml"/>
             <block name="loki.script.component.sidebar"

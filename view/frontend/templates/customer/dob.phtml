@@ -1,0 +1,28 @@
+<?php
+declare(strict_types=1);
+
+/** @var \Magento\Customer\Block\Widget\Dob $block */
+/** @var \Magento\Framework\Escaper $escaper */
+
+$id = (string)$block->getHtmlId();
+$minimum = $block->getMinDateRange();
+$maximum = $block->getMaxDateRange();
+$minimum = $minimum ? str_replace('/', '-', $minimum) : date('Y-m-d', (int)strtotime('-120 years'));
+$maximum = $maximum ? str_replace('/', '-', $maximum) : date('Y-m-d', (int)strtotime('-1 day'));
+?>
+<div class="field date field-<?= $escaper->escapeHtmlAttr($id) ?><?= $block->isRequired() ? ' required' : '' ?>">
+    <label class="label" for="<?= $escaper->escapeHtmlAttr($id) ?>">
+        <span><?= $escaper->escapeHtml($block->getStoreLabel('dob')) ?></span>
+    </label>
+    <div class="control customer-dob" data-loki-dob="<?= $escaper->escapeHtmlAttr($block->getDateFormat()) ?>"
+         data-min="<?= $escaper->escapeHtmlAttr($minimum) ?>" data-max="<?= $escaper->escapeHtmlAttr($maximum) ?>">
+        <input type="text" name="<?= $escaper->escapeHtmlAttr($id) ?>" id="<?= $escaper->escapeHtmlAttr($id) ?>"
+               class="input-text" autocomplete="bday"
+               placeholder="<?= $escaper->escapeHtmlAttr($block->getDateFormat()) ?>"
+               value="<?= $escaper->escapeHtmlAttr($block->getValue()) ?>"
+            <?= $block->isRequired() ? 'required' : '' ?>>
+        <?php if ($description = $block->getAdditionalDescription()): ?>
+            <div class="note"><?= $escaper->escapeHtml($description) ?></div>
+        <?php endif; ?>
+    </div>
+</div>

@@ -1,0 +1,36 @@
+<?php
+declare(strict_types=1);
+?>
+<script>
+    document.querySelectorAll('[data-loki-dob]').forEach(control => {
+        const input = control.querySelector('input');
+        const format = control.dataset.lokiDob;
+        const tokens = format.match(/M+|d+|y+/g) || [];
+        const numbers = input.value.match(/\d+/g) || [];
+        const part = letter => numbers[tokens.findIndex(token => token[0] === letter)] || '';
+        const iso = part('y').length === 4
+            ? [part('y'), part('M').padStart(2, '0'), part('d').padStart(2, '0')].join('-')
+            : '';
+        const picker = document.createElement('input');
+        picker.type = 'date';
+        picker.value = iso;
+        if (tokens.length !== 3 || (input.value && !picker.value)) return;
+        picker.id = input.id;
+        picker.className = input.className;
+        picker.required = input.required;
+        picker.autocomplete = 'bday';
+        picker.min = control.dataset.min;
+        picker.max = control.dataset.max;
+        input.removeAttribute('id');
+        input.required = false;
+        input.type = 'hidden';
+        input.before(picker);
+        const update = () => {
+            const [year, month, day] = picker.value.split('-');
+            const values = {y: year, M: month, d: day};
+            input.value = picker.value ? format.replace(/M+|d+|y+/g, token => values[token[0]]) : '';
+        };
+        picker.addEventListener('input', update);
+        picker.addEventListener('change', update);
+    });
+</script>

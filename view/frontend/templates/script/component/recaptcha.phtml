@@ -1,0 +1,83 @@
+<?php
+declare(strict_types=1);
+
+/** @var \Magento\Framework\Escaper $escaper */
+?>
+<script>
+    (() => {
+        const hosts = document.querySelectorAll('[data-loki-recaptcha]');
+        if (!hosts.length) return;
+        const missing = '<?= $escaper->escapeJs(__('Please complete the reCAPTCHA.')) ?>';
+        const unavailable = '<?= $escaper->escapeJs(__('The reCAPTCHA could not be loaded. Please try again.')) ?>';
+        const states = new Map();
+        const say = (state, message) => {state.status.textContent = message;};
+
+        hosts.forEach(host => {
+            const target = document.getElementById(host.dataset.lokiRecaptchaForm || '');
+            if (target) {
+                host.style.display = 'table-caption';
+                host.style.captionSide = 'bottom';
+                target.appendChild(host);
+            }
+            const form = host.closest('form');
+            if (!form) return;
+            const settings = JSON.parse(host.dataset.lokiRecaptcha);
+            const mount = document.createElement('div');
+            const status = document.createElement('div');
+            status.setAttribute('role', 'alert');
+            status.className = 'mage-error';
+            host.append(mount, status);
+            states.set(form, {form, mount, status, settings, id: null, submitter: null, pending: false});
+        });
+        if (!states.size) return;
+
+        const render = () => states.forEach(state => {
+            if (state.id !== null) return;
+            say(state, '');
+            state.id = window.grecaptcha.render(state.mount, Object.assign({}, state.settings.rendering, {
+                callback: () => {
+                    say(state, '');
+                    if (!state.pending) return;
+                    state.pending = false;
+                    window.setTimeout(() => state.form.requestSubmit(state.submitter));
+                },
+                'expired-callback': () => window.grecaptcha.reset(state.id),
+                'error-callback': () => {
+                    state.pending = false;
+                    say(state, unavailable);
+                }
+            }));
+            state.form.querySelectorAll('button:not([type]), [type="submit"]').forEach(button => {
+                button.disabled = false;
+            });
+        });
+
+        window.addEventListener('submit', event => {
+            const state = states.get(event.target);
+            if (!state || (state.id !== null && window.grecaptcha.getResponse(state.id))) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            if (state.id === null) return say(state, unavailable);
+            if (!state.settings.invisible) return say(state, missing);
+            state.pending = true;
+            state.submitter = event.submitter;
+            window.grecaptcha.execute(state.id);
+        }, true);
+
+        window.addEventListener('pageshow', event => {
+            if (!event.persisted) return;
+            states.forEach(state => {
+                state.pending = false;
+                if (state.id !== null) window.grecaptcha.reset(state.id);
+            });
+        });
+
+        window.lokiRecaptchaReady = render;
+        if (window.grecaptcha?.render) return render();
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://www.google.com/recaptcha/api.js?onload=lokiRecaptchaReady&render=explicit';
+        script.addEventListener('error', () => states.forEach(state => say(state, unavailable)));
+        document.head.appendChild(script);
+    })();
+</script>

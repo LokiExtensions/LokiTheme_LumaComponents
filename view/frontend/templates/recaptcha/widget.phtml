@@ -1,0 +1,13 @@
+<?php
+declare(strict_types=1);
+
+/** @var \Magento\ReCaptchaUi\Block\ReCaptcha $block */
+/** @var \Magento\Framework\Escaper $escaper */
+
+$config = $block->getCaptchaUiConfig();
+?>
+<div class="field-recaptcha" id="<?= $escaper->escapeHtmlAttr($block->getRecaptchaId()) ?>-container"
+     data-loki-recaptcha="<?= $escaper->escapeHtmlAttr(json_encode($config)) ?>"
+    <?php if ($block->getData('recaptcha_for') === 'newsletter'): ?>
+        data-loki-recaptcha-form="newsletter-validate-detail"
+    <?php endif; ?>></div>

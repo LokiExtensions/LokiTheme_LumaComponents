@@ -36,6 +36,14 @@ class ReplacementConfigTest extends TestCase
         );
     }
 
+    public function testAccountWidgetsAreGatedWithoutRequiringOptionalModules(): void
+    {
+        foreach (['recaptcha', 'dob', 'password'] as $feature) {
+            self::assertContains($feature, ReplacementConfig::REQUIRED_FEATURES);
+        }
+        self::assertSame([], preg_grep('~ReCaptcha~', ReplacementConfig::REQUIRED_MODULES));
+    }
+
     public function testRequiredModulesCoverCompanionsAndLayoutDependencies(): void
     {
         self::assertSame(
