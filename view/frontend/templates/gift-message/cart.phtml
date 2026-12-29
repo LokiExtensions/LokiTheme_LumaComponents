@@ -52,7 +52,8 @@ foreach ($config['quoteItemData'] ?? [] as $quoteItem) {
                     </label>
                     <label>
                         <span><?= $escaper->escapeHtml(__('Message')) ?></span>
-                        <textarea name="message"><?= $escaper->escapeHtml($target['message']['message'] ?? '') ?></textarea>
+                        <?php $text = $target['message']['message'] ?? ''; ?>
+                        <textarea name="message"><?= $escaper->escapeHtml($text) ?></textarea>
                     </label>
                     <button type="submit"><?= $escaper->escapeHtml(__('Update')) ?></button>
                     <button type="submit" name="remove"><?= $escaper->escapeHtml(__('Remove')) ?></button>

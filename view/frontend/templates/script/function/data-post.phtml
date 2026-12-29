@@ -55,7 +55,8 @@ use Magento\Framework\View\Element\Template;
     }
 
     function LokiAppendProductOptions(element, form) {
-        if (element.getAttribute('data-action') !== 'add-to-wishlist' || !element.closest?.('.product-info-main')) return;
+        if (element.getAttribute('data-action') !== 'add-to-wishlist') return;
+        if (!element.closest?.('.product-info-main')) return;
         const source = document.getElementById('product_addtocart_form');
         if (!source) return;
         const skip = ['form_key', 'product', 'item', 'uenc'];

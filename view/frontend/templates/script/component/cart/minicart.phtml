@@ -16,8 +16,10 @@ declare(strict_types=1);
                 return Number(this.cart.summary_count || 0);
             },
             get items() {
+                const decode = value => new DOMParser()
+                    .parseFromString(String(value ?? ''), 'text/html').body.textContent;
                 return (this.cart.items || []).map(item => Object.assign({}, item, {
-                    product_name: new DOMParser().parseFromString(String(item.product_name ?? ''), 'text/html').body.textContent
+                    product_name: decode(item.product_name)
                 }));
             },
             get empty() {

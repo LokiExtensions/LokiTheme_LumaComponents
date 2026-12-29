@@ -89,7 +89,9 @@ $customerAccountLoginUrl = $block->getUrl('customer/account/login');
             getGuestElements() {
                 return [
                     this.$el.querySelector('a[href="<?= $escaper->escapeJs($customerAccountLoginUrl) ?>"]'),
-                    this.$el.querySelector('a[href="<?= $escaper->escapeJs($block->getUrl('customer/account/create')) ?>"]')
+                    this.$el.querySelector(
+                        'a[href="<?= $escaper->escapeJs($block->getUrl('customer/account/create')) ?>"]'
+                    )
                 ];
             },
             getCustomerElements() {

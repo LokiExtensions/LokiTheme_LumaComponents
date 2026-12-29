@@ -9,7 +9,9 @@ declare(strict_types=1);
                 document.querySelectorAll('form').forEach(form => this.enhance(form));
                 this.wishlistActions(document);
                 document.addEventListener('submit', event => this.prepareForm(event), true);
-                window.addEventListener('luma:private-content:invalidate', event => this.invalidate(event.detail?.action));
+                window.addEventListener('luma:private-content:invalidate', event => {
+                    this.invalidate(event.detail?.action);
+                });
                 window.addEventListener('pageshow', event => {if (event.persisted) this.refresh();});
                 window.addEventListener('focus', () => this.refresh());
                 document.addEventListener('loki:init:localstorage-store', () => this.refresh());
@@ -29,7 +31,8 @@ declare(strict_types=1);
                         if (rules['validate-email']) field.type = 'email';
                     } catch {}
                 });
-                form.querySelectorAll('.field.required input, .field.required select, .field.required textarea').forEach(field => {
+                const required = '.field.required input, .field.required select, .field.required textarea';
+                form.querySelectorAll(required).forEach(field => {
                     if (field.type !== 'hidden' && !field.disabled) field.required = true;
                 });
                 const password = form.querySelector('[name="password"]');

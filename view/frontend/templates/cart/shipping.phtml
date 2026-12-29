@@ -31,11 +31,13 @@ $countries?->setData('address', $address);
                                 <label>
                                     <input type="radio" name="estimate_method" required
                                            value="<?= $escaper->escapeHtmlAttr($rate->getCode()) ?>"
-                                        <?php if ($address->getShippingMethod() === $rate->getCode()): ?>checked<?php endif; ?>>
-                                    <?= $escaper->escapeHtml($rate->getCarrierTitle() . ' - ' . $rate->getMethodTitle()) ?>
-                                    <span class="price"><?= $escaper->escapeHtml(
-                                        $viewModel->getShippingPrice((float)$rate->getPrice(), $address)
-                                    ) ?></span>
+                                        <?= $address->getShippingMethod() === $rate->getCode() ? 'checked' : '' ?>>
+                                    <?php
+                                    $title = $rate->getCarrierTitle() . ' - ' . $rate->getMethodTitle();
+                                    $price = $viewModel->getShippingPrice((float)$rate->getPrice(), $address);
+                                    ?>
+                                    <?= $escaper->escapeHtml($title) ?>
+                                    <span class="price"><?= $escaper->escapeHtml($price) ?></span>
                                 </label>
                             <?php endif; ?>
                         <?php endforeach; ?>

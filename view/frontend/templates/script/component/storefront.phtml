@@ -4,7 +4,9 @@ declare(strict_types=1);
 <script>
     (() => {
         const json = value => JSON.stringify(value);
-        const post = (action, data) => LokiDataPost({getAttribute: name => name === 'data-post' ? json({action, data}) : null});
+        const post = (action, data) => LokiDataPost({
+            getAttribute: name => name === 'data-post' ? json({action, data}) : null
+        });
         const load = async (url, container) => {
             const target = new URL(url, location.href);
             if (target.origin !== location.origin) return;
@@ -35,7 +37,8 @@ declare(strict_types=1);
         });
 
         const openReviews = (link, event) => {
-            const tab = document.getElementById('tab-label-reviews-title') || document.getElementById('tab-label-reviews');
+            const tab = document.getElementById('tab-label-reviews-title')
+                || document.getElementById('tab-label-reviews');
             const hash = (link.getAttribute('href') || '').split('#')[1];
             const target = document.getElementById(hash) || document.getElementById('review-form') || tab;
             if (!target) return;
@@ -62,7 +65,8 @@ declare(strict_types=1);
                 const result = await response.json();
                 if (!result.imgSrc) return;
                 image.src = result.imgSrc;
-                const input = button.closest('[data-captcha]').closest('.control.captcha, .field')?.querySelector('input')
+                const field = button.closest('[data-captcha]').closest('.control.captcha, .field');
+                const input = field?.querySelector('input')
                     || document.getElementById('captcha_' + container.dataset.captcha);
                 if (input) input.value = '';
             } finally {
@@ -85,7 +89,8 @@ declare(strict_types=1);
             if (remove) {
                 event.preventDefault();
                 if (window.confirm('<?= $escaper->escapeJs(__('Are you sure you want to delete this address?')) ?>')) {
-                    post('<?= $escaper->escapeJs($block->getUrl('customer/address/delete')) ?>', {id: remove.dataset.address});
+                    const url = '<?= $escaper->escapeJs($block->getUrl('customer/address/delete')) ?>';
+                    post(url, {id: remove.dataset.address});
                 }
                 return;
             }
