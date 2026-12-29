@@ -152,4 +152,10 @@
             </argument>
         </arguments>
     </type>
+
+    <type name="Magento\Framework\View\Result\Page">
+        <plugin name="LokiTheme_LumaComponents::removeBodyBindings"
+                type="LokiTheme\LumaComponents\Plugin\RemoveBodyBindings"
+                sortOrder="-10"/>
+    </type>
 </config>
