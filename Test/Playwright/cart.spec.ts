@@ -1,0 +1,84 @@
+import {addToCart, cartRow, expect, expectReplaced, openCart, open, test} from './helpers/storefront';
+
+test.describe('Cart and minicart', () => {
+    test('updates and removes items on the cart page', async ({page}) => {
+        await addToCart(page);
+        await openCart(page);
+        const row = cartRow(page, 'Mjölnir Replica');
+        await row.locator('input.qty').fill('3');
+        await page.getByRole('button', {name: 'Update Shopping Cart'}).last().click();
+        await expect(row.locator('input.qty')).toHaveValue('3');
+        await row.locator('a.action-delete').click();
+        await expect(page.locator('#maincontent').getByText('You have no items in your shopping cart.')).toBeVisible();
+        await expectReplaced(page);
+    });
+
+    test('updates and removes items in the minicart', async ({page}) => {
+        await addToCart(page);
+        await open(page, '');
+        const toggle = page.locator('.minicart-wrapper .showcart');
+        await expect(toggle.locator('.counter')).toHaveText('1');
+        await toggle.click();
+        const panel = page.locator('#luma-minicart-content');
+        await expect(panel).toContainText('Mjölnir Replica');
+        await panel.getByRole('spinbutton').fill('4');
+        await panel.getByRole('button', {name: 'Update Shopping Cart'}).click();
+        await openCart(page);
+        await expect(cartRow(page, 'Mjölnir Replica').locator('input.qty')).toHaveValue('4');
+
+        await toggle.click();
+        await panel.getByRole('spinbutton').fill('0');
+        await panel.getByRole('button', {name: 'Update Shopping Cart'}).click();
+        await openCart(page);
+        await expect(cartRow(page, 'Mjölnir Replica')).toHaveCount(0);
+        await expect(toggle.locator('.counter')).not.toHaveText(/[1-9]/);
+    });
+
+    test('closes the minicart with Escape and returns focus', async ({page}) => {
+        await addToCart(page);
+        await open(page, '');
+        const toggle = page.locator('.minicart-wrapper .showcart');
+        await toggle.focus();
+        await page.keyboard.press('Enter');
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Escape');
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await expect(toggle).toBeFocused();
+    });
+
+    test('applies, rejects and cancels coupons', async ({page}) => {
+        await addToCart(page);
+        await openCart(page);
+        await page.locator('#coupon_code').fill('NOPE');
+        await page.getByRole('button', {name: 'Apply Discount'}).click();
+        await expect(page.getByText('The coupon code "NOPE" is not valid.')).toBeVisible();
+        await page.locator('#coupon_code').fill('TEST');
+        await page.getByRole('button', {name: 'Apply Discount'}).click();
+        await expect(page.getByText('You used coupon code "TEST".')).toBeVisible();
+        await page.getByRole('button', {name: 'Cancel Coupon'}).click();
+        await expect(page.getByText('You canceled the coupon code.')).toBeVisible();
+        await expectReplaced(page);
+    });
+
+    test('estimates shipping rates for an address', async ({page}) => {
+        await addToCart(page);
+        await openCart(page);
+        await page.locator('select[name="country_id"]').selectOption('US');
+        await page.locator('#shipping-postcode').fill('10001');
+        await page.getByRole('button', {name: 'Estimate', exact: true}).click();
+        await page.getByRole('radio', {name: /Flat Rate/}).check();
+        await page.getByRole('button', {name: 'Update Shipping'}).click();
+        await expect(page.locator('table.totals')).toContainText('Shipping');
+        await expect(page.locator('table.totals')).toContainText('€5.00');
+    });
+
+    test('rejects a quantity above the available stock', async ({page}) => {
+        await open(page, 'loki-sample-mjolnir.html');
+        await page.locator('#qty').fill('999999');
+        await page.locator('#product-addtocart-button').click();
+        await expect(page.getByText(/requested qty|not available|most you may purchase/i).first()).toBeVisible();
+        await openCart(page);
+        await expect(cartRow(page, 'Mjölnir Replica')).toHaveCount(0);
+    });
+});

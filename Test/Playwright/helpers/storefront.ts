@@ -1,0 +1,87 @@
+import {test as base, expect, ExtendedPage} from '@loki/test';
+import type {Page} from '@playwright/test';
+
+export {expect};
+export type {ExtendedPage};
+
+export const test = base.extend<{cspViolations: string[]}>({
+    cspViolations: [async ({context}, use) => {
+        const violations: string[] = [];
+        await context.exposeBinding('__reportCspViolation', (_source, violation: string) => {
+            violations.push(violation);
+        });
+        await context.addInitScript(() => {
+            document.addEventListener('securitypolicyviolation', event => {
+                (window as any).__reportCspViolation(
+                    `${event.disposition} ${event.violatedDirective} ${event.blockedURI} ${location.pathname}`
+                );
+            });
+        });
+        await use(violations);
+        expect(violations, 'Content Security Policy violations').toEqual([]);
+    }, {auto: true}],
+});
+
+export async function expectReplaced(page: Page, {shell = true} = {}) {
+    await page.waitForLoadState('load');
+    await expect(
+        page.locator(
+            'script[src*="requirejs"], script[type="text/x-magento-init"], [data-mage-init]:not(body), [data-bind]'
+        ),
+        'replacement mode must be active: no legacy runtime markers'
+    ).toHaveCount(0);
+    const legacyGlobals = await page.evaluate(
+        () => ['require', 'requirejs', 'define', 'jQuery', 'ko'].filter(name => name in window)
+    );
+    expect(legacyGlobals, 'replacement mode must be active: no legacy globals').toEqual([]);
+    if (shell) {
+        await expect(page.locator('[x-data="LumaMiniCart"]'), 'replacement minicart marker').toHaveCount(1);
+    }
+}
+
+export async function open(page: Page, path: string, {shell = true, status = 200} = {}) {
+    const response = await page.goto(path);
+    expect(response?.status(), `HTTP status of ${path}`).toBe(status);
+    await expectReplaced(page, {shell});
+    return response!;
+}
+
+export const uniqueEmail = () => `luma-e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+
+export const password = 'Luma-E2E-Passw0rd!';
+
+export async function register(page: Page, firstname = 'Ada') {
+    const email = uniqueEmail();
+    await open(page, 'customer/account/create/');
+    await page.locator('#firstname').fill(firstname);
+    await page.locator('#lastname').fill('Lovelace');
+    await page.locator('#email_address').fill(email);
+    await page.locator('#password').fill(password);
+    await page.locator('#password-confirmation').fill(password);
+    await page.getByRole('button', {name: 'Create an Account'}).click();
+    await expect(page.getByText('Thank you for registering with')).toBeVisible();
+    await expectReplaced(page);
+    return {email, firstname, lastname: 'Lovelace'};
+}
+
+export async function submitAddToCart(page: Page) {
+    const added = page.waitForResponse(
+        response => response.url().includes('/checkout/cart/add/') && response.request().method() === 'POST'
+    );
+    await page.locator('#product-addtocart-button').click();
+    expect((await added).status()).toBeLessThan(400);
+    await page.waitForLoadState('load');
+}
+
+export async function addToCart(page: Page, urlKey = 'loki-sample-mjolnir', quantity = 1) {
+    await open(page, `${urlKey}.html`);
+    await page.locator('#qty').fill(String(quantity));
+    await submitAddToCart(page);
+}
+
+export const cartRow = (page: Page, name: string) =>
+    page.locator('#shopping-cart-table tbody.cart.item').filter({hasText: name});
+
+export async function openCart(page: Page) {
+    await open(page, 'checkout/cart/');
+}
