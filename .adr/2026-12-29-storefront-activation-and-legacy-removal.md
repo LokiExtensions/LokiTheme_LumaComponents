@@ -19,3 +19,4 @@ Block HTML is edited in place by a single-pass tokenizer. Only `data-bind` and `
 - A new storefront file has to be added to the test inventory.
 - Scripts that call RequireJS after other statements are kept and must be replaced by templates.
 - Block HTML is only tokenized when it contains a legacy marker, such as a `data-bind` attribute or a `require(` call.
+- The gate result is kept per store and theme for the duration of a request, and observers that only act on named blocks check the name first.

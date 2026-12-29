@@ -19,13 +19,9 @@ class AddAlpineComponents implements ObserverInterface
 
     public function execute(Observer $observer): void
     {
-        if (!$this->activationConfig->isActive()) {
-            return;
-        }
-
         $block = $observer->getEvent()->getBlock();
         $componentName = $this->componentDefinitions[(string)$block->getNameInLayout()] ?? false;
-        if ($componentName === false) {
+        if ($componentName === false || !$this->activationConfig->isActive()) {
             return;
         }
 

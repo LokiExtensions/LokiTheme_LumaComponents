@@ -20,10 +20,26 @@ class ComponentObserversTest extends TestCase
         $activation->method('isActive')->willReturn(false);
         $state = $this->createMock(State::class);
         $state->expects(self::never())->method('getMode');
-        $observer = $this->createMock(Observer::class);
-        $observer->expects(self::never())->method('getEvent');
+        $block = $this->createMock(AbstractBlock::class);
+        $block->method('getNameInLayout')->willReturn('title');
+        $transport = new DataObject(['html' => '<div></div>']);
+        $observer = new Observer(['event' => new Event(['block' => $block, 'transport' => $transport])]);
 
-        (new AddAlpineComponents($activation, $state))->execute($observer);
+        (new AddAlpineComponents($activation, $state, ['title' => 'Title']))->execute($observer);
+
+        self::assertSame('<div></div>', $transport->getHtml());
+    }
+
+    public function testUnconfiguredBlockSkipsTheActivationCheck(): void
+    {
+        $activation = $this->createMock(ActivationConfig::class);
+        $activation->expects(self::never())->method('isActive');
+        $block = $this->createMock(AbstractBlock::class);
+        $block->method('getNameInLayout')->willReturn('other');
+        $observer = new Observer(['event' => new Event(['block' => $block])]);
+        $subject = new AddAlpineComponents($activation, $this->createMock(State::class), ['title' => 'Title']);
+
+        $subject->execute($observer);
     }
 
     public function testActiveContractAddsComponentsOnlyToConfiguredBlock(): void

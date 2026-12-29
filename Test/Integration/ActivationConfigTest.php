@@ -22,7 +22,7 @@ class ActivationConfigTest extends TestCase
         $objectManager->get(DesignInterface::class)->setDesignTheme('Magento/luma', 'frontend');
 
         self::assertSame([], $objectManager->get(ReplacementConfig::class)->getMissingRequirements());
-        self::assertTrue($objectManager->get(ActivationConfig::class)->isActive());
+        self::assertTrue($objectManager->create(ActivationConfig::class)->isActive());
     }
 
     #[AppArea('frontend')]
@@ -32,7 +32,7 @@ class ActivationConfigTest extends TestCase
         $objectManager = Bootstrap::getObjectManager();
         $objectManager->get(DesignInterface::class)->setDesignTheme('Magento/luma', 'frontend');
 
-        self::assertFalse($objectManager->get(ActivationConfig::class)->isActive());
+        self::assertFalse($objectManager->create(ActivationConfig::class)->isActive());
     }
 
     public function testRuntimeUsesRegisteredModuleSource(): void
