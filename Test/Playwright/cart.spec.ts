@@ -21,15 +21,21 @@ test.describe('Cart and minicart', () => {
         await toggle.click();
         const panel = page.locator('#luma-minicart-content');
         const item = panel.locator('li.product-item').filter({hasText: 'Mjölnir Replica'});
+        const updateMinicart = async () => {
+            const updated = page.waitForResponse(response => response.url().includes('/checkout/cart/updatePost'));
+            await panel.getByRole('button', {name: 'Update Shopping Cart'}).click();
+            expect((await updated).status()).toBeLessThan(400);
+            await page.waitForLoadState('load');
+        };
         await expect(item).toContainText('€199.99');
         await item.getByRole('spinbutton').fill('4');
-        await panel.getByRole('button', {name: 'Update Shopping Cart'}).click();
+        await updateMinicart();
         await openCart(page);
         await expect(cartRow(page, 'Mjölnir Replica').locator('input.qty')).toHaveValue('4');
 
         await toggle.click();
         await item.getByRole('spinbutton').fill('0');
-        await panel.getByRole('button', {name: 'Update Shopping Cart'}).click();
+        await updateMinicart();
         await openCart(page);
         await expect(cartRow(page, 'Mjölnir Replica')).toHaveCount(0);
         await expect(toggle.locator('.counter')).not.toHaveText(/[1-9]/);

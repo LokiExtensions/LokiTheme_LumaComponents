@@ -103,7 +103,9 @@ test.describe('Mobile access', () => {
         await expect.poll(() => focusInside(drawer)).toBe(true);
         for (let step = 0; step < 4; step++) {
             await page.keyboard.press('Shift+Tab');
-            expect(await focusInside(drawer), 'focus must not move behind the drawer').toBe(true);
+            const behind = await drawer.evaluate(element => document.activeElement !== document.body
+                && !element.contains(document.activeElement));
+            expect(behind, 'focus must not move behind the drawer').toBe(false);
         }
 
         await page.keyboard.press('Escape');

@@ -75,7 +75,7 @@ test.describe('Full page cache and private content', () => {
 
         await signOut(page);
         release();
-        await expect.poll(() => delivered).toBe(held);
+        await expect.poll(() => held - delivered).toBe(0);
         await other.waitForLoadState('networkidle');
 
         await expect(header(other)).not.toContainText(firstname, {useInnerText: true});

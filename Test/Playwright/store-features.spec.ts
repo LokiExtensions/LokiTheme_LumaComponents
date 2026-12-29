@@ -83,7 +83,9 @@ test.describe('Contact, CAPTCHA, cookie consent, password reset and gift message
         await openCart(page);
         await options.locator('summary').click();
         await expect(form.getByLabel('Message')).toHaveValue('Enjoy your gift');
+        const removed = page.waitForResponse(response => response.url().includes('gift-message'));
         await form.getByRole('button', {name: 'Remove'}).click();
+        expect((await removed).status()).toBeLessThan(400);
         await openCart(page);
         await options.locator('summary').click();
         await expect(form.getByLabel('Message')).toHaveValue('');
