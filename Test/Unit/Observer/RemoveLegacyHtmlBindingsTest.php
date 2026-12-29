@@ -88,7 +88,10 @@ class RemoveLegacyHtmlBindingsTest extends TestCase
         );
 
         self::assertStringContainsString('<div>東京 café</div>', $transport->getHtml());
-        self::assertStringContainsString('<script>window.label = \'data-bind="keep"\';</script>', $transport->getHtml());
+        self::assertStringContainsString(
+            '<script>window.label = \'data-bind="keep"\';</script>',
+            $transport->getHtml()
+        );
     }
 
     public function testNonJavascriptScriptTypesAreNotRemoved(): void

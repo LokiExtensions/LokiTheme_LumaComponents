@@ -18,7 +18,8 @@ class RemoveLegacyEncodedTypeTest extends TestCase
         $activationConfig = $this->createMock(ActivationConfig::class);
         $activationConfig->method('isActive')->willReturn(true);
         $transport = new DataObject([
-            'html' => '<div></div><script type="text&#x2F;javascript" nonce="a&#x3D;">    require([\'jquery\']);</script>',
+            'html' => '<div></div><script type="text&#x2F;javascript" nonce="a&#x3D;">'
+                . '    require([\'jquery\']);</script>',
         ]);
 
         (new RemoveLegacyHtmlBindings($activationConfig))

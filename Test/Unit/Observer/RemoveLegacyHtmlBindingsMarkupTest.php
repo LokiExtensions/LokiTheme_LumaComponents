@@ -51,7 +51,9 @@ class RemoveLegacyHtmlBindingsMarkupTest extends TestCase
             'document' => ["<!doctype html>\n<html lang=\"nl\"><head></head><body>define(</body></html>"],
             'comment quoting knockout' => ['<!-- remove the <!-- ko --> block later, data-bind -->'],
             'comment' => ['<!-- <div data-bind="x"><script>require([])</script> --><!-- kosher -->'],
-            'textarea' => ['<textarea><div data-bind="x"></textarea><style>a::after{content:"<b data-bind=1>"}</style>'],
+            'textarea' => [
+                '<textarea><div data-bind="x"></textarea><style>a::after{content:"<b data-bind=1>"}</style>',
+            ],
             'deferred require' => ['<script>document.addEventListener("x", () => window.require(["a"]));</script>'],
         ];
     }
