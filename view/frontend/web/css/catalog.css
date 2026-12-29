@@ -90,3 +90,9 @@
     max-width: none;
     width: 200%;
 }
+.loki-gallery-main {
+    display: block;
+    height: auto;
+    margin: 0 auto 1rem;
+    max-width: 100%;
+}
