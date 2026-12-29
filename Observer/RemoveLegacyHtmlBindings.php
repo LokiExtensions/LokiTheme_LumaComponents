@@ -8,7 +8,8 @@ use Magento\Framework\Event\ObserverInterface;
 
 class RemoveLegacyHtmlBindings implements ObserverInterface
 {
-    private const LEGACY_HINT = '~data-bind|data-mage-init|x-magento-init|require|define|<!--\s*+/?ko\b~i';
+    private const LEGACY_HINT = '~data-(?:bind|mage-init)\s*+=|x-magento-init|<!--\s*+/?ko\b'
+        . '|\b(?:require(?:js)?(?:\.config)?|define)\s*+\(~i';
 
     private const ATTRIBUTES = '(?:[^>"\']++|"[^"]*+"|\'[^\']*+\')*+';
 
