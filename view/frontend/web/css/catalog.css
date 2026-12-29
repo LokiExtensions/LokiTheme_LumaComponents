@@ -24,7 +24,7 @@
 [data-gallery-thumbnails] button {
     flex-shrink: 0;
 }
-[data-gallery-thumbnails] button:focus-visible {
+[data-gallery-thumbnails] button[type="button"]:focus-visible {
     box-shadow: 0 0 0 4px #005fcc;
 }
 [data-gallery-thumbnails] [aria-pressed="true"] {

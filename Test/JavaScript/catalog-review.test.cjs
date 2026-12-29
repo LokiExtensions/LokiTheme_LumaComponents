@@ -78,7 +78,7 @@ test('the image viewer dialog has a translated name', () => {
 
 test('a focused thumbnail looks different from the selected one', () => {
     const css = read('web/css/catalog.css');
-    const focus = css.match(/\[data-gallery-thumbnails\] button:focus-visible \{([^}]*)\}/)?.[1] || '';
+    const focus = css.match(/\[data-gallery-thumbnails\] button\[type="button"\]:focus-visible \{([^}]*)\}/)?.[1] || '';
     assert.match(focus, /box-shadow:/);
     assert.match(css.match(/\[data-gallery-thumbnails\] \{([^}]*)\}/)[1], /padding:/);
 });
