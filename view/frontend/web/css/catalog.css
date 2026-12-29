@@ -96,3 +96,22 @@
     margin: 0 auto 1rem;
     max-width: 100%;
 }
+@media only screen and (max-width: 767px) {
+    .nav-sections-items > .loki-catalog-tablist {
+        gap: 0;
+    }
+    .nav-sections-items > .loki-catalog-tablist > .section-item-title {
+        flex: 1;
+        float: none;
+        text-align: center;
+        width: auto;
+    }
+    .nav-sections-items > .section-item-content {
+        float: none;
+        margin: 0;
+        width: 100%;
+    }
+}
+.nav-sections > button[hidden] {
+    display: none;
+}

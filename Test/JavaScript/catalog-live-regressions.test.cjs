@@ -51,3 +51,28 @@ test('grouped rows left at zero are not held to the minimum quantity', () => {
     form.querySelector('input').value = '0';
     assert.equal(window.LokiCatalog.validate(form), false);
 });
+
+test('the mobile menu exposes the core navigation sections as tabs', () => {
+    const window = page(`<span data-action="toggle-nav"></span><div class="sections nav-sections"><div class="section-items nav-sections-items">
+        <div class="section-item-title"><a data-toggle="switch" href="#store.menu">Menu</a></div>
+        <div class="section-item-content nav-sections-item-content" id="store.menu" role="tabpanel" aria-hidden="true" style="display: none;">A</div>
+        <div class="section-item-title"><a data-toggle="switch" href="#store.links">Account</a></div>
+        <div class="section-item-content nav-sections-item-content" id="store.links" role="tabpanel" aria-hidden="true" style="display: none;">B</div>
+        </div></div>`);
+    window.matchMedia = () => ({matches: false, addEventListener() {}});
+    for (const template of ['function/tabs.phtml', 'component/mobile-menu.phtml']) {
+        const source = fs.readFileSync(path.join(root, 'templates/script', template), 'utf8');
+        window.eval(source.split('<script>')[1].split('</script>')[0].replace(/<\?=[\s\S]*?\?>/g, 'Close'));
+    }
+    const [menu, links] = window.document.querySelectorAll('.section-item-content');
+    assert.equal(window.document.querySelectorAll('[role="tab"]').length, 2);
+    assert.equal(menu.style.display, 'block');
+    assert.equal(menu.classList.contains('active'), true);
+    assert.equal(menu.hasAttribute('aria-hidden'), false);
+    assert.equal(links.style.display, 'none');
+    const close = window.document.querySelector('.nav-sections > button');
+    const style = window.document.createElement('style');
+    style.textContent = 'button { display: inline-block; }' + fs.readFileSync(path.join(root, 'web/css/catalog.css'), 'utf8');
+    window.document.head.append(style);
+    assert.equal(window.getComputedStyle(close).display, 'none');
+});

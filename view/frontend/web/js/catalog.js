@@ -174,8 +174,10 @@
             });
             panels.forEach(panel => {
                 panel.hidden = panel.id !== anchor.hash.slice(1);
-                panel.style.display = panel.hidden ? 'none' : '';
+                panel.style.display = panel.hidden ? 'none' : 'block';
+                panel.classList.toggle('active', !panel.hidden);
                 panel.setAttribute('role', 'tabpanel');
+                panel.removeAttribute('aria-hidden');
             });
             if (focus) {
                 anchor.focus();
