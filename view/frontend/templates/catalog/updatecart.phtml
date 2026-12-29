@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+use Magento\Catalog\Block\Product\View;
+use Magento\Framework\Escaper;
+
+/** @var View $block */
+/** @var Escaper $escaper */
+
+$product = $block->getProduct();
+$validators = json_encode($block->getQuantityValidators());
+?>
+<?php if ($product->isSaleable()): ?>
+    <div class="box-tocart update">
+        <fieldset class="fieldset">
+            <?php if ($block->shouldRenderQuantity()): ?>
+                <div class="field qty">
+                    <label class="label" for="qty"><span><?= $escaper->escapeHtml(__('Qty')) ?></span></label>
+                    <div class="control">
+                        <input type="number" name="qty" id="qty" min="0" class="input-text qty"
+                               value="<?= $escaper->escapeHtmlAttr($block->getProductDefaultQty() * 1) ?>"
+                               title="<?= $escaper->escapeHtmlAttr(__('Qty')) ?>"
+                               data-validate="<?= $escaper->escapeHtmlAttr($validators) ?>"/>
+                    </div>
+                </div>
+            <?php endif; ?>
+            <div class="actions">
+                <button type="submit" id="product-updatecart-button" class="action primary tocart"
+                        title="<?= $escaper->escapeHtmlAttr(__('Update Cart')) ?>">
+                    <span><?= $escaper->escapeHtml(__('Update Cart')) ?></span>
+                </button>
+                <?= $block->getChildHtml('', true) ?>
+            </div>
+        </fieldset>
+    </div>
+<?php endif; ?>

@@ -84,3 +84,20 @@ test('floated swatches stay inside their group so product card actions do not co
     window.document.head.append(style);
     assert.equal(window.getComputedStyle(window.document.querySelector('.swatch-attribute-options')).display, 'flow-root');
 });
+
+test('cart and wishlist reconfigure pages reuse the replaced product layout and keep the quantity', () => {
+    const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+    for (const handle of ['checkout_cart_configure', 'wishlist_index_configure']) {
+        assert.match(read('layout/loki_theme_' + handle + '.xml'), /<update handle="loki_theme_catalog_product_view"\/>/);
+    }
+    assert.match(read('layout/loki_theme_checkout_cart_configure.xml'), /catalog\/updatecart\.phtml/);
+    assert.match(read('layout/loki_theme_checkout_cart_configure.xml'), /<remove src="[^"]*product-customer-data\.js"\/>/);
+    for (const expected of [/Magento_ConfigurableProduct::js\/configurable-customer-data\.js/,
+        /Magento_Swatches::js\/configurable-customer-data\.js/, /name="product\.info\.addtocart\.bundle"/]) {
+        assert.match(read('layout/loki_theme_checkout_cart_configure.xml'), expected);
+    }
+    const template = read('templates/catalog/updatecart.phtml');
+    assert.match(template, /getProductDefaultQty\(\)/);
+    assert.match(template, /id="product-updatecart-button"/);
+    assert.doesNotMatch(template, /x-magento-init|data-mage-init/);
+});

@@ -70,3 +70,8 @@ Then a popup shows the actual price, which closes with Close or Escape
 Given a text option with a maximum length
 When I type
 Then the remaining characters are counted and no more can be entered
+
+## when-editing-a-configured-cart-item
+Given a configured product in my cart
+When I choose Edit
+Then my options and quantity are filled in and I can update the cart

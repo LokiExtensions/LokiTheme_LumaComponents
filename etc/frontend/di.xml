@@ -57,6 +57,7 @@
                     <item name="date_phtml" xsi:type="string">view/frontend/templates/catalog/date.phtml</item>
                     <item name="breadcrumbs_phtml" xsi:type="string">view/frontend/templates/catalog/breadcrumbs.phtml</item>
                     <item name="recent_phtml" xsi:type="string">view/frontend/templates/catalog/recent.phtml</item>
+                    <item name="updatecart_phtml" xsi:type="string">view/frontend/templates/catalog/updatecart.phtml</item>
                     <item name="loki_theme_catalog_product_view_xml" xsi:type="string">view/frontend/layout/loki_theme_catalog_product_view.xml</item>
                     <item name="loki_theme_catalog_category_view_xml" xsi:type="string">view/frontend/layout/loki_theme_catalog_category_view.xml</item>
                 </item>
