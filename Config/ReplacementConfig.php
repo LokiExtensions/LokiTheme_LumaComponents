@@ -16,33 +16,8 @@ class ReplacementConfig
         'Yireo_CspUtilities',
     ];
 
-    public const REQUIRED_FEATURES = [
-        'catalog',
-        'search',
-        'configurable',
-        'bundle',
-        'grouped',
-        'downloadable',
-        'swatches',
-        'cart',
-        'checkout',
-        'customer',
-        'wishlist',
-        'compare',
-        'reviews',
-        'contact',
-        'newsletter',
-        'captcha',
-        'giftmessages',
-        'msrp',
-        'recaptcha',
-        'dob',
-        'password',
-    ];
-
     public function __construct(
-        private readonly Manager $moduleManager,
-        private readonly array $replacementFiles = []
+        private readonly Manager $moduleManager
     ) {
     }
 
@@ -57,12 +32,6 @@ class ReplacementConfig
         foreach (self::REQUIRED_MODULES as $module) {
             if (!$this->moduleManager->isEnabled($module)) {
                 $missing[] = 'module:' . $module;
-            }
-        }
-
-        foreach (self::REQUIRED_FEATURES as $feature) {
-            if (empty($this->replacementFiles[$feature])) {
-                $missing[] = 'replacement:' . $feature;
             }
         }
 

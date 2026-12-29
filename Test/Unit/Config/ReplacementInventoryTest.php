@@ -3,34 +3,163 @@ declare(strict_types=1);
 
 namespace LokiTheme\LumaComponents\Test\Unit\Config;
 
-use LokiTheme\LumaComponents\Config\ReplacementConfig;
+use FilesystemIterator;
 use PHPUnit\Framework\TestCase;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 
 class ReplacementInventoryTest extends TestCase
 {
+    private const INVENTORY = [
+        'cart' => [
+            'layout/loki_theme_checkout_cart_index.xml',
+            'templates/cart/totals.phtml',
+            'templates/cart/coupon.phtml',
+            'templates/cart/shipping.phtml',
+            'templates/cart/countries.phtml',
+            'templates/cart/minicart.phtml',
+            'templates/script/component/cart/minicart.phtml',
+            'layout/loki_theme_checkout_cart_configure.xml',
+        ],
+        'checkout' => [
+            'templates/cart/checkout-link.phtml',
+        ],
+        'customer' => [
+            'templates/script/component/customer/forms.phtml',
+            'templates/script/component/customer/regions.phtml',
+            'templates/script/component/customer/logout.phtml',
+            'templates/script/component/storefront.phtml',
+            'templates/sidebar/reorder.phtml',
+            'layout/loki_theme_customer_account_logoutsuccess.xml',
+        ],
+        'wishlist' => [
+            'templates/script/function/data-post.phtml',
+            'templates/sidebar/wishlist.phtml',
+            'templates/script/component/sidebar.phtml',
+            'layout/loki_theme_wishlist_index_configure.xml',
+            'templates/script/component/category/add-to-wishlist.phtml',
+        ],
+        'compare' => [
+            'templates/sidebar/compare.phtml',
+            'templates/script/component/sidebar.phtml',
+            'templates/script/component/storefront.phtml',
+            'templates/script/component/category/add-to-compare.phtml',
+        ],
+        'reviews' => [
+            'templates/review/list.phtml',
+            'templates/script/component/storefront.phtml',
+        ],
+        'contact' => [
+            'templates/script/component/customer/forms.phtml',
+        ],
+        'newsletter' => [
+            'templates/script/component/newsletter.phtml',
+        ],
+        'captcha' => [
+            'templates/script/component/storefront.phtml',
+        ],
+        'giftmessages' => [
+            'templates/gift-message/cart.phtml',
+            'templates/script/component/storefront.phtml',
+        ],
+        'recaptcha' => [
+            'templates/recaptcha/widget.phtml',
+            'templates/script/component/recaptcha.phtml',
+        ],
+        'dob' => [
+            'templates/customer/dob.phtml',
+            'templates/script/component/date-of-birth.phtml',
+        ],
+        'password' => [
+            'templates/script/component/password.phtml',
+        ],
+        'catalog' => [
+            'web/js/catalog.js',
+            'web/css/catalog.css',
+            'templates/catalog/gallery.phtml',
+            'templates/catalog/options.phtml',
+            'templates/catalog/date.phtml',
+            'templates/catalog/breadcrumbs.phtml',
+            'templates/catalog/recent.phtml',
+            'templates/catalog/updatecart.phtml',
+            'layout/loki_theme_catalog_product_view.xml',
+            'layout/loki_theme_catalog_category_view.xml',
+        ],
+        'search' => [
+            'templates/catalog/search.phtml',
+            'templates/catalog/search-log.phtml',
+            'layout/loki_theme_catalogsearch_result_index.xml',
+            'layout/loki_theme_catalogsearch_advanced_result.xml',
+            'web/js/catalog.js',
+        ],
+        'configurable' => [
+            'templates/catalog/configurable.phtml',
+            'web/js/catalog.js',
+        ],
+        'bundle' => [
+            'templates/catalog/bundle.phtml',
+            'templates/catalog/bundle-summary.phtml',
+            'web/js/catalog.js',
+        ],
+        'grouped' => [
+            'web/js/catalog.js',
+        ],
+        'downloadable' => [
+            'templates/catalog/downloadable.phtml',
+            'web/js/catalog.js',
+        ],
+        'swatches' => [
+            'templates/catalog/listing-swatches.phtml',
+            'templates/catalog/configurable.phtml',
+            'web/js/catalog.js',
+        ],
+        'msrp' => [
+            'templates/catalog/msrp.phtml',
+            '../../Observer/ReplaceCoreTemplates.php',
+        ],
+        'cookies' => [
+            'templates/customer/cookie-notice.phtml',
+            'templates/script/component/cookie-notice.phtml',
+        ],
+        'shell' => [
+            'layout/loki_theme_default.xml',
+            'layout/loki_theme_remove_legacy_js.xml',
+            'templates/script/component/dropdown.phtml',
+            'templates/script/component/main-menu.phtml',
+            'templates/script/component/mobile-menu.phtml',
+            'templates/script/component/top-links.phtml',
+            'templates/script/function/tabs.phtml',
+            'templates/script/function/toggle.phtml',
+            'web/css/source/_module.less',
+        ],
+    ];
+
     public function testEveryListedReplacementFileExists(): void
     {
-        $inventory = $this->getInventory();
-        self::assertEqualsCanonicalizing(ReplacementConfig::REQUIRED_FEATURES, array_keys($inventory));
-
-        foreach ($inventory as $feature => $files) {
-            self::assertNotEmpty($files, $feature);
+        foreach (self::INVENTORY as $feature => $files) {
             foreach ($files as $file) {
-                self::assertFileExists(dirname(__DIR__, 3) . '/' . $file, $feature);
+                self::assertFileExists($this->getViewPath() . '/' . $file, $feature);
             }
         }
     }
 
-    private function getInventory(): array
+    public function testEveryStorefrontFileBelongsToAFeature(): void
     {
-        $xml = simplexml_load_file(dirname(__DIR__, 3) . '/etc/frontend/di.xml');
-        $inventory = [];
-        foreach ($xml->xpath('//argument[@name="replacementFiles"]/item') as $feature) {
-            foreach ($feature->item as $file) {
-                $inventory[(string)$feature['name']][] = trim((string)$file);
-            }
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($this->getViewPath(), FilesystemIterator::SKIP_DOTS)
+        );
+        $shipped = [];
+        foreach ($iterator as $file) {
+            $shipped[] = substr($file->getPathname(), strlen($this->getViewPath()) + 1);
         }
 
-        return $inventory;
+        $listed = array_merge(...array_values(self::INVENTORY));
+
+        self::assertSame([], array_values(array_diff($shipped, $listed)));
+    }
+
+    private function getViewPath(): string
+    {
+        return dirname(__DIR__, 3) . '/view/frontend';
     }
 }

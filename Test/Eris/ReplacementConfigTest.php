@@ -13,18 +13,24 @@ class ReplacementConfigTest extends TestCase
 {
     use TestTrait;
 
-    public function testOmittingAnyRequiredFeatureAlwaysPreventsActivation(): void
+    public function testActivationRequiresExactlyTheDisabledCompanions(): void
     {
-        $this->forAll(Generators::elements(...ReplacementConfig::REQUIRED_FEATURES))
-            ->then(function (string $feature): void {
-                $modules = $this->createMock(Manager::class);
-                $modules->method('isEnabled')->willReturn(true);
-                $inventory = array_fill_keys(ReplacementConfig::REQUIRED_FEATURES, [basename(__FILE__)]);
-                unset($inventory[$feature]);
-                $subject = new ReplacementConfig($modules, $inventory);
+        $this->forAll(
+            Generators::vector(count(ReplacementConfig::REQUIRED_MODULES), Generators::bool())
+        )->then(function (array $enabled): void {
+            $states = array_combine(ReplacementConfig::REQUIRED_MODULES, $enabled);
+            $modules = $this->createMock(Manager::class);
+            $modules->method('isEnabled')->willReturnCallback(
+                static fn (string $module): bool => $states[$module]
+            );
+            $subject = new ReplacementConfig($modules);
+            $expected = array_map(
+                static fn (string $module): string => 'module:' . $module,
+                array_keys($states, false, true)
+            );
 
-                self::assertFalse($subject->isReady());
-                self::assertSame(['replacement:' . $feature], $subject->getMissingRequirements());
-            });
+            self::assertSame($expected, $subject->getMissingRequirements());
+            self::assertSame($expected === [], $subject->isReady());
+        });
     }
 }
