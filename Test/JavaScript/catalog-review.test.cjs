@@ -121,3 +121,30 @@ test('the gallery link keeps the image name and adds its action', () => {
     assert.match(template, /<span class="loki-sr-only">\s*<\?= \$escaper->escapeHtml\(__\('View full size image or video'\)\)/);
     assert.match(read('web/css/catalog.css'), /\.loki-sr-only \{[^}]*position: absolute/);
 });
+
+test('navigation sections only get tab semantics on small screens', () => {
+    let listener;
+    const query = {matches: false, addEventListener: (type, callback) => { listener = callback; }};
+    const window = page(`<div class="nav-sections"><div>
+        <div class="section-item-title"><a data-toggle="switch" href="#menu">Menu</a></div><div id="menu" class="panel"></div>
+        <div class="section-item-title"><a data-toggle="switch" href="#links">Account</a></div><div id="links" class="panel"></div></div></div>`,
+        window => { window.matchMedia = () => query; });
+    const anchors = window.document.querySelectorAll('a');
+    const [menu, links] = window.document.querySelectorAll('.panel');
+    window.LokiCatalog.tabs(anchors, [menu, links]);
+    for (const attribute of ['role', 'tabindex', 'aria-labelledby']) {
+        assert.equal(menu.hasAttribute(attribute), false, attribute);
+    }
+    assert.equal(window.document.querySelector('[role="tab"], [role="tablist"]'), null);
+    query.matches = true;
+    listener();
+    assert.equal(menu.getAttribute('role'), 'tabpanel');
+    assert.equal(menu.tabIndex, 0);
+    assert.equal(window.document.querySelectorAll('[role="tab"]').length, 2);
+    anchors[1].click();
+    assert.equal(links.hidden, false);
+    query.matches = false;
+    listener();
+    assert.equal(menu.hidden, false);
+    assert.equal(menu.hasAttribute('tabindex'), false);
+});

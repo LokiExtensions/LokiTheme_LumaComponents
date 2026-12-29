@@ -157,46 +157,62 @@
         if (!anchors.length) {
             return;
         }
-        if (anchors[0].closest('[role="tablist"]')) {
+        if (anchors[0].closest('.loki-catalog-tablist, [role="tablist"]')) {
             return;
         }
         const tablist = document.createElement('div');
-        tablist.setAttribute('role', 'tablist');
         tablist.className = 'loki-catalog-tablist';
         anchors[0].parentElement.before(tablist);
         anchors.forEach(anchor => {
             anchor.id = anchor.id || 'loki-tab-' + anchor.hash.slice(1);
             tablist.append(anchor.parentElement);
-            const panel = panels.find(item => item.id === anchor.hash.slice(1));
-            panel.setAttribute('aria-labelledby', anchor.id);
-            panel.tabIndex = 0;
+        });
+        const query = tablist.closest('.nav-sections') ? window.matchMedia?.('(max-width: 767px)') : null;
+        let current;
+        const semantics = (element, attributes) => Object.entries(attributes).forEach(([name, value]) => {
+            if (!query || query.matches) {
+                element.setAttribute(name, value);
+            } else {
+                element.removeAttribute(name);
+            }
         });
         const activate = (anchor, focus) => {
+            current = anchor;
+            semantics(tablist, {role: 'tablist'});
             anchors.forEach(item => {
                 const active = item === anchor;
-                item.setAttribute('role', 'tab');
-                item.setAttribute('aria-selected', String(active));
-                item.setAttribute('aria-controls', item.hash.slice(1));
-                item.tabIndex = active ? 0 : -1;
+                semantics(item, {
+                    role: 'tab',
+                    'aria-selected': String(active),
+                    'aria-controls': item.hash.slice(1),
+                    tabindex: active ? '0' : '-1'
+                });
                 item.parentElement.classList.toggle('active', active);
             });
             panels.forEach(panel => {
                 panel.hidden = panel.id !== anchor.hash.slice(1);
                 panel.style.display = panel.hidden ? 'none' : 'block';
                 panel.classList.toggle('active', !panel.hidden);
-                panel.setAttribute('role', 'tabpanel');
                 panel.removeAttribute('aria-hidden');
+                const tab = anchors.find(item => item.hash === '#' + panel.id);
+                if (tab) {
+                    semantics(panel, {role: 'tabpanel', 'aria-labelledby': tab.id, tabindex: '0'});
+                }
             });
             if (focus) {
                 anchor.focus();
             }
         };
+        query?.addEventListener('change', () => activate(query.matches ? current : anchors[0], false));
         anchors.forEach((anchor, index) => {
             anchor.addEventListener('click', event => {
                 event.preventDefault();
                 activate(anchor, false);
             });
             anchor.addEventListener('keydown', event => {
+                if (query && !query.matches) {
+                    return;
+                }
                 let next;
                 if (['ArrowRight', 'ArrowDown'].includes(event.key)) {
                     next = (index + 1) % anchors.length;

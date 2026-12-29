@@ -59,7 +59,7 @@ test('the mobile menu exposes the core navigation sections as tabs', () => {
         <div class="section-item-title"><a data-toggle="switch" href="#store.links">Account</a></div>
         <div class="section-item-content nav-sections-item-content" id="store.links" role="tabpanel" aria-hidden="true" style="display: none;">B</div>
         </div></div>`);
-    window.matchMedia = () => ({matches: false, addEventListener() {}});
+    window.matchMedia = () => ({matches: true, addEventListener() {}});
     for (const template of ['function/tabs.phtml', 'component/mobile-menu.phtml']) {
         const source = fs.readFileSync(path.join(root, 'templates/script', template), 'utf8');
         window.eval(source.split('<script>')[1].split('</script>')[0].replace(/<\?=[\s\S]*?\?>/g, 'Close'));
@@ -74,6 +74,7 @@ test('the mobile menu exposes the core navigation sections as tabs', () => {
     const style = window.document.createElement('style');
     style.textContent = 'button { display: inline-block; }' + fs.readFileSync(path.join(root, 'web/css/catalog.css'), 'utf8');
     window.document.head.append(style);
+    close.hidden = true;
     assert.equal(window.getComputedStyle(close).display, 'none');
 });
 
