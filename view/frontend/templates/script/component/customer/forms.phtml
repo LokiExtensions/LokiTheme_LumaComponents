@@ -126,7 +126,8 @@ declare(strict_types=1);
                     form.appendChild(key);
                 }
                 key.value = window.LOKI_FORM_KEY;
-                this.invalidate(form.action);
+                const target = form.action;
+                setTimeout(() => this.invalidate(target));
             },
             invalidate(action = '') {
                 const store = Alpine.store('LocalStorage');
@@ -274,8 +275,9 @@ declare(strict_types=1);
                     generation++;
                     pending.clear();
                     batch = undefined;
+                    const changed = signature() !== context;
                     context = signature();
-                    if (Array.isArray(named)) {
+                    if (!changed && Array.isArray(named)) {
                         const stale = named.filter(name => used.includes(name));
                         stale.forEach(name => {delete store.data[name];});
                         store.save();

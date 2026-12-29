@@ -78,3 +78,25 @@ test('a full invalidation reloads the sections the tab holds or is still loading
     ]);
     assert.equal(store.data['last-ordered-items'].name, 'last-ordered-items');
 });
+
+test('a named invalidation clears everything when the session cookies changed meanwhile', async () => {
+    let version = 'customer-a';
+    const requests = [];
+    const {window, factories} = page('', 'script/component/customer/forms.phtml', w => {
+        w.MageCookies = {get: () => version};
+        w.fetch = async url => {
+            requests.push(new URL(url).searchParams.get('sections'));
+            return {ok: true, json: async () => ({})};
+        };
+    });
+    const store = {data: {}, reset() {this.data = {};}};
+    factories.LumaNativeForms().installPrivacy(store);
+    store.data = {customer: {name: 'customer'}};
+    version = 'customer-b';
+    window.dispatchEvent(Object.assign(new window.Event('storage'), {
+        key: 'luma-private-invalidation', newValue: JSON.stringify({sections: ['cart']})
+    }));
+    assert.equal(store.data.customer, undefined);
+    await tick();
+    assert.deepEqual(requests, ['customer,cart,wishlist,messages']);
+});
