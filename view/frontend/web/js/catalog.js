@@ -235,6 +235,37 @@
         });
     }
 
+    function filterDialog(block) {
+        const title = block.querySelector('.filter-title [data-role="title"], .filter-title strong');
+        const content = block.querySelector('.filter-content');
+        if (!title || !content) {
+            return;
+        }
+        content.id = content.id || 'loki-filter-content';
+        title.setAttribute('role', 'button');
+        title.setAttribute('tabindex', '0');
+        title.setAttribute('aria-controls', content.id);
+        const setOpen = open => {
+            block.classList.toggle('active', open);
+            document.body.classList.toggle('filter-active', open);
+            title.setAttribute('aria-expanded', String(open));
+        };
+        title.addEventListener('click', () => setOpen(!block.classList.contains('active')));
+        title.addEventListener('keydown', event => {
+            if (['Enter', ' '].includes(event.key)) {
+                event.preventDefault();
+                title.click();
+            }
+        });
+        block.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && block.classList.contains('active')) {
+                setOpen(false);
+                title.focus();
+            }
+        });
+        setOpen(false);
+    }
+
     function toolbarUrl(current, name, value) {
         const url = new URL(current);
         url.searchParams.set(name, value);
@@ -982,6 +1013,7 @@
                 Array.from(container.querySelectorAll('.data.item.content')));
         }));
         root.querySelectorAll('.filter-options').forEach(element => once(element, filters));
+        root.querySelectorAll('.block.filter').forEach(element => once(element, filterDialog));
         root.querySelectorAll('.toolbar-products').forEach(element => once(element, toolbar));
         root.querySelectorAll('[data-loki-configurable]').forEach(element => once(element, configurable));
         root.querySelectorAll('.block.related, .block.upsell').forEach(element => once(element, related));
