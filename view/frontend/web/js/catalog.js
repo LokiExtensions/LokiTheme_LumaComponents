@@ -300,7 +300,28 @@
         title.setAttribute('role', 'button');
         title.setAttribute('tabindex', '0');
         title.setAttribute('aria-controls', content.id);
+        let hidden = [];
+        const isolate = open => {
+            hidden.forEach(element => element.removeAttribute('inert'));
+            hidden = [];
+            if (!open) {
+                return;
+            }
+            const kept = Array.from(block.querySelectorAll('.filter-subtitle, .filter-options'));
+            kept.push(title);
+            kept.forEach(element => {
+                for (let node = element; node !== document.body; node = node.parentElement) {
+                    Array.from(node.parentElement.children).forEach(sibling => {
+                        if (!sibling.hasAttribute('inert') && !kept.some(item => sibling.contains(item))) {
+                            sibling.setAttribute('inert', '');
+                            hidden.push(sibling);
+                        }
+                    });
+                }
+            });
+        };
         const setOpen = open => {
+            isolate(open);
             block.classList.toggle('active', open);
             document.body.classList.toggle('filter-active', open);
             title.setAttribute('aria-expanded', String(open));
@@ -318,6 +339,7 @@
                 title.focus();
             }
         });
+        window.matchMedia?.('(max-width: 767px)').addEventListener('change', () => setOpen(false));
         setOpen(false);
     }
 

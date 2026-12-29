@@ -276,3 +276,22 @@ test('the applied filters heading stays a heading on large screens', () => {
         window => { window.matchMedia = () => ({matches: false, addEventListener() {}}); });
     assert.equal(window.document.querySelector('.filter-current strong').getAttribute('role'), 'heading');
 });
+
+test('the page behind the open mobile filters is inert and restored afterwards', () => {
+    let change;
+    const query = {matches: true, addEventListener: (type, callback) => { change = callback; }};
+    const window = page(`<header></header><aside inert></aside><main><div class="block filter"><div class="filter-title"><strong>Shop By</strong></div>
+        <div class="filter-content"><div class="filter-current"></div><strong class="filter-subtitle">Options</strong><div class="filter-options"></div></div></div>
+        <div class="products"></div></main>`, window => { window.matchMedia = () => query; });
+    const inert = () => Array.from(window.document.querySelectorAll('[inert]'), element => element.className || element.localName).sort();
+    const title = window.document.querySelector('.filter-title strong');
+    title.click();
+    assert.deepEqual(inert(), ['aside', 'filter-current', 'header', 'products']);
+    title.click();
+    assert.deepEqual(inert(), ['aside']);
+    title.click();
+    query.matches = false;
+    change();
+    assert.deepEqual(inert(), ['aside']);
+    assert.equal(window.document.body.classList.contains('filter-active'), false);
+});
