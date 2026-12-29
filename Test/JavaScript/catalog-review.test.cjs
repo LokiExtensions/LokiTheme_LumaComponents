@@ -173,7 +173,7 @@ test('supported product videos play in the viewer and stop when it closes', () =
     const viewer = dialog();
     const source = () => viewer.querySelector('iframe')?.getAttribute('src');
     assert.equal(source(), 'https://www.youtube.com/embed/abc123DEF_-');
-    assert.equal(viewer.querySelector('iframe').title, 'Film');
+    assert.equal(viewer.querySelector('iframe').title, 'Video: Film');
     assert.equal(viewer.querySelector('img').hidden, true);
     assert.equal(viewer.querySelector('.loki-viewer-zoom').hidden, true);
     viewer.querySelector('.loki-viewer-next').click();
@@ -304,4 +304,20 @@ test('the page behind the open mobile filters is inert and restored afterwards',
     change();
     assert.deepEqual(inert(), ['aside']);
     assert.equal(window.document.body.classList.contains('filter-active'), false);
+});
+
+test('videos are identified in the gallery and their frame is titled', () => {
+    const window = page(`<div data-loki-gallery data-video-text="Video: %1"><a data-gallery-full href="/p.jpg"><img data-gallery-main></a>
+        <div data-gallery-thumbnails></div></div>`, window => {
+        window.document.querySelector('[data-loki-gallery]').dataset.lokiGallery = JSON.stringify([
+            {img: '/p.jpg', full: '/p.jpg', videoUrl: 'https://youtu.be/abc123', caption: 'Demo'},
+            {img: '/q.jpg', full: '/q.jpg', videoUrl: 'https://youtu.be/def456'}, photos[0]
+        ]);
+    });
+    const thumbnails = window.document.querySelectorAll('[data-gallery-thumbnails] button');
+    assert.deepEqual(Array.from(thumbnails, button => button.getAttribute('aria-label')), ['Video: Demo', 'Video: 2', 'One']);
+    assert.equal(window.document.querySelector('[data-gallery-main]').alt, 'Video: Demo');
+    window.document.querySelector('[data-gallery-full]').click();
+    assert.equal(window.document.querySelector('dialog iframe').title, 'Video: Demo');
+    assert.match(read('templates/catalog/gallery.phtml'), /data-video-text="<\?= \$escaper->escapeHtmlAttr\(__\('Video: %1', '%1'\)\)/);
 });

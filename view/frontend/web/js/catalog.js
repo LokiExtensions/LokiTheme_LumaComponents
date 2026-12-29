@@ -633,6 +633,10 @@
 
     const playable = item => Boolean(item) && (!item.videoUrl || embedUrl(item.videoUrl) !== '');
 
+    const mediaName = (root, item, index) => item.videoUrl
+        ? text(root, 'videoText', 'Video: %1').replace('%1', () => item.caption || String(index + 1))
+        : item.caption || '';
+
     function fullscreen(root, state, select) {
         let dialog;
         let image;
@@ -652,7 +656,7 @@
             if (source) {
                 const frame = document.createElement('iframe');
                 frame.src = source;
-                frame.title = item.caption || '';
+                frame.title = mediaName(root, item, current);
                 frame.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
                 frame.referrerPolicy = 'strict-origin-when-cross-origin';
                 stage.append(frame);
@@ -945,7 +949,7 @@
                 const item = items[index];
                 current = index;
                 main.src = safeUrl(item.img);
-                main.alt = item.caption || '';
+                main.alt = mediaName(root, item, index);
                 link.href = safeUrl(item.videoUrl || item.full || item.img);
                 Array.from(thumbnails.children).forEach((button, position) => {
                     button.setAttribute('aria-pressed', String(position === index));
@@ -956,7 +960,7 @@
             items.forEach((item, index) => {
                 const button = document.createElement('button');
                 button.type = 'button';
-                button.setAttribute('aria-label', item.caption || String(index + 1));
+                button.setAttribute('aria-label', mediaName(root, item, index) || String(index + 1));
                 const image = document.createElement('img');
                 image.src = safeUrl(item.thumb || item.img);
                 image.alt = '';
