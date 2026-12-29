@@ -29,6 +29,8 @@
         <referenceBlock name="loki.script">
             <block name="loki.script.function.toggle"
                    template="LokiTheme_LumaComponents::script/function/toggle.phtml"/>
+            <block name="loki.script.function.safe-nodes"
+                   template="LokiTheme_LumaComponents::script/function/safe-nodes.phtml"/>
             <block name="loki.script.function.tabs"
                    template="LokiTheme_LumaComponents::script/function/tabs.phtml"/>
             <block name="loki.script.function.data-post"

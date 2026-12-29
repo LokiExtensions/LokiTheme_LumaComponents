@@ -48,10 +48,10 @@ declare(strict_types=1);
                 return 'padding-bottom: ' + height / width * 100 + '%';
             },
             renderPrice() {
-                this.$el.innerHTML = this.item.product_price || '';
+                this.$el.replaceChildren(...LokiSafeNodes(this.item.product_price || ''));
             },
             renderSubtotal() {
-                this.$el.innerHTML = this.subtotal.html;
+                this.$el.replaceChildren(...LokiSafeNodes(this.subtotal.html));
             },
             label(name) {
                 const template = this.$root.dataset[name] || '%1';

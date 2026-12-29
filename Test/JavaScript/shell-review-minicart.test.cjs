@@ -16,7 +16,7 @@ const item = {
 };
 
 function minicart(cart, display = 'excl') {
-    const {window, document, factories} = page('<div></div>', 'script/component/cart/minicart.phtml', w => {
+    const {window, document, factories} = page('<div></div>', ['script/function/safe-nodes.phtml', 'script/component/cart/minicart.phtml'], w => {
         w.Alpine.store = () => ({lumaPrivacy: true, data: {cart}});
     });
     const component = factories.LumaMiniCart();
@@ -65,6 +65,18 @@ test('the server formatted item price is rendered as markup', () => {
     assert.equal(element.querySelector('.minicart-price .price').textContent, '$5.00');
 });
 
+test('price and subtotal markup is stripped of scripts and handlers', () => {
+    const {document, component, scope} = minicart({summary_count: 2, items: [item]});
+    const hostile = '<span class="price">5</span><img src="x" onerror="bad()"><script>bad()</script>';
+    for (const render of ['renderPrice', 'renderSubtotal']) {
+        const element = document.createElement('div');
+        scope({item: {product_price: hostile}, subtotal: {html: hostile}, $el: element})[render]();
+        assert.equal(element.querySelector('script'), null);
+        assert.equal(element.querySelector('img').getAttribute('onerror'), null);
+        assert.equal(element.querySelector('.price').textContent, '5');
+    }
+});
+
 test('the subtotal follows the configured tax display', () => {
     const cart = {summary_count: 2, items: [], subtotal: 'S', subtotal_excl_tax: 'E', subtotal_incl_tax: 'I'};
     const prices = display => minicart(cart, display).component.subtotals.map(entry => entry.html);
@@ -83,6 +95,15 @@ test('the minicart template binds price, subtotal, image, options, edit and remo
     }
 });
 
-test('reorder checkboxes are named after their product', () => {
-    assert.match(read('templates/sidebar/reorder.phtml'), /<input type="checkbox"[^>]*:aria-label="item\.name"/);
+test('reorder checkbox names start with the visible label and name the product', () => {
+    const template = read('templates/sidebar/reorder.phtml');
+    assert.match(template, /<input type="checkbox"[^>]*:aria-label="checkboxLabel"/);
+    assert.match(template, /data-checkbox-label="<\?= \$escaper->escapeHtmlAttr\(__\('Add to Cart: %1'\)\) \?>"/);
+    const {factories, document} = page(
+        '<div data-checkbox-label="Add to Cart: %1"></div>',
+        'script/component/sidebar.phtml'
+    );
+    const sidebar = factories.LumaSidebar();
+    sidebar.$root = document.querySelector('div');
+    assert.equal(Object.assign(Object.create(sidebar), {item: {name: 'A $& B'}}).checkboxLabel(), 'Add to Cart: A $& B');
 });

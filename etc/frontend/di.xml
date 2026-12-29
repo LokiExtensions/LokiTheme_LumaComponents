@@ -18,6 +18,7 @@
                 <item name="loki.script.function.toggle" xsi:type="string">loki.script.function.toggle</item>
                 <item name="loki.script.function.tabs" xsi:type="string">loki.script.function.tabs</item>
                 <item name="loki.script.function.data-post" xsi:type="string">loki.script.function.data-post</item>
+                <item name="loki.script.function.safe-nodes" xsi:type="string">loki.script.function.safe-nodes</item>
                 <item name="loki.script.component.native-forms" xsi:type="string">loki.script.component.native-forms</item>
                 <item name="loki.script.component.regions" xsi:type="string">loki.script.component.regions</item>
                 <item name="loki.script.component.minicart" xsi:type="string">loki.script.component.minicart</item>

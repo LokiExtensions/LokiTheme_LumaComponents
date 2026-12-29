@@ -32,6 +32,11 @@ declare(strict_types=1);
                     price_text: decode(item.product_price).trim()
                 }));
             },
+            checkboxLabel() {
+                const template = this.$root.dataset.checkboxLabel || '%1';
+
+                return template.replace('%1', () => this.item.name);
+            },
             get empty() {
                 return this.items.length === 0;
             },

@@ -32,6 +32,7 @@ function page(body, scripts, setup = () => {}) {
 const click = (window, element) => element.dispatchEvent(new window.MouseEvent('click', {bubbles: true, cancelable: true}));
 const dataPost = 'script/function/data-post.phtml';
 const storefront = 'script/component/storefront.phtml';
+const safeNodes = 'script/function/safe-nodes.phtml';
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
 test('wishlist remove links post once through the global handler', () => {
@@ -78,7 +79,7 @@ test('compare list enables native add to cart forms and prints', () => {
     let printed = 0;
     const {window, document} = page(
         '<a href="#" class="action print">p</a><div class="comparison"><form data-role="tocart-form"><button type="submit" disabled>a</button></form></div>',
-        [storefront],
+        [safeNodes, storefront],
         w => {w.print = () => printed++;}
     );
     assert.equal(document.querySelector('button').disabled, false);
@@ -108,7 +109,7 @@ test('captcha reload posts the form id and swaps the image', async () => {
     const {window, document} = page(
         '<div class="field captcha"><input value="abc"><div data-captcha="user_login">'
         + '<img class="captcha-img" src="old.png"><button type="button" class="action reload captcha-reload">r</button></div></div>',
-        [storefront],
+        [safeNodes, storefront],
         w => {
             w.fetch = async (url, options) => {
                 requests.push(options);
@@ -129,7 +130,7 @@ test('order gift message links toggle their region', () => {
     const {window, document} = page(
         '<a href="#" class="action show" aria-controls="order-item-gift-message-2" aria-expanded="false">Gift</a>'
         + '<div class="order-gift-message" id="order-item-gift-message-2" aria-expanded="false"></div>',
-        [storefront]
+        [safeNodes, storefront]
     );
     const link = document.querySelector('a');
     const region = document.getElementById('order-item-gift-message-2');
@@ -141,7 +142,7 @@ test('order gift message links toggle their region', () => {
 });
 
 test('email fields are trimmed before native submission', () => {
-    const {window, document} = page('<form><input type="email" value="x"></form>', [storefront]);
+    const {window, document} = page('<form><input type="email" value="x"></form>', [safeNodes, storefront]);
     const input = document.querySelector('input');
     Object.defineProperty(input, 'value', {value: '  a@b.test ', writable: true});
     document.querySelector('form').dispatchEvent(new window.Event('submit', {cancelable: true}));
@@ -153,7 +154,7 @@ test('product reviews load when visible and follow pager links', async () => {
     let visible;
     const {window, document} = page(
         '<div id="product-review-container" data-url="https://shop.test/review/product/listAjax/id/1/"></div>',
-        [storefront],
+        [safeNodes, storefront],
         w => {
             w.IntersectionObserver = class {
                 constructor(callback) {visible = callback;}
@@ -183,7 +184,7 @@ test('review anchors open the reviews tab and focus the target', () => {
     const {window, document} = page(
         '<div class="product-info-main"><div class="reviews-actions"><a class="action add" href="https://shop.test/p#review-form">Add</a></div></div>'
         + '<a id="tab-label-reviews-title">Reviews</a><div id="review-form">form</div>',
-        [storefront]
+        [safeNodes, storefront]
     );
     document.getElementById('tab-label-reviews-title').addEventListener('click', () => opened++);
     click(window, document.querySelector('.action.add'));
@@ -242,7 +243,7 @@ test('gift message form saves through the cart REST endpoint for guests and cust
     const html = '<form class="luma-gift-message" data-item="12" data-cart="masked" data-logged-in="0" data-base="https://shop.test/" data-store="default">'
         + '<input name="sender" value="A"><input name="recipient" value="B"><textarea name="message">Hi</textarea>'
         + '<button type="submit">Save</button><p role="status"></p></form>';
-    const {window, document} = page(html, [storefront], w => {
+    const {window, document} = page(html, [safeNodes, storefront], w => {
         w.fetch = async (url, options) => {
             requests.push([String(url), JSON.parse(options.body)]);
             return {ok: true, json: async () => true};

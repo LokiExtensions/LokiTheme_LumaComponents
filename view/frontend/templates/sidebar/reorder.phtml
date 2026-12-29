@@ -1,7 +1,8 @@
 <?php
 declare(strict_types=1);
 ?>
-<div class="block block-reorder" x-data="LumaSidebar" data-section="last-ordered-items">
+<div class="block block-reorder" x-data="LumaSidebar" data-section="last-ordered-items"
+     data-checkbox-label="<?= $escaper->escapeHtmlAttr(__('Add to Cart: %1')) ?>">
     <div x-show="filled" x-cloak>
         <div class="block-title">
             <strong role="heading" aria-level="2"><?= $escaper->escapeHtml(__('Recently Ordered')) ?></strong>
@@ -14,7 +15,8 @@ declare(strict_types=1);
                     <template x-for="item in items" :key="item.id">
                         <li class="product-item">
                             <label>
-                                <input type="checkbox" name="order_items[]" :value="item.id" :aria-label="item.name">
+                                <input type="checkbox" name="order_items[]" :value="item.id"
+                                       :aria-label="checkboxLabel">
                                 <span><?= $escaper->escapeHtml(__('Add to Cart')) ?></span>
                             </label>
                             <strong class="product-item-name">

@@ -1,0 +1,17 @@
+<?php
+declare(strict_types=1);
+?>
+<script>
+    function LokiSafeNodes(html) {
+        const {body} = new DOMParser().parseFromString(html, 'text/html');
+        body.querySelectorAll('script, iframe, object, embed, base, meta, link').forEach(node => node.remove());
+        body.querySelectorAll('*').forEach(node => [...node.attributes].forEach(({name, value}) => {
+            const url = value.replace(/[\u0000-\u0020]/g, '').toLowerCase();
+            if (name.startsWith('on') || url.startsWith('javascript:')) {
+                node.removeAttribute(name);
+            }
+        }));
+
+        return [...body.childNodes];
+    }
+</script>

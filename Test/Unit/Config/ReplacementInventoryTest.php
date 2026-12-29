@@ -130,6 +130,7 @@ class ReplacementInventoryTest extends TestCase
             'templates/script/component/main-menu.phtml',
             'templates/script/component/mobile-menu.phtml',
             'templates/script/component/top-links.phtml',
+            'templates/script/function/safe-nodes.phtml',
             'templates/script/function/tabs.phtml',
             'templates/script/function/toggle.phtml',
             'web/css/source/_module.less',

@@ -2,7 +2,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {page, click, fire, tick} = require('./support/dom.cjs');
 
-const script = 'script/component/storefront.phtml';
+const script = ['script/function/safe-nodes.phtml', 'script/component/storefront.phtml'];
 
 function reviews(response) {
     const requests = [];

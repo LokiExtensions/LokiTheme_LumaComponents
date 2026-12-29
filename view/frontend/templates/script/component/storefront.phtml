@@ -9,18 +9,6 @@ $viewModel = $block->getData('viewModel');
         const post = (action, data) => LokiDataPost({
             getAttribute: name => name === 'data-post' ? json({action, data}) : null
         });
-        const safeNodes = html => {
-            const {body} = new DOMParser().parseFromString(html, 'text/html');
-            body.querySelectorAll('script, iframe, object, embed, base, meta, link').forEach(node => node.remove());
-            body.querySelectorAll('*').forEach(node => [...node.attributes].forEach(({name, value}) => {
-                const url = value.replace(/[\u0000-\u0020]/g, '').toLowerCase();
-                if (name.startsWith('on') || url.startsWith('javascript:')) {
-                    node.removeAttribute(name);
-                }
-            }));
-
-            return [...body.childNodes];
-        };
         const load = async (url, container) => {
             const target = new URL(url, location.href);
             const list = new URL(container.dataset.url, location.href);
@@ -30,7 +18,7 @@ $viewModel = $block->getData('viewModel');
                 headers: {'X-Requested-With': 'XMLHttpRequest'}
             });
             if (!response.ok) return false;
-            container.replaceChildren(...safeNodes(await response.text()));
+            container.replaceChildren(...LokiSafeNodes(await response.text()));
 
             return true;
         };
