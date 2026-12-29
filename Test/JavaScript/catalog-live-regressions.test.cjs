@@ -40,3 +40,14 @@ test('bundle checkbox selections named per selection are priced and summarised',
     assert.equal(window.document.querySelector('[data-price-amount]').dataset.priceAmount, '49');
     assert.equal(window.document.querySelector('ul').textContent, '1 × Membership');
 });
+
+test('grouped rows left at zero are not held to the minimum quantity', () => {
+    const attributes = `class="qty" data-no-validation-for-zero-qty="true" data-validate='{"validate-item-quantity":{"minAllowed":1}}'`;
+    const window = page(`<form id="product_addtocart_form"><input name="super_group[5]" value="2" ${attributes}>
+        <input name="super_group[6]" value="0" ${attributes}></form>`);
+    window.LokiCatalog.init(window.document);
+    const form = window.document.querySelector('form');
+    assert.equal(window.LokiCatalog.validate(form), true);
+    form.querySelector('input').value = '0';
+    assert.equal(window.LokiCatalog.validate(form), false);
+});

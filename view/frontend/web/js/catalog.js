@@ -50,8 +50,9 @@
                 const max = Number(constraints.maxAllowed ?? Infinity);
                 const increment = Number(constraints.qtyIncrements || 0);
                 const ratio = increment ? value / increment : 0;
-                if (!field.value.trim() || !Number.isFinite(value) || value < min || value > max
-                    || (increment && Math.abs(ratio - Math.round(ratio)) > 0.000001)) {
+                const skipped = value === 0 && field.dataset.noValidationForZeroQty === 'true';
+                if (!skipped && (!field.value.trim() || !Number.isFinite(value) || value < min || value > max
+                    || (increment && Math.abs(ratio - Math.round(ratio)) > 0.000001))) {
                     field.setCustomValidity(text(form, 'quantityMessage', 'Please enter a valid quantity.'));
                 }
             }
