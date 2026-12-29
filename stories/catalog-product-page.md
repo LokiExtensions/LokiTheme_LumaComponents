@@ -75,3 +75,8 @@ Then the remaining characters are counted and no more can be entered
 Given a configured product in my cart
 When I choose Edit
 Then my options and quantity are filled in and I can update the cart
+
+## when-playing-a-product-video
+Given a product with a YouTube or Vimeo video
+When I open it from the gallery
+Then it plays in the viewer and stops when I close the viewer

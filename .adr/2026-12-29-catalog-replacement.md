@@ -14,6 +14,9 @@ The module removes RequireJS, jQuery widgets and Knockout from Luma based themes
 - Templates for the minimum advertised price, listing and widget swatches, and the recently viewed and recently compared widgets are swapped by an observer on `view_block_abstract_to_html_before`, because price and widget renderers use layouts that theme specific handles do not reach.
 - The price popup and the fullscreen gallery viewer are native `<dialog>` elements.
 - Recently viewed and compared product ids are kept in `localStorage` per origin. Product data is read from the anonymous `products-render-info` REST endpoint of the current store, so no product data is cached in the browser.
+- Core widgets put a redirect target in `data-mage-init`. The cleanup observer keeps that one value as `data-loki-redirect`, and the catalog script follows it on click.
+- YouTube and Vimeo product videos play in the gallery viewer through their embed URL. Other video URLs keep opening as a link.
+- Swatch media responses are kept per page, and recently viewed or compared product data is kept in `sessionStorage` for five minutes.
 - Upsell shuffling is not replaced, because only Adobe Commerce target rules enable it.
 - Cart and wishlist reconfigure pages include the product layout through an update handle, which adds no `loki_theme_` handle. Their own layout files include the replaced product layout, and the cart page also replaces the update button template and removes the core RequireJS files from its head.
 - Search suggestions use a `<datalist>`, not a custom dropdown.

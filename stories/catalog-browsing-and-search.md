@@ -52,3 +52,9 @@ And the widget stays hidden without history
 Given a CMS products widget with a configurable product
 When I choose all options and add to cart
 Then exactly that variant is added
+
+## when-filtering-on-a-small-screen
+Given a category page on a phone
+When I choose Shop By
+Then the filters open, and Escape closes them
+And I can expand the applied filters to remove them
