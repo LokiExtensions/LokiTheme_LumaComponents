@@ -47,7 +47,7 @@ Spec paths are relative to `Test/Playwright/`. Specs assert that replacement mod
 
 | Feature | Test | Result | Gaps |
 |---|---|---|---|
-| Enforced CSP | `activation-csp.spec.ts` | failed (1, 2) |  |
+| Enforced CSP | `activation-csp.spec.ts` | failed (1, 2, 6) |  |
 | Loki Checkout | `account.spec.ts`: guest and customer order; `activation-csp.spec.ts` | failed (2) | Saved addresses, payment redirects |
 | Order history and reorder | `account.spec.ts` | failed (2) | Not reached: the order cannot be placed |
 | Contact form | `store-features.spec.ts` | passed | Mail delivery is disabled |
@@ -63,7 +63,7 @@ Spec paths are relative to `Test/Playwright/`. Specs assert that replacement mod
 | No. | Owner | Failure | Reproduce |
 |---|---|---|---|
 | 1 | backend | With full page cache on and CSP enforced, three inline scripts of Magento and theme core (`cookiesConfig`, `authenticationPopup`, in-app browser detection) carry a stale nonce and are blocked. Whether the module can fix this is undetermined. | Load a product page twice and compare each inline script nonce and hash with the CSP header. |
-| 1 | backend or shell | `<body>` keeps `data-mage-init`. | View the source of any page. |
+| 6 | backend or shell | `<body>` keeps `data-mage-init`. | View the source of any page. |
 | 2 | backend | Loki Checkout evaluates strings as JavaScript, which CSP blocks without `unsafe-eval`; no `LokiCheckout_Csp` module is installed. No order can be placed. | Add a product to the cart and open `/checkout/`. |
 | 3 | shell | The minicart panel stays `display: none` after the toggle reports `aria-expanded="true"`, so Escape from inside it is impossible too. | Add a product and click the minicart toggle. |
 | 4 | shell | The cookie notice shows again after consent and a reload: the template has no hidden initial state. | Enable cookie restriction, allow cookies, reload. |
