@@ -22,8 +22,53 @@ declare(strict_types=1);
                 const decode = value => new DOMParser()
                     .parseFromString(String(value ?? ''), 'text/html').body.textContent;
                 return (this.cart.items || []).map(item => Object.assign({}, item, {
-                    product_name: decode(item.product_name)
+                    product_name: decode(item.product_name),
+                    product_image: item.product_image || {},
+                    options: (item.options || []).map(option => ({
+                        label: decode(option.label),
+                        text: [].concat(option.value).map(decode).join(', ')
+                    }))
                 }));
+            },
+            get subtotals() {
+                const display = this.$root.dataset.subtotalDisplay;
+                const keys = display === 'both'
+                    ? ['subtotal_incl_tax', 'subtotal_excl_tax']
+                    : [display === 'incl' ? 'subtotal_incl_tax' : 'subtotal_excl_tax'];
+                const entries = keys.filter(key => this.cart[key]).map(key => ({key, html: this.cart[key]}));
+
+                return entries.length || !this.cart.subtotal ? entries : [{key: 'subtotal', html: this.cart.subtotal}];
+            },
+            imageWidth() {
+                return 'width: ' + this.item.product_image.width / 2 + 'px';
+            },
+            imageRatio() {
+                const {width, height} = this.item.product_image;
+
+                return 'padding-bottom: ' + height / width * 100 + '%';
+            },
+            renderPrice() {
+                this.$el.innerHTML = this.item.product_price || '';
+            },
+            renderSubtotal() {
+                this.$el.innerHTML = this.subtotal.html;
+            },
+            label(name) {
+                const template = this.$root.dataset[name] || '%1';
+
+                return template.replace('%1', () => this.item.product_name);
+            },
+            quantityLabel() {
+                return this.label('qtyLabel');
+            },
+            editLabel() {
+                return this.label('editLabel');
+            },
+            removeLabel() {
+                return this.label('removeLabel');
+            },
+            removeData() {
+                return JSON.stringify({action: this.$root.dataset.removeUrl, data: {id: this.item.item_id}});
             },
             get empty() {
                 return this.count === 0;

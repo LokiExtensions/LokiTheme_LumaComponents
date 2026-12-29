@@ -2,7 +2,12 @@
 declare(strict_types=1);
 ?>
 <div class="minicart-wrapper" x-data="LumaMiniCart" :class="wrapperClass" @keydown.escape.stop="close"
-     @click.outside="closeOutside">
+     @click.outside="closeOutside"
+     data-subtotal-display="<?= $escaper->escapeHtmlAttr($block->getData('viewModel')->getCartSubtotalDisplay()) ?>"
+     data-remove-url="<?= $escaper->escapeUrl($block->getUrl('checkout/cart/delete')) ?>"
+     data-remove-label="<?= $escaper->escapeHtmlAttr(__('Remove item %1')) ?>"
+     data-edit-label="<?= $escaper->escapeHtmlAttr(__('Edit item %1')) ?>"
+     data-qty-label="<?= $escaper->escapeHtmlAttr(__('Qty for %1')) ?>">
     <button type="button" class="action showcart" x-ref="toggle" @click="toggle"
             :aria-expanded="open" aria-controls="luma-minicart-content">
         <span><?= $escaper->escapeHtml(__('My Cart')) ?></span>
@@ -15,15 +20,99 @@ declare(strict_types=1);
             <input type="hidden" name="update_cart_action" value="update_qty">
             <ul class="minicart-items">
                 <template x-for="item in items" :key="item.item_id">
-                    <li>
-                        <span x-text="item.product_name"></span>
-                        <label>
-                            <span><?= $escaper->escapeHtml(__('Qty')) ?></span>
-                            <input type="number" min="0" step="any" :name="quantityName" :value="item.qty" required>
-                        </label>
+                    <li class="item product product-item">
+                        <div class="product">
+                            <template x-if="item.product_has_url">
+                                <a class="product-item-photo" tabindex="-1" aria-hidden="true" :href="item.product_url">
+                                    <span class="product-image-container" :style="imageWidth">
+                                        <span class="product-image-wrapper" :style="imageRatio">
+                                            <img class="product-image-photo" loading="lazy" alt="" :src="item.product_image.src">
+                                        </span>
+                                    </span>
+                                </a>
+                            </template>
+                            <template x-if="!item.product_has_url">
+                                <span class="product-item-photo">
+                                    <span class="product-image-container" :style="imageWidth">
+                                        <span class="product-image-wrapper" :style="imageRatio">
+                                            <img class="product-image-photo" loading="lazy" alt="" :src="item.product_image.src">
+                                        </span>
+                                    </span>
+                                </span>
+                            </template>
+                            <div class="product-item-details">
+                                <strong class="product-item-name">
+                                    <template x-if="item.product_has_url">
+                                        <a :href="item.product_url" x-text="item.product_name"></a>
+                                    </template>
+                                    <template x-if="!item.product_has_url">
+                                        <span x-text="item.product_name"></span>
+                                    </template>
+                                </strong>
+                                <template x-if="item.options.length">
+                                    <details class="product options">
+                                        <summary><?= $escaper->escapeHtml(__('See Details')) ?></summary>
+                                        <dl class="product options list">
+                                            <template x-for="option in item.options" :key="option.label">
+                                                <div>
+                                                    <dt class="label" x-text="option.label"></dt>
+                                                    <dd class="values" x-text="option.text"></dd>
+                                                </div>
+                                            </template>
+                                        </dl>
+                                    </details>
+                                </template>
+                                <div class="product-item-pricing">
+                                    <template x-if="item.canApplyMsrp">
+                                        <div class="details-map">
+                                            <span class="value">
+                                                <?= $escaper->escapeHtml(__('See price before order confirmation.')) ?>
+                                            </span>
+                                        </div>
+                                    </template>
+                                    <template x-if="!item.canApplyMsrp">
+                                        <div x-effect="renderPrice"></div>
+                                    </template>
+                                    <div class="details-qty qty">
+                                        <span class="label" aria-hidden="true">
+                                            <?= $escaper->escapeHtml(__('Qty')) ?>
+                                        </span>
+                                        <input type="number" min="0" step="any" class="item-qty cart-item-qty"
+                                               :aria-label="quantityLabel" :name="quantityName" :value="item.qty"
+                                               required>
+                                    </div>
+                                </div>
+                                <div class="product actions">
+                                    <template x-if="item.is_visible_in_site_visibility">
+                                        <div class="primary">
+                                            <a class="action edit" :href="item.configure_url" :aria-label="editLabel">
+                                                <span><?= $escaper->escapeHtml(__('Edit')) ?></span>
+                                            </a>
+                                        </div>
+                                    </template>
+                                    <div class="secondary">
+                                        <button type="button" class="action delete" :data-post="removeData"
+                                                :aria-label="removeLabel">
+                                            <span><?= $escaper->escapeHtml(__('Remove')) ?></span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <template x-if="item.message">
+                                    <div class="message notice"><div x-text="item.message"></div></div>
+                                </template>
+                            </div>
+                        </div>
                     </li>
                 </template>
             </ul>
+            <div class="subtotal" x-show="!empty">
+                <span class="label"><?= $escaper->escapeHtml(__('Cart Subtotal')) ?></span>
+                <div class="amount price-container">
+                    <template x-for="subtotal in subtotals" :key="subtotal.key">
+                        <span class="price-wrapper" x-effect="renderSubtotal"></span>
+                    </template>
+                </div>
+            </div>
             <p><?= $escaper->escapeHtml(__('Set quantity to zero to remove an item.')) ?></p>
             <button type="submit"><?= $escaper->escapeHtml(__('Update Shopping Cart')) ?></button>
         </form>

@@ -43,6 +43,16 @@ class Storefront implements ArgumentInterface
         return (string)$this->compareHelper->getPostDataClearList();
     }
 
+    public function getCartSubtotalDisplay(): string
+    {
+        $config = $this->taxHelper->getConfig();
+        if ($config->displayCartSubtotalBoth()) {
+            return 'both';
+        }
+
+        return $config->displayCartSubtotalInclTax() ? 'incl' : 'excl';
+    }
+
     public function getRegionJson(): string
     {
         return (string)$this->directoryHelper->getRegionJson();

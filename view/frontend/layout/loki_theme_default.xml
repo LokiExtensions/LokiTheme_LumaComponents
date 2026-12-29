@@ -11,7 +11,11 @@
         <referenceBlock name="top.search" template="LokiTheme_LumaComponents::catalog/search.phtml"/>
         <referenceBlock name="cookie_notices" template="LokiTheme_LumaComponents::customer/cookie-notice.phtml"/>
         <referenceBlock name="theme-optimization.bfcache.main" remove="true"/>
-        <referenceBlock name="minicart" remove="false" template="LokiTheme_LumaComponents::cart/minicart.phtml"/>
+        <referenceBlock name="minicart" remove="false" template="LokiTheme_LumaComponents::cart/minicart.phtml">
+            <arguments>
+                <argument name="viewModel" xsi:type="object">LokiTheme\LumaComponents\ViewModel\Storefront</argument>
+            </arguments>
+        </referenceBlock>
         <referenceBlock name="catalog.compare.sidebar" template="LokiTheme_LumaComponents::sidebar/compare.phtml">
             <arguments>
                 <argument name="viewModel" xsi:type="object">LokiTheme\LumaComponents\ViewModel\Storefront</argument>

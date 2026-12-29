@@ -12,6 +12,7 @@ use Magento\Framework\Serialize\Serializer\Json;
 use Magento\Quote\Model\Quote\Address;
 use Magento\Quote\Model\QuoteIdToMaskedQuoteIdInterface;
 use Magento\Tax\Helper\Data as TaxHelper;
+use Magento\Tax\Model\Config as TaxConfig;
 use PHPUnit\Framework\TestCase;
 
 class StorefrontTest extends TestCase
@@ -68,6 +69,20 @@ class StorefrontTest extends TestCase
         $masked->expects(self::never())->method('execute');
 
         self::assertSame('', $this->create(masked: $masked)->getGuestCartId());
+    }
+
+    public function testCartSubtotalDisplayFollowsTaxConfiguration(): void
+    {
+        $config = $this->createMock(TaxConfig::class);
+        $config->method('displayCartSubtotalBoth')->willReturnOnConsecutiveCalls(true, false, false);
+        $config->method('displayCartSubtotalInclTax')->willReturnOnConsecutiveCalls(true, false);
+        $tax = $this->createMock(TaxHelper::class);
+        $tax->method('getConfig')->willReturn($config);
+        $viewModel = $this->create($tax);
+
+        self::assertSame('both', $viewModel->getCartSubtotalDisplay());
+        self::assertSame('incl', $viewModel->getCartSubtotalDisplay());
+        self::assertSame('excl', $viewModel->getCartSubtotalDisplay());
     }
 
     private function create(

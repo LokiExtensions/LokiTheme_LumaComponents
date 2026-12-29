@@ -14,7 +14,7 @@ declare(strict_types=1);
                     <template x-for="item in items" :key="item.id">
                         <li class="product-item">
                             <label>
-                                <input type="checkbox" name="order_items[]" :value="item.id">
+                                <input type="checkbox" name="order_items[]" :value="item.id" :aria-label="item.name">
                                 <span><?= $escaper->escapeHtml(__('Add to Cart')) ?></span>
                             </label>
                             <strong class="product-item-name">
