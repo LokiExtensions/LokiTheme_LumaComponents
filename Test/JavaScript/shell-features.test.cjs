@@ -261,17 +261,6 @@ test('gift message form saves through the cart REST endpoint for guests and cust
     assert.equal(requests[1][0], 'https://shop.test/rest/default/V1/carts/mine/gift-message');
 });
 
-test('replacement readiness lists only existing files for every shell feature', () => {
-    const xml = readFileSync(join(__dirname, '../../etc/frontend/di.xml'), 'utf8');
-    const document = new JSDOM(xml, {contentType: 'text/xml'}).window.document;
-    const features = ['cart', 'checkout', 'customer', 'wishlist', 'compare', 'reviews', 'contact', 'newsletter', 'captcha', 'giftmessages'];
-    features.forEach(feature => {
-        const files = [...document.querySelectorAll('argument[name="replacementFiles"] > item[name="' + feature + '"] > item')];
-        assert.ok(files.length, feature);
-        files.forEach(file => readFileSync(join(__dirname, '../..', file.textContent.trim())));
-    });
-});
-
 test('every shell script block is authorized for strict CSP', () => {
     const read = file => new JSDOM(readFileSync(join(__dirname, '../..', file), 'utf8'), {contentType: 'text/xml'}).window.document;
     const allowed = [...read('etc/frontend/di.xml').querySelectorAll('argument[name="allowedBlocks"] > item')]

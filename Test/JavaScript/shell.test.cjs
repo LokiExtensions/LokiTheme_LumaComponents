@@ -211,6 +211,7 @@ test('dropdown keyboard activation toggles and Escape restores focus', () => {
         addEventListener(name, callback) {handlers[name] = callback;},
         click() {handlers.click({preventDefault() {}});},
         focus() {focused = true;},
+        querySelector() {return null;},
         parentNode: {addEventListener(name, callback) {parentHandlers[name] = callback;}, contains() {return true;}}
     };
     const content = {style: {}};

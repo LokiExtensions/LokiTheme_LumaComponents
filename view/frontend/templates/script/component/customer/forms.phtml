@@ -39,6 +39,7 @@ declare(strict_types=1);
                     if (field.type === 'hidden' || field.disabled || field.closest?.('.field.additional')) return;
                     field.required = true;
                 });
+                this.orderLookup(form);
                 const password = form.querySelector('[name="password"]');
                 const confirmation = form.querySelector('[name="password_confirmation"]');
                 if (password && confirmation) {
@@ -50,6 +51,22 @@ declare(strict_types=1);
                     confirmation.addEventListener('input', validate);
                 }
                 form.querySelectorAll('button[data-cart-empty]').forEach(button => {button.type = 'submit';});
+            },
+            orderLookup(form) {
+                const lookup = form.querySelector('#quick-search-type-id');
+                if (!lookup) return;
+                const update = () => ['email', 'zip'].forEach(type => {
+                    const field = form.querySelector('#oar-' + type);
+                    if (!field) return;
+                    const active = lookup.value === type;
+                    field.style.display = active ? 'block' : 'none';
+                    field.querySelectorAll('input').forEach(input => {
+                        input.disabled = !active;
+                        input.required = active;
+                    });
+                });
+                lookup.addEventListener('change', update);
+                update();
             },
             accountFields(form) {
                 const email = form.querySelector('[data-role="change-email"]');

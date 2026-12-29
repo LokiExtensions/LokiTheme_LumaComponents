@@ -7,6 +7,14 @@ declare(strict_types=1);
             if (typeof togglerElement === 'string') togglerElement = document.querySelector(togglerElement);
             if (typeof contentElement === 'string') contentElement = document.querySelector(contentElement);
             if (!togglerElement || !contentElement) return false;
+            const wrapper = togglerElement.parentNode;
+            const button = togglerElement.querySelector('button');
+            if (button) {
+                togglerElement.removeAttribute('role');
+                togglerElement.removeAttribute('tabindex');
+                button.tabIndex = 0;
+                togglerElement = button;
+            }
             if (togglerElement.tagName !== 'BUTTON') {
                 togglerElement.setAttribute('role', 'button');
                 togglerElement.setAttribute('tabindex', '0');
@@ -26,14 +34,14 @@ declare(strict_types=1);
                 event.preventDefault();
                 setOpen(togglerElement.getAttribute('aria-expanded') !== 'true');
             });
-            togglerElement.parentNode.addEventListener('keydown', (event) => {
+            wrapper.addEventListener('keydown', (event) => {
                 if (event.key === 'Escape') {
                     setOpen(false);
                     togglerElement.focus();
                 }
             });
             document.addEventListener('click', (event) => {
-                if (!togglerElement.parentNode.contains(event.target)) setOpen(false);
+                if (!wrapper.contains(event.target)) setOpen(false);
             });
         },
         toggleElement(element) {
@@ -43,10 +51,15 @@ declare(strict_types=1);
     const searchMiniForm = document.getElementById('search_mini_form');
     if (searchMiniForm) {
         const label = searchMiniForm.querySelector('label');
-        label?.addEventListener('click', () => {
-            searchMiniForm.classList.toggle('active');
-            label.classList.toggle('active');
-            searchMiniForm.querySelector('input[type="text"]')?.focus();
+        const input = searchMiniForm.querySelector('input:not([type="hidden"])');
+        const reveal = active => {
+            searchMiniForm.classList.toggle('active', active);
+            label?.classList.toggle('active', active);
+        };
+        label?.addEventListener('click', () => input?.focus());
+        searchMiniForm.addEventListener('focusin', () => reveal(true));
+        searchMiniForm.addEventListener('focusout', event => {
+            if (!searchMiniForm.contains(event.relatedTarget) && !input?.value) reveal(false);
         });
     }
 </script>
