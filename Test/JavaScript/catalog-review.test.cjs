@@ -162,3 +162,28 @@ test('widget buttons that redirected through core scripts still navigate on clic
     assert.equal(click('#unsafe'), false);
     assert.equal(click('select'), false);
 });
+
+test('supported product videos play in the viewer and stop when it closes', () => {
+    const video = (videoUrl) => ({img: '/poster.jpg', full: '/poster.jpg', videoUrl, caption: 'Film'});
+    const {window, open, dialog} = gallery([
+        video('https://www.youtube.com/watch?v=abc123DEF_-'), video('https://vimeo.com/76979871'),
+        video('https://video.example/v'), photos[0]
+    ]);
+    assert.equal(open(), true);
+    const viewer = dialog();
+    const source = () => viewer.querySelector('iframe')?.getAttribute('src');
+    assert.equal(source(), 'https://www.youtube.com/embed/abc123DEF_-');
+    assert.equal(viewer.querySelector('iframe').title, 'Film');
+    assert.equal(viewer.querySelector('img').hidden, true);
+    assert.equal(viewer.querySelector('.loki-viewer-zoom').hidden, true);
+    viewer.querySelector('.loki-viewer-next').click();
+    assert.equal(source(), 'https://player.vimeo.com/video/76979871');
+    viewer.querySelector('.loki-viewer-next').click();
+    assert.equal(source(), undefined);
+    assert.equal(viewer.querySelector('img').hidden, false);
+    viewer.querySelector('.loki-viewer-next').click();
+    assert.equal(source(), 'https://www.youtube.com/embed/abc123DEF_-');
+    viewer.querySelector('.loki-viewer-close').click();
+    assert.equal(source(), undefined);
+    assert.match(read('web/css/catalog.css'), /\.loki-viewer \[hidden\] \{\s*display: none;/);
+});

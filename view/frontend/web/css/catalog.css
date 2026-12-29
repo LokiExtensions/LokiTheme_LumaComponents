@@ -106,6 +106,14 @@
     max-width: none;
     width: 200%;
 }
+.loki-viewer [hidden] {
+    display: none;
+}
+.loki-viewer-stage iframe {
+    border: 0;
+    height: 100%;
+    width: 100%;
+}
 .loki-gallery-main {
     display: block;
     height: auto;

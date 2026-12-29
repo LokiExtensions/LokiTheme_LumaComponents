@@ -556,25 +556,62 @@
         update();
     }
 
+    function embedUrl(value) {
+        let url;
+        try {
+            url = new URL(value, location.href);
+        } catch {
+            return '';
+        }
+        const host = url.hostname.replace(/^(www|m)\./, '');
+        if (['youtube.com', 'youtube-nocookie.com', 'youtu.be'].includes(host)) {
+            const id = url.searchParams.get('v')
+                || url.pathname.match(host === 'youtu.be' ? /^\/([\w-]+)/ : /^\/(?:embed|shorts)\/([\w-]+)/)?.[1];
+            return /^[\w-]+$/.test(id || '') ? 'https://www.youtube.com/embed/' + id : '';
+        }
+        if (['vimeo.com', 'player.vimeo.com'].includes(host)) {
+            const id = url.pathname.match(/^\/(?:video\/)?(\d+)/)?.[1];
+            return id ? 'https://player.vimeo.com/video/' + id : '';
+        }
+        return '';
+    }
+
+    const playable = item => Boolean(item) && (!item.videoUrl || embedUrl(item.videoUrl) !== '');
+
     function fullscreen(root, state, select) {
         let dialog;
         let image;
         let zoom;
+        let stage;
+        const stopVideo = () => stage.querySelector('iframe')?.remove();
         const setZoom = zoomed => {
             dialog.classList.toggle('loki-zoomed', zoomed);
             zoom.setAttribute('aria-pressed', String(zoomed));
         };
         const paint = () => {
             const {items, current} = state();
-            image.src = items[current].full || items[current].img;
-            image.alt = items[current].caption || '';
+            const item = items[current];
+            const source = item.videoUrl ? embedUrl(item.videoUrl) : '';
+            stopVideo();
+            image.hidden = zoom.hidden = source !== '';
+            if (source) {
+                const frame = document.createElement('iframe');
+                frame.src = source;
+                frame.title = item.caption || '';
+                frame.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+                frame.referrerPolicy = 'strict-origin-when-cross-origin';
+                stage.append(frame);
+            } else {
+                image.src = item.full || item.img;
+                image.alt = item.caption || '';
+            }
             setZoom(false);
         };
         const step = direction => {
             const {items, current} = state();
             for (let offset = 1; offset < items.length; offset++) {
                 const next = (current + direction * offset + items.length * offset) % items.length;
-                if (!items[next].videoUrl) {
+                if (playable(items[next])) {
                     select(next);
                     paint();
                     return;
@@ -595,7 +632,7 @@
             dialog.className = 'loki-viewer';
             dialog.setAttribute('aria-label', text(root, 'viewerText', 'Product image viewer'));
             image = document.createElement('img');
-            const stage = document.createElement('div');
+            stage = document.createElement('div');
             zoom = button('zoom', '+', () => {
                 const zoomed = !dialog.classList.contains('loki-zoomed');
                 setZoom(zoomed);
@@ -612,7 +649,11 @@
             const toolbar = document.createElement('div');
             toolbar.className = 'loki-viewer-toolbar';
             toolbar.append(button('previous', '‹', () => step(-1)), button('next', '›', () => step(1)), zoom,
-                button('close', '×', () => closeDialog(dialog)));
+                button('close', '×', () => {
+                    stopVideo();
+                    closeDialog(dialog);
+                }));
+            dialog.addEventListener('close', stopVideo);
             dialog.append(toolbar, stage);
             dialog.addEventListener('keydown', event => {
                 const direction = {ArrowRight: 1, ArrowLeft: -1}[event.key];
@@ -810,7 +851,7 @@
         let show = () => {};
         const viewer = fullscreen(root, () => ({items, current}), index => show(index));
         link.addEventListener('click', event => {
-            if (items[current] && !items[current].videoUrl) {
+            if (playable(items[current])) {
                 event.preventDefault();
                 viewer.open();
             }
