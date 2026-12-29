@@ -78,6 +78,7 @@ class RemoveLegacyHtmlBindings implements ObserverInterface
         $attributes = [];
         foreach ($matches as $match) {
             $value = ($match['double'] ?? '') . ($match['single'] ?? '') . ($match['bare'] ?? '');
+            // phpcs:ignore Magento2.Functions.DiscouragedFunction -- Magento escapes script types as entities
             $attributes[strtolower($match['name'])] = html_entity_decode($value, ENT_QUOTES | ENT_HTML5);
         }
 
