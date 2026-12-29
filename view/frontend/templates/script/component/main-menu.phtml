@@ -5,6 +5,8 @@ declare(strict_types=1);
     document.addEventListener('alpine:init', () => {
         Alpine.data('LumaMainMenu', () => ({
             init() {
+                this.$el.querySelectorAll('[role="menuitem"], [role="presentation"]')
+                    .forEach(element => element.removeAttribute('role'));
                 this.$el.querySelectorAll('li').forEach((item, index) => {
                     const link = item.querySelector(':scope > a');
                     const submenu = item.querySelector(':scope > ul');

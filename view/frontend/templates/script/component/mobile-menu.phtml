@@ -7,18 +7,47 @@ declare(strict_types=1);
         const navigation = document.querySelector('.nav-sections');
         if (!toggler || !navigation) return;
         const mobile = matchMedia('(max-width: 767px)');
+        const target = document.getElementById?.('store.links');
+        const headerLinks = target && document.querySelector('.panel.header > .header.links');
+        if (headerLinks) {
+            const links = headerLinks.cloneNode(true);
+            links.querySelectorAll('li.customer-welcome').forEach(item => {
+                item.querySelectorAll('.customer-menu li:not(.authorization-link)').forEach(entry => item.before(entry));
+                item.remove();
+            });
+            [links, ...links.querySelectorAll('[id]')].forEach(element => {
+                if (element.id) element.id += '_mobile';
+            });
+            target.append(links);
+        }
+        let background = [];
+        const isolate = (open) => {
+            background.forEach(element => {element.inert = false;});
+            background = [];
+            if (!open) return;
+            for (let node = navigation; node.parentElement && node !== document.body; node = node.parentElement) {
+                [...node.parentElement.children].forEach(sibling => {
+                    if (sibling === node || sibling.inert || sibling.tagName === 'SCRIPT') return;
+                    sibling.inert = true;
+                    background.push(sibling);
+                });
+            }
+        };
         const setOpen = (open) => {
             document.documentElement.classList.toggle('nav-before-open', open);
             document.documentElement.classList.toggle('nav-open', open);
             toggler.setAttribute('aria-expanded', String(open));
             navigation.inert = mobile.matches && !open;
+            isolate(mobile.matches && open);
         };
         toggler.setAttribute('aria-expanded', 'false');
         toggler.setAttribute('role', 'button');
         toggler.setAttribute('tabindex', '0');
         toggler.addEventListener('click', (event) => {
             event.preventDefault();
-            setOpen(toggler.getAttribute('aria-expanded') !== 'true');
+            const open = toggler.getAttribute('aria-expanded') !== 'true';
+            setOpen(open);
+            if (open && mobile.matches) close.focus?.();
         });
         toggler.addEventListener('keydown', (event) => {
             if (event.key === ' ' || event.key === 'Enter') {
