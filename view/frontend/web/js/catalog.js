@@ -262,30 +262,21 @@
     function appliedFilters(title) {
         const query = window.matchMedia?.('(max-width: 767px)');
         const current = title.parentElement;
-        const attributes = {role: title.getAttribute('role'), tabindex: null, 'aria-expanded': null};
-        const toggle = () => {
-            const open = current.classList.toggle('active');
-            title.setAttribute('aria-expanded', String(open));
-        };
-        const apply = () => {
-            const values = query?.matches
-                ? {role: 'button', tabindex: '0', 'aria-expanded': String(current.classList.contains('active'))}
-                : attributes;
-            Object.entries(values).forEach(([name, value]) => {
-                if (value === null) {
-                    title.removeAttribute(name);
-                } else {
-                    title.setAttribute(name, value);
-                }
-            });
-        };
-        title.addEventListener('click', () => query?.matches && toggle());
-        title.addEventListener('keydown', event => {
-            if (query?.matches && ['Enter', ' '].includes(event.key)) {
-                event.preventDefault();
-                toggle();
-            }
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'loki-filter-toggle';
+        button.setAttribute('aria-expanded', 'false');
+        button.addEventListener('click', () => {
+            button.setAttribute('aria-expanded', String(current.classList.toggle('active')));
         });
+        const apply = () => {
+            if (query?.matches) {
+                button.append(...title.childNodes);
+                title.append(button);
+            } else if (button.parentElement === title) {
+                title.replaceChildren(...button.childNodes);
+            }
+        };
         query?.addEventListener('change', apply);
         apply();
     }

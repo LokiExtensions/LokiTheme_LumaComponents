@@ -115,6 +115,18 @@
     height: 100%;
     width: 100%;
 }
+.filter-current-subtitle button.loki-filter-toggle {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+    margin: 0;
+    padding: 0;
+    text-align: left;
+    text-transform: inherit;
+    width: 100%;
+}
 .loki-gallery-main {
     display: block;
     height: auto;

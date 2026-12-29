@@ -257,17 +257,27 @@ test('a variant without own images does not rebuild the thumbnails', () => {
     assert.equal(window.document.querySelector('[data-gallery-thumbnails] button'), thumbnail);
 });
 
-test('applied filters can be expanded on small screens', () => {
+test('applied filters expand from a button inside their heading on small screens', () => {
+    let change;
+    const query = {matches: true, addEventListener: (type, callback) => { change = callback; }};
     const window = page(`<div class="block filter"><div class="filter-title"><strong>Shop By</strong></div><div class="filter-content">
-        <div class="filter-current"><strong class="filter-current-subtitle">Now Shopping by</strong><ol class="items"></ol></div></div></div>`,
-        window => { window.matchMedia = () => ({matches: true, addEventListener() {}}); });
+        <div class="filter-current"><strong class="filter-current-subtitle" role="heading" aria-level="2">Now Shopping by</strong><ol class="items"></ol></div></div></div>`,
+        window => { window.matchMedia = () => query; });
     const current = window.document.querySelector('.filter-current');
-    const title = current.querySelector('strong');
-    assert.equal(title.getAttribute('role'), 'button');
-    assert.equal(title.getAttribute('aria-expanded'), 'false');
-    press(window, title, 'Enter');
+    const heading = current.querySelector('strong');
+    const button = heading.querySelector('button');
+    assert.equal(heading.getAttribute('role'), 'heading');
+    assert.equal(button.type, 'button');
+    assert.equal(button.textContent, 'Now Shopping by');
+    assert.equal(button.getAttribute('aria-expanded'), 'false');
+    button.click();
     assert.equal(current.classList.contains('active'), true);
-    assert.equal(title.getAttribute('aria-expanded'), 'true');
+    assert.equal(button.getAttribute('aria-expanded'), 'true');
+    query.matches = false;
+    change();
+    assert.equal(heading.querySelector('button'), null);
+    assert.equal(heading.textContent, 'Now Shopping by');
+    assert.match(read('web/css/catalog.css'), /\.filter-current-subtitle button\.loki-filter-toggle \{/);
 });
 
 test('the applied filters heading stays a heading on large screens', () => {
