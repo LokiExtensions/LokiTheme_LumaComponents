@@ -32,6 +32,10 @@ class ReplacementInventoryTest extends TestCase
             'templates/script/component/storefront.phtml',
             'templates/sidebar/reorder.phtml',
             'layout/loki_theme_customer_account_logoutsuccess.xml',
+            'layout/loki_theme_customer_account_create.xml',
+            'layout/loki_theme_customer_address_form.xml',
+            'layout/loki_theme_multishipping_checkout_customer_address.xml',
+            'layout/loki_theme_luma_regions.xml',
         ],
         'wishlist' => [
             'templates/script/function/data-post.phtml',

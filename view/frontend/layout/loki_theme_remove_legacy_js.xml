@@ -19,5 +19,10 @@
         <referenceBlock name="theme.active.editor" remove="true"/>
         <referenceBlock name="google.maps.api" remove="true"/>
         <referenceBlock name="theme-optimization.bfcache.main" remove="true"/>
+        <referenceBlock name="authentication-popup" remove="true"/>
+        <referenceBlock name="customer.section.config" remove="true"/>
+        <referenceBlock name="customer.customer.data" remove="true"/>
+        <referenceBlock name="customer.data.invalidation.rules" remove="true"/>
+        <referenceBlock name="pageCache" remove="true"/>
     </body>
 </page>

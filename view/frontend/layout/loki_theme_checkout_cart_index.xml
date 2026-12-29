@@ -1,5 +1,6 @@
 <?xml version="1.0"?>
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="loki_theme_luma_regions"/>
     <body>
         <referenceBlock name="checkout.cart.methods.onepage.bottom" template="LokiTheme_LumaComponents::cart/checkout-link.phtml"/>
         <referenceBlock name="checkout.cart.order.actions.gift_options" template="LokiTheme_LumaComponents::gift-message/cart.phtml">

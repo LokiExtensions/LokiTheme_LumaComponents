@@ -10,7 +10,6 @@
     <body>
         <referenceBlock name="top.search" template="LokiTheme_LumaComponents::catalog/search.phtml"/>
         <referenceBlock name="cookie_notices" template="LokiTheme_LumaComponents::customer/cookie-notice.phtml"/>
-        <referenceBlock name="theme-optimization.bfcache.main" remove="true"/>
         <referenceBlock name="minicart" remove="false" template="LokiTheme_LumaComponents::cart/minicart.phtml">
             <arguments>
                 <argument name="viewModel" xsi:type="object">LokiTheme\LumaComponents\ViewModel\Storefront</argument>
@@ -39,12 +38,6 @@
         <referenceBlock name="loki.script.component">
             <block name="loki.script.component.native-forms"
                    template="LokiTheme_LumaComponents::script/component/customer/forms.phtml"/>
-            <block name="loki.script.component.regions"
-                   template="LokiTheme_LumaComponents::script/component/customer/regions.phtml">
-                <arguments>
-                    <argument name="viewModel" xsi:type="object">LokiTheme\LumaComponents\ViewModel\Storefront</argument>
-                </arguments>
-            </block>
             <block name="loki.script.component.minicart"
                    template="LokiTheme_LumaComponents::script/component/cart/minicart.phtml"/>
             <block

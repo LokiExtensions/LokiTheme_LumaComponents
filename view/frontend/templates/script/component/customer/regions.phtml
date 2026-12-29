@@ -43,6 +43,12 @@ declare(strict_types=1);
                 text.hidden = hasRegions;
                 text.style.display = hasRegions ? 'none' : 'block';
                 text.required = !hasRegions && required;
+                const form = country.form;
+                const label = field => field.id && form.querySelector('label[for="' + field.id + '"]');
+                const labels = [select, text].map(label);
+                if (!labels.every(Boolean)) return;
+                labels[0].style.display = hasRegions ? 'block' : 'none';
+                labels[1].style.display = hasRegions ? 'none' : 'block';
             }
         }));
     });

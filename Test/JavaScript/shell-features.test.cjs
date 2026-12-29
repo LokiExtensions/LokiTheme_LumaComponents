@@ -272,7 +272,7 @@ test('every shell script block is authorized for strict CSP', () => {
 });
 
 test('the legacy bfcache handler is replaced, including closing the menu on restore', () => {
-    const layout = readFileSync(join(root, '../layout/loki_theme_default.xml'), 'utf8');
+    const layout = readFileSync(join(root, '../layout/loki_theme_remove_legacy_js.xml'), 'utf8');
     assert.match(layout, /<referenceBlock name="theme-optimization\.bfcache\.main" remove="true"\/>/);
     const {window, document} = page(
         '<a data-action="toggle-nav">m</a><div class="nav-sections"></div>',
