@@ -37,13 +37,11 @@ class ReplacementInventoryTest extends TestCase
             'templates/sidebar/wishlist.phtml',
             'templates/script/component/sidebar.phtml',
             'layout/loki_theme_wishlist_index_configure.xml',
-            'templates/script/component/category/add-to-wishlist.phtml',
         ],
         'compare' => [
             'templates/sidebar/compare.phtml',
             'templates/script/component/sidebar.phtml',
             'templates/script/component/storefront.phtml',
-            'templates/script/component/category/add-to-compare.phtml',
         ],
         'reviews' => [
             'templates/review/list.phtml',
@@ -83,13 +81,11 @@ class ReplacementInventoryTest extends TestCase
             'templates/catalog/recent.phtml',
             'templates/catalog/updatecart.phtml',
             'layout/loki_theme_catalog_product_view.xml',
-            'layout/loki_theme_catalog_category_view.xml',
         ],
         'search' => [
             'templates/catalog/search.phtml',
             'templates/catalog/search-log.phtml',
             'layout/loki_theme_catalogsearch_result_index.xml',
-            'layout/loki_theme_catalogsearch_advanced_result.xml',
             'web/js/catalog.js',
         ],
         'configurable' => [

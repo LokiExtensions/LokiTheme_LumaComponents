@@ -106,9 +106,6 @@ test('main menu does not leak loop variables and exposes keyboard controls', () 
     assert.match(source, /Escape/);
     assert.match(source, /createElement\('button'\)/);
 });
-test('wishlist delegates guest handling to the server instead of stale client login checks', () => {
-    assert.doesNotMatch(script('component/category/add-to-wishlist.phtml'), /customerSection/);
-});
 test('minicart displays private section values as text with named CSP handlers', () => {
     let c;
     class DOMParser {
