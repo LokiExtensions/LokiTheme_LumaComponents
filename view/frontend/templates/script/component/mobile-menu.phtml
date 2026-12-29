@@ -12,7 +12,8 @@ declare(strict_types=1);
         if (headerLinks) {
             const links = headerLinks.cloneNode(true);
             links.querySelectorAll('li.customer-welcome').forEach(item => {
-                item.querySelectorAll('.customer-menu li:not(.authorization-link)').forEach(entry => item.before(entry));
+                const entries = item.querySelectorAll('.customer-menu li:not(.authorization-link)');
+                entries.forEach(entry => item.before(entry));
                 item.remove();
             });
             [links, ...links.querySelectorAll('[id]')].forEach(element => {
