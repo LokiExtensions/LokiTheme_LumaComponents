@@ -60,10 +60,7 @@ declare(strict_types=1);
                     if (!field) return;
                     const active = lookup.value === type;
                     field.style.display = active ? 'block' : 'none';
-                    field.querySelectorAll('input').forEach(input => {
-                        input.disabled = !active;
-                        input.required = active;
-                    });
+                    field.querySelectorAll('input').forEach(input => {input.required = active;});
                 });
                 lookup.addEventListener('change', update);
                 update();

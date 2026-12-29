@@ -12,12 +12,15 @@ test('guest order lookup only requires the field of the chosen lookup type', () 
     factories.LumaNativeForms().enhance(document.querySelector('form'));
     const email = document.querySelector('[name="oar_email"]');
     const zip = document.querySelector('[name="oar_zip"]');
-    assert.deepEqual([email.required, email.disabled, zip.required, zip.disabled], [true, false, false, true]);
+    assert.deepEqual([email.required, zip.required], [true, false]);
+    const posted = () => [...new window.FormData(document.querySelector('form')).keys()];
+    assert.deepEqual(posted(), ['oar_email', 'oar_zip'], 'core reads both fields whatever the lookup type');
     assert.equal(document.getElementById('oar-zip').style.display, 'none');
     const select = document.getElementById('quick-search-type-id');
     select.value = 'zip';
     fire(window, select, 'change');
-    assert.deepEqual([email.required, email.disabled, zip.required, zip.disabled], [false, true, true, false]);
+    assert.deepEqual([email.required, zip.required], [false, true]);
+    assert.deepEqual(posted(), ['oar_email', 'oar_zip']);
     assert.equal(document.getElementById('oar-zip').style.display, 'block');
     assert.equal(document.getElementById('oar-email').style.display, 'none');
 });
