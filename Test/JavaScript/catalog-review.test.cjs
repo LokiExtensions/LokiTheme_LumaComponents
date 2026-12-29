@@ -148,3 +148,17 @@ test('navigation sections only get tab semantics on small screens', () => {
     assert.equal(menu.hidden, false);
     assert.equal(menu.hasAttribute('tabindex'), false);
 });
+
+test('widget buttons that redirected through core scripts still navigate on click', () => {
+    const window = page(`<button type="button" data-loki-redirect='{"redirectUrl":{"url":"https://shop.example/a.html?options=cart"}}'><span>Add to Cart</span></button>
+        <button type="button" id="unsafe" data-loki-redirect='{"redirectUrl":{"url":"javascript:alert(1)"}}'>Bad</button>
+        <select data-loki-redirect='{"redirectUrl":{"event":"change"}}'></select>`);
+    const click = selector => {
+        const event = new window.MouseEvent('click', {bubbles: true, cancelable: true});
+        window.document.querySelector(selector).dispatchEvent(event);
+        return event.defaultPrevented;
+    };
+    assert.equal(click('span'), true);
+    assert.equal(click('#unsafe'), false);
+    assert.equal(click('select'), false);
+});

@@ -67,8 +67,15 @@ class RemoveLegacyHtmlBindings implements ObserverInterface
     {
         return preg_replace_callback(
             self::ATTRIBUTE,
-            static fn (array $match): string
-                => in_array(strtolower($match['name']), ['data-bind', 'data-mage-init'], true) ? '' : $match[0],
+            static function (array $match): string {
+                $name = strtolower($match['name']);
+                $value = ($match['double'] ?? '') . ($match['single'] ?? '');
+                if ($name === 'data-mage-init' && str_contains($value, 'redirectUrl')) {
+                    return str_replace($match['name'], 'data-loki-redirect', $match[0]);
+                }
+
+                return in_array($name, ['data-bind', 'data-mage-init'], true) ? '' : $match[0];
+            },
             $tag
         ) ?? $tag;
     }

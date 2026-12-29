@@ -1033,6 +1033,23 @@
         }
     }
 
+    function redirect(event) {
+        const element = event.target.closest?.('[data-loki-redirect]');
+        if (!element) {
+            return;
+        }
+        try {
+            const config = JSON.parse(element.dataset.lokiRedirect).redirectUrl;
+            const url = config.url && new URL(config.url, location.href);
+            if (url && ['http:', 'https:'].includes(url.protocol) && (config.event || 'click') === 'click') {
+                event.preventDefault();
+                location.assign(url.href);
+            }
+        } catch {
+            return;
+        }
+    }
+
     function init(root) {
         root.querySelectorAll('[data-loki-search]').forEach(form => once(form, element => {
             let timer;
@@ -1063,6 +1080,7 @@
         root.querySelectorAll('[data-loki-dialog]').forEach(element => once(element, dialogTrigger));
         root.querySelectorAll('[data-loki-options] [data-validate]').forEach(element => once(element, characterCounter));
         productHistory(root);
+        once(document.body, body => body.addEventListener('click', redirect));
     }
 
     window.LokiCatalog = {init, tabs, toolbarUrl, validate, suggest};
