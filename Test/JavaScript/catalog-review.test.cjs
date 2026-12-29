@@ -191,3 +191,68 @@ test('supported product videos play in the viewer and stop when it closes', () =
 test('the viewer padding stays inside the screen', () => {
     assert.match(read('web/css/catalog.css').match(/\.loki-viewer \{([^}]*)\}/)[1], /box-sizing: border-box/);
 });
+
+const tick = window => new Promise(resolve => window.setTimeout(resolve, 0));
+
+test('swatch media is requested once per product', async () => {
+    const requests = [];
+    const window = page(`<div class="product-item-info"><img class="product-image-photo" src="/base.jpg">
+        <div data-loki-configurable data-media-url="/swatches/ajax/media"><select name="super_attribute[1]"></select></div>
+        <form data-role="tocart-form"></form></div>`, window => {
+        window.fetch = async url => {
+            requests.push(url);
+            return {ok: true, json: async () => ({medium: '/variant-' + new URL(url).searchParams.get('product_id') + '.jpg'})};
+        };
+        window.document.querySelector('[data-loki-configurable]').dataset.lokiConfigurable = JSON.stringify({
+            attributes: {1: {options: [{id: '5', label: 'S', products: ['11']}, {id: '6', label: 'L', products: ['12']}]}},
+            prices: {}, optionPrices: {}
+        });
+    });
+    const select = window.document.querySelector('select');
+    for (const value of ['5', '6', '5', '6']) {
+        select.value = value;
+        select.dispatchEvent(new window.Event('change', {bubbles: true}));
+        await tick(window);
+        await tick(window);
+    }
+    assert.equal(requests.length, 2);
+    assert.equal(window.document.querySelector('img').getAttribute('src'), '/variant-12.jpg');
+});
+
+test('recently viewed products are cached briefly per request', async () => {
+    let requests = 0;
+    const html = `<div data-loki-recent="viewed" data-url="https://shop.example/rest/fr/V1/products-render-info"
+        data-store-id="2" data-currency="EUR" data-size="2" hidden><ol></ol></div>`;
+    const prepare = window => {
+        window.localStorage.setItem('loki_recently_viewed', '["5"]');
+        window.fetch = async () => {
+            requests++;
+            return {ok: true, json: async () => ({items: [{id: 5, name: 'Five', url: 'https://shop.example/5.html'}]})};
+        };
+    };
+    const first = page(html, prepare);
+    await tick(first);
+    await tick(first);
+    const cached = Object.fromEntries(Object.entries(first.sessionStorage));
+    const restore = age => window => {
+        prepare(window);
+        Object.entries(cached).forEach(([key, value]) => {
+            const entry = JSON.parse(value);
+            window.sessionStorage.setItem(key, JSON.stringify({...entry, time: entry.time - age}));
+        });
+    };
+    const second = page(html, restore(0));
+    await tick(second);
+    assert.equal(requests, 1);
+    assert.equal(second.document.querySelector('.product-item-link').textContent, 'Five');
+    const third = page(html, restore(600000));
+    await tick(third);
+    assert.equal(requests, 2);
+});
+
+test('a variant without own images does not rebuild the thumbnails', () => {
+    const {window} = gallery(photos);
+    const thumbnail = window.document.querySelector('[data-gallery-thumbnails] button');
+    window.document.dispatchEvent(new window.CustomEvent('loki:variant', {detail: {images: null}}));
+    assert.equal(window.document.querySelector('[data-gallery-thumbnails] button'), thumbnail);
+});

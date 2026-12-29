@@ -382,6 +382,17 @@
         }));
     }
 
+    const swatchMedia = new Map();
+    function mediaFor(address) {
+        if (!swatchMedia.has(address)) {
+            const request = fetch(address, {headers: {'X-Requested-With': 'XMLHttpRequest'}})
+                .then(response => response.ok ? response.json() : Promise.reject(new Error(response.statusText)));
+            request.catch(() => swatchMedia.delete(address));
+            swatchMedia.set(address, request);
+        }
+        return swatchMedia.get(address);
+    }
+
     function listing(root) {
         const item = root.closest('.product-item-info, .product-item');
         const form = item?.querySelector('form[data-role="tocart-form"]');
@@ -430,8 +441,7 @@
             const url = new URL(root.dataset.mediaUrl, location.href);
             url.searchParams.set('product_id', event.detail.product);
             try {
-                const response = await fetch(url.href, {headers: {'X-Requested-With': 'XMLHttpRequest'}});
-                const media = response.ok ? await response.json() : null;
+                const media = await mediaFor(url.href);
                 if (current === request && media?.medium) {
                     image.src = media.medium;
                 }
@@ -525,8 +535,9 @@
                 const attribute = config.attributes[id];
                 const value = initial
                     ? String(config.defaultValues?.[id] ?? hash.get(id) ?? select.value) : select.value;
-                const options = attribute.options.filter(option => allowed === null
-                    || option.products.some(product => allowed.includes(String(product))));
+                const possible = allowed && new Set(allowed);
+                const options = attribute.options.filter(option => possible === null
+                    || option.products.some(product => possible.has(String(product))));
                 select.replaceChildren(new Option(config.chooseText || '', ''));
                 options.forEach(option => select.add(new Option(option.label, option.id)));
                 select.value = options.some(option => String(option.id) === value) ? value : '';
@@ -537,8 +548,8 @@
                     complete = false;
                     allowed = [];
                 } else {
-                    const products = chosen.products.map(String);
-                    allowed = allowed === null ? products : allowed.filter(product => products.includes(product));
+                    const products = new Set(chosen.products.map(String));
+                    allowed = allowed === null ? [...products] : allowed.filter(product => products.has(product));
                 }
             });
             const product = complete && allowed && allowed.length === 1 ? allowed[0] : null;
@@ -786,6 +797,29 @@
         return item;
     }
 
+    async function renderInfo(address) {
+        const key = 'loki_render_info:' + address;
+        try {
+            const cached = JSON.parse(sessionStorage.getItem(key));
+            if (cached && Date.now() - cached.time < 300000) {
+                return cached.items;
+            }
+        } catch {
+            sessionStorage.removeItem(key);
+        }
+        const response = await fetch(address, {headers: {'X-Requested-With': 'XMLHttpRequest'}});
+        if (!response.ok) {
+            return [];
+        }
+        const {items} = await response.json();
+        try {
+            sessionStorage.setItem(key, JSON.stringify({time: Date.now(), items}));
+        } catch {
+            return items;
+        }
+        return items;
+    }
+
     async function recent(root) {
         const key = 'loki_recently_' + root.dataset.lokiRecent;
         const current = document.querySelector('#product_addtocart_form input[name="product"]')?.value;
@@ -801,8 +835,7 @@
         url.searchParams.set('storeId', root.dataset.storeId);
         url.searchParams.set('currencyCode', root.dataset.currency);
         try {
-            const response = await fetch(url.href, {headers: {'X-Requested-With': 'XMLHttpRequest'}});
-            const products = response.ok ? (await response.json()).items : [];
+            const products = await renderInfo(url.href);
             const sorted = ids.map(id => products.find(product => String(product.id) === id)).filter(Boolean);
             root.querySelector('ol').replaceChildren(...sorted.map(productCard));
             root.hidden = !sorted.length;
@@ -856,8 +889,14 @@
                 viewer.open();
             }
         });
+        let source;
         const render = images => {
-            items = (images?.length ? images : original).filter(image => safeUrl(image.img));
+            const next = images?.length ? images : original;
+            if (next === source) {
+                return;
+            }
+            source = next;
+            items = next.filter(image => safeUrl(image.img));
             const activate = index => {
                 const item = items[index];
                 current = index;
