@@ -187,3 +187,7 @@ test('supported product videos play in the viewer and stop when it closes', () =
     assert.equal(source(), undefined);
     assert.match(read('web/css/catalog.css'), /\.loki-viewer \[hidden\] \{\s*display: none;/);
 });
+
+test('the viewer padding stays inside the screen', () => {
+    assert.match(read('web/css/catalog.css').match(/\.loki-viewer \{([^}]*)\}/)[1], /box-sizing: border-box/);
+});
