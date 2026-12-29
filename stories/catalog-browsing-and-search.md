@@ -41,3 +41,14 @@ And Add to Cart adds exactly that variant
 Given I came from a category listed in the menu
 When the product page loads
 Then the breadcrumbs show that category trail between Home and the product
+
+## when-returning-to-recently-viewed-or-compared-products
+Given a page with a recently viewed or recently compared widget
+When I have viewed or compared products before
+Then they are listed newest first with the price of the current store
+And the widget stays hidden without history
+
+## when-choosing-swatches-in-a-product-widget
+Given a CMS products widget with a configurable product
+When I choose all options and add to cart
+Then exactly that variant is added

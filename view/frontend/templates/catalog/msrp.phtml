@@ -26,19 +26,41 @@ $msrpPrice = $block->renderAmount(
     <span class="old-price map-old-price"><?= /* @noEscape */ $msrpPrice ?></span>
 <?php endif; ?>
 <?php if ($priceType->isShowPriceOnGesture()): ?>
-    <details class="loki-msrp">
-        <summary class="action map-show-info"><?= $escaper->escapeHtml(__('Click for price')) ?></summary>
-        <span class="label"><?= $escaper->escapeHtml(__('Actual Price')) ?></span>
-        <?= /* @noEscape */ $block->getRealPriceHtml() ?>
-    </details>
+    <?php $priceId = 'loki-msrp-' . (int)$product->getId() . '-' . $block->getRandomString(8); ?>
+    <button type="button" class="action map-show-info" data-loki-dialog="<?= $escaper->escapeHtmlAttr($priceId) ?>">
+        <?= $escaper->escapeHtml(__('Click for price')) ?>
+    </button>
+    <dialog class="loki-msrp" id="<?= $escaper->escapeHtmlAttr($priceId) ?>"
+            aria-label="<?= $escaper->escapeHtmlAttr($product->getName()) ?>">
+        <strong><?= $escaper->escapeHtml($product->getName()) ?></strong>
+        <p>
+            <span class="label"><?= $escaper->escapeHtml(__('Price')) ?></span>
+            <span class="old-price map-old-price"><?= /* @noEscape */ $msrpPrice ?></span>
+        </p>
+        <p>
+            <span class="label"><?= $escaper->escapeHtml(__('Actual Price')) ?></span>
+            <?= /* @noEscape */ $block->getRealPriceHtml() ?>
+        </p>
+        <?php if ($block->getZone() === Render::ZONE_ITEM_VIEW && $product->isSaleable()): ?>
+            <button type="submit" form="product_addtocart_form" class="action tocart primary">
+                <?= $escaper->escapeHtml(__('Add to Cart')) ?>
+            </button>
+        <?php endif; ?>
+        <button type="button" class="action" data-loki-dialog-close><?= $escaper->escapeHtml(__('Close')) ?></button>
+    </dialog>
 <?php else: ?>
     <span class="msrp-message"><?= $escaper->escapeHtml($priceType->getMsrpPriceMessage()) ?></span>
 <?php endif; ?>
 <?php if ($block->getZone() === Render::ZONE_ITEM_VIEW): ?>
-    <details class="loki-msrp">
-        <summary class="action map-show-info"><?= $escaper->escapeHtml(__("What's this?")) ?></summary>
+    <?php $helpId = 'loki-msrp-help-' . (int)$product->getId() . '-' . $block->getRandomString(8); ?>
+    <button type="button" class="action map-show-info" data-loki-dialog="<?= $escaper->escapeHtmlAttr($helpId) ?>">
+        <?= $escaper->escapeHtml(__("What's this?")) ?>
+    </button>
+    <dialog class="loki-msrp" id="<?= $escaper->escapeHtmlAttr($helpId) ?>"
+            aria-label="<?= $escaper->escapeHtmlAttr(__("What's this?")) ?>">
         <div class="map-help-text">
             <?= /* @noEscape */ $block->getLayout()->createBlock(Popup::class)->getExplanationMessageWhatsThis() ?>
         </div>
-    </details>
+        <button type="button" class="action" data-loki-dialog-close><?= $escaper->escapeHtml(__('Close')) ?></button>
+    </dialog>
 <?php endif; ?>

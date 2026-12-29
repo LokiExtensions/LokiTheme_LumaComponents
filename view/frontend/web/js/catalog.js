@@ -498,6 +498,226 @@
         update();
     }
 
+    function fullscreen(root, state, select) {
+        let dialog;
+        let image;
+        let zoom;
+        const setZoom = zoomed => {
+            dialog.classList.toggle('loki-zoomed', zoomed);
+            zoom.setAttribute('aria-pressed', String(zoomed));
+        };
+        const paint = () => {
+            const {items, current} = state();
+            image.src = items[current].full || items[current].img;
+            image.alt = items[current].caption || '';
+            setZoom(false);
+        };
+        const step = direction => {
+            const {items, current} = state();
+            for (let offset = 1; offset < items.length; offset++) {
+                const next = (current + direction * offset + items.length * offset) % items.length;
+                if (!items[next].videoUrl) {
+                    select(next);
+                    paint();
+                    return;
+                }
+            }
+        };
+        const button = (name, symbol, action) => {
+            const element = document.createElement('button');
+            element.type = 'button';
+            element.className = 'loki-viewer-' + name;
+            element.setAttribute('aria-label', text(root, name + 'Text', name));
+            element.textContent = symbol;
+            element.addEventListener('click', action);
+            return element;
+        };
+        const build = () => {
+            dialog = document.createElement('dialog');
+            dialog.className = 'loki-viewer';
+            image = document.createElement('img');
+            zoom = button('zoom', '+', () => setZoom(!dialog.classList.contains('loki-zoomed')));
+            const stage = document.createElement('div');
+            stage.className = 'loki-viewer-stage';
+            stage.tabIndex = 0;
+            stage.append(image);
+            image.addEventListener('click', () => zoom.click());
+            const toolbar = document.createElement('div');
+            toolbar.className = 'loki-viewer-toolbar';
+            toolbar.append(button('previous', '‹', () => step(-1)), button('next', '›', () => step(1)), zoom,
+                button('close', '×', () => closeDialog(dialog)));
+            dialog.append(toolbar, stage);
+            dialog.addEventListener('keydown', event => {
+                const direction = {ArrowRight: 1, ArrowLeft: -1}[event.key];
+                if (direction) {
+                    event.preventDefault();
+                    step(direction);
+                }
+            });
+            document.body.append(dialog);
+        };
+
+        return {
+            open() {
+                if (!dialog) {
+                    build();
+                }
+                paint();
+                openDialog(dialog);
+            }
+        };
+    }
+
+    function openDialog(dialog) {
+        if (dialog.showModal) {
+            dialog.showModal();
+        } else {
+            dialog.setAttribute('open', '');
+        }
+    }
+
+    function closeDialog(dialog) {
+        if (dialog.close) {
+            dialog.close();
+        } else {
+            dialog.removeAttribute('open');
+        }
+    }
+
+    function dialogTrigger(button) {
+        const dialog = document.getElementById(button.dataset.lokiDialog);
+        if (!dialog) {
+            return;
+        }
+        button.addEventListener('click', () => openDialog(dialog));
+        dialog.querySelectorAll('[data-loki-dialog-close]').forEach(close => {
+            close.addEventListener('click', () => closeDialog(dialog));
+        });
+    }
+
+    function characterCounter(field) {
+        let limit = 0;
+        try {
+            limit = Number(JSON.parse(field.dataset.validate).maxlength) || 0;
+        } catch {
+            return;
+        }
+        if (!limit) {
+            return;
+        }
+        field.maxLength = limit;
+        const counter = field.closest('.field')?.querySelector('.character-counter');
+        const template = field.closest('[data-remaining-text]')?.dataset.remainingText;
+        if (!counter || !template) {
+            return;
+        }
+        const update = () => {
+            counter.textContent = template.replace('%1', Math.max(0, limit - field.value.length));
+            counter.classList.remove('no-display');
+        };
+        counter.setAttribute('aria-live', 'polite');
+        field.addEventListener('input', update);
+        update();
+    }
+
+    const history = key => {
+        try {
+            const ids = JSON.parse(localStorage.getItem(key));
+            return Array.isArray(ids) ? ids.filter(id => /^\d+$/.test(id)) : [];
+        } catch {
+            return [];
+        }
+    };
+
+    function remember(key, id) {
+        if (/^\d+$/.test(id || '')) {
+            try {
+                localStorage.setItem(key, JSON.stringify([id, ...history(key).filter(other => other !== id)].slice(0, 20)));
+            } catch {
+                return;
+            }
+        }
+    }
+
+    const plainText = html => new DOMParser().parseFromString(html || '', 'text/html').body.textContent.trim();
+
+    function productCard(product) {
+        const item = document.createElement('li');
+        const info = document.createElement('div');
+        const link = document.createElement('a');
+        const name = document.createElement('a');
+        const price = document.createElement('span');
+        const source = product.images?.[0]?.url;
+        item.className = 'item product product-item';
+        info.className = 'product-item-info';
+        link.href = name.href = new URL(product.url, location.href).protocol === 'https:' ? product.url : '#';
+        link.className = 'product photo product-item-photo';
+        link.tabIndex = -1;
+        if (source && new URL(source, location.href).protocol === 'https:') {
+            const image = document.createElement('img');
+            image.className = 'product-image-photo';
+            image.src = source;
+            image.alt = product.name;
+            image.loading = 'lazy';
+            image.width = 150;
+            link.append(image);
+        }
+        name.className = 'product-item-link';
+        name.textContent = product.name;
+        price.className = 'price';
+        price.textContent = plainText(product.price_info?.formatted_prices?.final_price);
+        info.append(link, name, price);
+        item.append(info);
+        return item;
+    }
+
+    async function recent(root) {
+        const key = 'loki_recently_' + root.dataset.lokiRecent;
+        const current = document.querySelector('#product_addtocart_form input[name="product"]')?.value;
+        const ids = history(key).filter(id => id !== current).slice(0, Number(root.dataset.size) || 5);
+        if (!ids.length) {
+            return;
+        }
+        const url = new URL(root.dataset.url, location.href);
+        const filter = 'searchCriteria[filterGroups][0][filters][0]';
+        url.searchParams.set(filter + '[field]', 'entity_id');
+        url.searchParams.set(filter + '[value]', ids.join(','));
+        url.searchParams.set(filter + '[conditionType]', 'in');
+        url.searchParams.set('storeId', root.dataset.storeId);
+        url.searchParams.set('currencyCode', root.dataset.currency);
+        try {
+            const response = await fetch(url.href, {headers: {'X-Requested-With': 'XMLHttpRequest'}});
+            const products = response.ok ? (await response.json()).items : [];
+            const sorted = ids.map(id => products.find(product => String(product.id) === id)).filter(Boolean);
+            root.querySelector('ol').replaceChildren(...sorted.map(productCard));
+            root.hidden = !sorted.length;
+        } catch {
+            root.hidden = true;
+        }
+    }
+
+    function productHistory(root) {
+        const widgets = Array.from(root.querySelectorAll('[data-loki-recent]'));
+        widgets.forEach(element => once(element, recent));
+        const current = root.querySelector('#product_addtocart_form input[name="product"]')?.value;
+        if (current) {
+            remember('loki_recently_viewed', current);
+        }
+        once(document.documentElement, () => {
+            document.addEventListener('click', event => {
+                const trigger = event.target.closest?.('[data-post]');
+                try {
+                    const post = JSON.parse(trigger?.dataset.post);
+                    if (post.action.includes('catalog/product_compare/add')) {
+                        remember('loki_recently_compared', String(post.data.product));
+                    }
+                } catch {
+                    return;
+                }
+            }, true);
+        });
+    }
+
     function gallery(root) {
         const original = JSON.parse(root.dataset.lokiGallery);
         const main = root.querySelector('[data-gallery-main]');
@@ -511,10 +731,21 @@
                 return '';
             }
         };
+        let items = [];
+        let current = 0;
+        let show = () => {};
+        const viewer = fullscreen(root, () => ({items, current}), index => show(index));
+        link.addEventListener('click', event => {
+            if (items[current] && !items[current].videoUrl) {
+                event.preventDefault();
+                viewer.open();
+            }
+        });
         const render = images => {
-            const items = (images?.length ? images : original).filter(image => safeUrl(image.img));
+            items = (images?.length ? images : original).filter(image => safeUrl(image.img));
             const activate = index => {
                 const item = items[index];
+                current = index;
                 main.src = safeUrl(item.img);
                 main.alt = item.caption || '';
                 link.href = safeUrl(item.videoUrl || item.full || item.img);
@@ -522,6 +753,7 @@
                     button.setAttribute('aria-pressed', String(position === index));
                 });
             };
+            show = activate;
             thumbnails.replaceChildren();
             items.forEach((item, index) => {
                 const button = document.createElement('button');
@@ -753,6 +985,9 @@
         root.querySelectorAll('[data-loki-breadcrumbs]').forEach(element => once(element, breadcrumbs));
         root.querySelectorAll('[data-loki-search-log]').forEach(element => once(element, searchLog));
         reviewLinks(root);
+        root.querySelectorAll('[data-loki-dialog]').forEach(element => once(element, dialogTrigger));
+        root.querySelectorAll('[data-loki-options] [data-validate]').forEach(element => once(element, characterCounter));
+        productHistory(root);
     }
 
     window.LokiCatalog = {init, tabs, toolbarUrl, validate, suggest};

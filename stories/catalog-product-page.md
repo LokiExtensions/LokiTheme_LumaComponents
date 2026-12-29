@@ -8,6 +8,7 @@ So that exactly what I chose ends up in my cart
 Given a product with several images
 When I select a thumbnail with the mouse or arrow keys
 Then the main image changes and links to the full size image or video
+And opening the image shows a fullscreen viewer with previous, next, zoom and close
 
 ## when-switching-tabs
 Given the product information tabs
@@ -63,4 +64,9 @@ Then the checked products are added too
 ## when-the-price-is-hidden-by-minimum-advertised-price
 Given a product with a hidden price
 When I activate "Click for price"
-Then the actual price is shown
+Then a popup shows the actual price, which closes with Close or Escape
+
+## when-typing-a-limited-text-option
+Given a text option with a maximum length
+When I type
+Then the remaining characters are counted and no more can be entered

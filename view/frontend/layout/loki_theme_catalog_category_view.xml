@@ -1,8 +1,6 @@
 <?xml version="1.0"?>
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:View/Layout:etc/page_configuration.xsd">
     <body>
-        <referenceBlock name="category.product.type.details.renderers.configurable"
-                        template="LokiTheme_LumaComponents::catalog/listing-swatches.phtml"/>
         <referenceBlock name="loki.script.component">
             <block
                 name="loki.script.component.category.add-to-wishlist"

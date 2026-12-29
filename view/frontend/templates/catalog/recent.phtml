@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+
+$store = $block->getData('loki_store');
+$history = (string)$block->getData('loki_history');
+$title = $history === 'viewed' ? __('Recently Viewed') : __('Recently Compared');
+?>
+<div class="block widget loki-recent" hidden
+     data-loki-recent="<?= $escaper->escapeHtmlAttr($history) ?>"
+     data-url="<?= $escaper->escapeUrl(
+         $block->getBaseUrl() . 'rest/' . $store->getCode() . '/V1/products-render-info'
+     ) ?>"
+     data-store-id="<?= (int)$store->getId() ?>"
+     data-currency="<?= $escaper->escapeHtmlAttr($store->getCurrentCurrencyCode()) ?>"
+     data-size="<?= (int)($block->getData('page_size') ?: 5) ?>">
+    <div class="block-title"><strong role="heading" aria-level="2"><?= $escaper->escapeHtml($title) ?></strong></div>
+    <div class="block-content">
+        <div class="products-grid"><ol class="product-items"></ol></div>
+    </div>
+</div>

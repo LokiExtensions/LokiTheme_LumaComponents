@@ -4,7 +4,11 @@ declare(strict_types=1);
 $images = $block->getGalleryImagesJson();
 $mainImage = $block->getViewModel()->getMainProductImage();
 ?>
-<div class="gallery-placeholder" data-loki-gallery="<?= $escaper->escapeHtmlAttr($images) ?>">
+<div class="gallery-placeholder" data-loki-gallery="<?= $escaper->escapeHtmlAttr($images) ?>"
+     data-close-text="<?= $escaper->escapeHtmlAttr(__('Close')) ?>"
+     data-zoom-text="<?= $escaper->escapeHtmlAttr(__('Zoom')) ?>"
+     data-next-text="<?= $escaper->escapeHtmlAttr(__('Next')) ?>"
+     data-previous-text="<?= $escaper->escapeHtmlAttr(__('Previous')) ?>">
     <a data-gallery-full href="<?= $escaper->escapeUrl($mainImage) ?>"
        aria-label="<?= $escaper->escapeHtmlAttr(__('View full size image or video')) ?>">
         <img data-gallery-main class="gallery-placeholder__image"

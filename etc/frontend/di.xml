@@ -56,6 +56,7 @@
                     <item name="options_phtml" xsi:type="string">view/frontend/templates/catalog/options.phtml</item>
                     <item name="date_phtml" xsi:type="string">view/frontend/templates/catalog/date.phtml</item>
                     <item name="breadcrumbs_phtml" xsi:type="string">view/frontend/templates/catalog/breadcrumbs.phtml</item>
+                    <item name="recent_phtml" xsi:type="string">view/frontend/templates/catalog/recent.phtml</item>
                     <item name="loki_theme_catalog_product_view_xml" xsi:type="string">view/frontend/layout/loki_theme_catalog_product_view.xml</item>
                     <item name="loki_theme_catalog_category_view_xml" xsi:type="string">view/frontend/layout/loki_theme_catalog_category_view.xml</item>
                 </item>
@@ -89,7 +90,7 @@
                 </item>
                 <item name="msrp" xsi:type="array">
                     <item name="msrp_phtml" xsi:type="string">view/frontend/templates/catalog/msrp.phtml</item>
-                    <item name="ReplaceMsrpTemplate_php" xsi:type="string">Observer/ReplaceMsrpTemplate.php</item>
+                    <item name="ReplaceCoreTemplates_php" xsi:type="string">Observer/ReplaceCoreTemplates.php</item>
                 </item>
             </argument>
         </arguments>
