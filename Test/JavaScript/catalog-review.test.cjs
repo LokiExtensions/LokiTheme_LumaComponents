@@ -51,3 +51,26 @@ test('time option selects are named', () => {
         assert.match(template, new RegExp(name + '="<\\?= \\$escaper->escapeHtmlAttr\\(__\\('));
     }
 });
+
+const gallery = images => {
+    const window = page(`<div data-loki-gallery data-close-text="Close" data-zoom-text="Zoom" data-next-text="Next" data-previous-text="Previous"
+        data-viewer-text="Product image viewer" data-stage-text="Image, use the arrow keys to pan">
+        <a data-gallery-full href="/one.jpg"><img data-gallery-main></a><div data-gallery-thumbnails></div></div>`, window => {
+        window.document.querySelector('[data-loki-gallery]').dataset.lokiGallery = JSON.stringify(images);
+    });
+    const link = window.document.querySelector('[data-gallery-full]');
+    const open = () => {
+        const event = new window.MouseEvent('click', {bubbles: true, cancelable: true});
+        link.dispatchEvent(event);
+        return event.defaultPrevented;
+    };
+    return {window, open, dialog: () => window.document.querySelector('dialog.loki-viewer')};
+};
+const photos = [{img: '/one.jpg', full: '/one-full.jpg', caption: 'One'}, {img: '/two.jpg', full: '/two-full.jpg', caption: 'Two'}];
+
+test('the image viewer dialog has a translated name', () => {
+    const {open, dialog} = gallery(photos);
+    open();
+    assert.equal(dialog().getAttribute('aria-label'), 'Product image viewer');
+    assert.match(read('templates/catalog/gallery.phtml'), /data-viewer-text="<\?= \$escaper->escapeHtmlAttr\(__\(/);
+});

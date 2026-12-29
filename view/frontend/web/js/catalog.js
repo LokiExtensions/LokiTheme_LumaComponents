@@ -577,6 +577,7 @@
         const build = () => {
             dialog = document.createElement('dialog');
             dialog.className = 'loki-viewer';
+            dialog.setAttribute('aria-label', text(root, 'viewerText', 'Product image viewer'));
             image = document.createElement('img');
             zoom = button('zoom', '+', () => setZoom(!dialog.classList.contains('loki-zoomed')));
             const stage = document.createElement('div');
