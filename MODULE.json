@@ -6,6 +6,7 @@
         "Magento_Backend",
         "Magento_Catalog",
         "Magento_Csp",
+        "Magento_Directory",
         "Magento_Quote",
         "Magento_Store",
         "Magento_Swatches",

@@ -17,4 +17,4 @@ Removing the legacy JavaScript runtime also removes the native Knockout checkout
 - `magento/module-swatches` is required and `Magento_Swatches` is part of the activation gate, because the product layout creates a swatch block. With the module disabled the native storefront stays active.
 - `magento/module-msrp` is optional. Its replacement is only applied when the module renders its own price template.
 - `yireo/magento2-csp-utilities`, already required by Loki Checkout, is declared and gated, because inline scripts are allowed through it under an enforced Content Security Policy.
-- Catalog, Quote, Tax and Theme are declared because replacement templates and their view model use them.
+- Catalog, Directory, Quote, Tax and Theme are declared because replacement templates and their view model use them.
