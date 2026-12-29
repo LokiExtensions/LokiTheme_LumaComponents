@@ -114,3 +114,10 @@ test('adding to cart from the price popup closes it first so validation is visib
     assert.deepEqual(states, [false]);
     assert.match(read('templates/catalog/msrp.phtml'), /data-loki-dialog-submit/);
 });
+
+test('the gallery link keeps the image name and adds its action', () => {
+    const template = read('templates/catalog/gallery.phtml');
+    assert.doesNotMatch(template, /data-gallery-full[^>]*aria-label/);
+    assert.match(template, /<span class="loki-sr-only">\s*<\?= \$escaper->escapeHtml\(__\('View full size image or video'\)\)/);
+    assert.match(read('web/css/catalog.css'), /\.loki-sr-only \{[^}]*position: absolute/);
+});

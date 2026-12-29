@@ -11,11 +11,11 @@ $mainImage = $block->getViewModel()->getMainProductImage();
      data-zoom-text="<?= $escaper->escapeHtmlAttr(__('Zoom')) ?>"
      data-next-text="<?= $escaper->escapeHtmlAttr(__('Next')) ?>"
      data-previous-text="<?= $escaper->escapeHtmlAttr(__('Previous')) ?>">
-    <a data-gallery-full href="<?= $escaper->escapeUrl($mainImage) ?>"
-       aria-label="<?= $escaper->escapeHtmlAttr(__('View full size image or video')) ?>">
+    <a data-gallery-full href="<?= $escaper->escapeUrl($mainImage) ?>">
         <img data-gallery-main class="loki-gallery-main"
              src="<?= $escaper->escapeUrl($mainImage) ?>"
              alt="<?= $escaper->escapeHtmlAttr($block->getProduct()->getName()) ?>">
+        <span class="loki-sr-only"><?= $escaper->escapeHtml(__('View full size image or video')) ?></span>
     </a>
     <div data-gallery-thumbnails role="group"
          aria-label="<?= $escaper->escapeHtmlAttr(__('Product images')) ?>"></div>
