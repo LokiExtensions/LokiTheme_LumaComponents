@@ -27,6 +27,9 @@ foreach ($config['quoteItemData'] ?? [] as $quoteItem) {
         'message' => $itemConfig['message'] ?? [],
     ];
 }
+
+$isGuest = $targets && empty($config['isCustomerLoggedIn']);
+$guestCartId = $isGuest ? $block->getData('viewModel')->getGuestCartId() : '';
 ?>
 <?php if ($targets): ?>
     <details class="gift-options cart-gift-item">
@@ -34,7 +37,7 @@ foreach ($config['quoteItemData'] ?? [] as $quoteItem) {
         <?php foreach ($targets as $target): ?>
             <form class="luma-gift-message"
                   data-item="<?= $escaper->escapeHtmlAttr($target['item']) ?>"
-                  data-cart="<?= $escaper->escapeHtmlAttr($block->getData('viewModel')->getGuestCartId()) ?>"
+                  data-cart="<?= $escaper->escapeHtmlAttr($guestCartId) ?>"
                   data-logged-in="<?= !empty($config['isCustomerLoggedIn']) ? '1' : '0' ?>"
                   data-base="<?= $escaper->escapeHtmlAttr($config['baseUrl'] ?? '') ?>"
                   data-store="<?= $escaper->escapeHtmlAttr($config['storeCode'] ?? '') ?>">

@@ -78,6 +78,10 @@ test('logging out removes the customer name from the document', async () => {
     assert.equal(document.querySelector('.logged-in').textContent, '');
 });
 
-test('gift messages receive the guest cart id resolved on the server', () => {
-    assert.match(read('gift-message/cart.phtml'), /data-cart="[^\n]*getGuestCartId\(\)/);
+test('gift messages resolve the guest cart id once and never for customers', () => {
+    const template = read('gift-message/cart.phtml');
+    assert.equal(template.match(/getGuestCartId\(\)/g).length, 1);
+    assert.match(template, /empty\(\$config\['isCustomerLoggedIn'\]\);\n[^\n]*\$isGuest \? [^\n]*getGuestCartId\(\) : '';/);
+    assert.ok(template.indexOf('getGuestCartId()') < template.indexOf('foreach ($targets'));
+    assert.match(template, /data-cart="<\?= \$escaper->escapeHtmlAttr\(\$guestCartId\) \?>"/);
 });
