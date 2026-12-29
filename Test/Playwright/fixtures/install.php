@@ -22,10 +22,31 @@ use Magento\Framework\App\State;
 use Magento\Store\Model\StoreFactory;
 use Magento\Store\Model\StoreManagerInterface;
 
-$root = (string)($argv[1] ?? getcwd());
+$refuse = static function (string $reason): never {
+    fwrite(STDERR, 'Luma E2E fixtures refused: ' . $reason . PHP_EOL);
+    exit(1);
+};
+
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+
+if (getenv('LUMA_E2E_FIXTURES') !== '1') {
+    $refuse('set LUMA_E2E_FIXTURES=1 to change the configuration of a disposable shop');
+}
+
+$root = (string)getenv('MAGENTO_ROOT');
+if ($root === '' || !is_file($root . '/app/bootstrap.php')) {
+    $refuse('MAGENTO_ROOT must point to a Magento installation');
+}
+
 require $root . '/app/bootstrap.php';
 
 $objectManager = Bootstrap::create($root, $_SERVER)->getObjectManager();
+if ($objectManager->get(State::class)->getMode() === State::MODE_PRODUCTION) {
+    $refuse('the shop runs in production mode');
+}
+
 $objectManager->get(State::class)->setAreaCode('adminhtml');
 $objectManager->configure(
     $objectManager->get(\Magento\Framework\ObjectManager\ConfigLoaderInterface::class)->load('adminhtml')
@@ -292,6 +313,7 @@ if (!$store->getId()) {
 
 $themeId = $objectManager->get(\Magento\Framework\App\Config\ScopeConfigInterface::class)
     ->getValue('design/theme/theme_id', 'store', 'default');
+$writer->save('design/theme/theme_id', $themeId);
 $writer->save('design/theme/theme_id', $themeId, 'stores', (int)$store->getId());
 $theme = $objectManager->get(\Magento\Framework\View\Design\Theme\ThemeProviderInterface::class)
     ->getThemeById((int)$themeId);
