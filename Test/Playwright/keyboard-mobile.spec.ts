@@ -10,7 +10,7 @@ test.describe('Keyboard', () => {
     test('opens and closes a navigation submenu', async ({page}) => {
         await open(page, '');
         const button = page.getByRole('button', {name: 'Toggle submenu: Luma E2E Category'});
-        const link = page.locator('.navigation').getByRole('link', {name: 'Luma E2E Sub'});
+        const link = page.locator('.navigation a', {hasText: 'Luma E2E Sub'});
         await expect(link).toBeHidden();
         await button.focus();
         await page.keyboard.press('Enter');

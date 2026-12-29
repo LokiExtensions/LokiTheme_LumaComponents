@@ -193,10 +193,12 @@ test.describe('Product types', () => {
         await open(page, 'luma-e2e-msrp.html');
         const info = page.locator('.product-info-main');
         await expect(info.locator('.map-old-price').first()).toContainText('€20.00');
-        const actual = info.getByText('€10.00');
-        await expect(actual.first()).toBeHidden();
-        await info.getByText('Click for price').click();
-        await expect(actual.first()).toBeVisible();
+        const dialog = page.getByRole('dialog', {name: 'Luma E2E Minimum Advertised'});
+        await expect(dialog).toBeHidden();
+        await info.getByRole('button', {name: 'Click for price'}).click();
+        await expect(dialog).toContainText('€10.00');
+        await dialog.getByRole('button', {name: 'Close'}).click();
+        await expect(dialog).toBeHidden();
         await submitAddToCart(page);
         await openCart(page);
         await expect(cartRow(page, 'Luma E2E Minimum Advertised')).toContainText('€10.00');

@@ -65,6 +65,7 @@ test.describe('Cart and minicart', () => {
         await addToCart(page);
         await openCart(page);
         await page.locator('select[name="country_id"]').selectOption('US');
+        await page.getByRole('combobox', {name: 'State/Province'}).selectOption({label: 'New York'});
         await page.locator('#shipping-postcode').fill('10001');
         await page.getByRole('button', {name: 'Estimate', exact: true}).click();
         await page.getByRole('radio', {name: /Flat Rate/}).check();

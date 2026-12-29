@@ -40,7 +40,9 @@ test.describe('Contact, CAPTCHA, cookie consent, password reset and gift message
     });
 
     test('remembers cookie consent', async ({page, baseURL}) => {
-        await openSecondStore(page, baseURL!, '');
+        await open(page, '');
+        await page.locator('#switcher-language-trigger').first().click();
+        await page.locator('.switcher-language a', {hasText: 'Luma Second'}).first().click();
         const notice = page.locator('#notice-cookie-block');
         await expect(notice).toBeVisible();
         await notice.getByRole('button', {name: 'Allow Cookies'}).click();

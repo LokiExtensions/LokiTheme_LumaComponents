@@ -10,7 +10,7 @@ const items = (page: Page) => page.locator('.products.wrapper .product-item');
 test.describe('Browsing, search and navigation', () => {
     test('navigates from the menu to a category', async ({page}) => {
         await open(page, '');
-        await page.locator('.navigation').getByRole('link', {name: 'Luma E2E Category'}).first().click();
+        await page.locator('.navigation a', {hasText: 'Luma E2E Category'}).first().click();
         await expect(page).toHaveURL(/luma-e2e-category\.html/);
         await expect(page.getByRole('heading', {level: 1, name: 'Luma E2E Category'})).toBeVisible();
         await expectReplaced(page);
@@ -32,11 +32,13 @@ test.describe('Browsing, search and navigation', () => {
         await open(page, 'luma-e2e-category.html');
         await page.locator('#sorter').first().selectOption('price');
         await expect(page).toHaveURL(/product_list_order=price/);
+        await expectReplaced(page);
         const ascending = await prices(page);
         expect(ascending).toEqual([...ascending].sort((a, b) => a - b));
 
         await page.getByRole('link', {name: /Set Descending Direction/}).first().click();
         await expect(page).toHaveURL(/product_list_dir=desc/);
+        await expectReplaced(page);
         const descending = await prices(page);
         expect(descending).toEqual([...descending].sort((a, b) => b - a));
 
@@ -59,7 +61,7 @@ test.describe('Browsing, search and navigation', () => {
         await expect(page).toHaveURL(/price=/);
         await expect(page.locator('.filter-current')).toContainText('Price');
         await expect(page.locator('.toolbar-amount').first()).not.toHaveText(total);
-        await page.getByRole('link', {name: 'Clear All'}).click();
+        await page.getByRole('link', {name: 'Clear All'}).filter({visible: true}).first().click();
         await expect(page).not.toHaveURL(/price=/);
         await expect(page.locator('.toolbar-amount').first()).toHaveText(total);
     });
@@ -153,7 +155,7 @@ test.describe('Browsing, search and navigation', () => {
     });
 
     test('counts a search term once on a cached result page', async ({page, browser, baseURL}) => {
-        const path = `catalogsearch/result/?q=mjolnir${Date.now()}`;
+        const path = 'catalogsearch/result/?q=hoodie';
         await open(page, path);
         const guest = await browser.newContext({baseURL, ignoreHTTPSErrors: true});
         const guestPage = await guest.newPage();
@@ -164,12 +166,10 @@ test.describe('Browsing, search and navigation', () => {
             }
         });
         await open(guestPage, path);
-        await guestPage.waitForLoadState('networkidle');
         counted = 0;
         const response = await open(guestPage, path);
         expect(response.headers()['x-magento-cache-debug']).toBe('HIT');
-        await guestPage.waitForLoadState('networkidle');
-        expect(counted).toBe(1);
+        await expect.poll(() => counted).toBe(1);
         await guest.close();
     });
 });
