@@ -1,0 +1,163 @@
+<?php
+declare(strict_types=1);
+?>
+<script>
+    (() => {
+        const json = value => JSON.stringify(value);
+        const post = (action, data) => LokiDataPost({getAttribute: name => name === 'data-post' ? json({action, data}) : null});
+        const load = async (url, container) => {
+            const target = new URL(url, location.href);
+            if (target.origin !== location.origin) return;
+            const response = await fetch(target, {
+                credentials: 'same-origin',
+                headers: {'X-Requested-With': 'XMLHttpRequest'}
+            });
+            if (response.ok) container.innerHTML = await response.text();
+        };
+
+        const reviews = document.getElementById('product-review-container');
+        if (reviews?.dataset.url) {
+            const show = () => load(reviews.dataset.url, reviews).catch(() => {});
+            if (typeof IntersectionObserver === 'undefined') {
+                show();
+            } else {
+                const observer = new IntersectionObserver(entries => {
+                    if (!entries.some(entry => entry.isIntersecting)) return;
+                    observer.disconnect();
+                    show();
+                });
+                observer.observe(reviews);
+            }
+        }
+
+        document.querySelectorAll('.comparison form[data-role="tocart-form"] button[disabled]').forEach(button => {
+            button.disabled = false;
+        });
+
+        const openReviews = (link, event) => {
+            const tab = document.getElementById('tab-label-reviews-title') || document.getElementById('tab-label-reviews');
+            const hash = (link.getAttribute('href') || '').split('#')[1];
+            const target = document.getElementById(hash) || document.getElementById('review-form') || tab;
+            if (!target) return;
+            event.preventDefault();
+            tab?.click();
+            if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+            target.scrollIntoView({block: 'start'});
+            target.focus();
+        };
+
+        const reloadCaptcha = async button => {
+            const container = button.closest('[data-captcha]');
+            const image = container?.querySelector('.captcha-img');
+            if (!image) return;
+            button.disabled = true;
+            try {
+                const response = await fetch('<?= $escaper->escapeJs($block->getUrl('captcha/refresh')) ?>', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {'X-Requested-With': 'XMLHttpRequest'},
+                    body: new URLSearchParams({formId: container.dataset.captcha, form_key: window.LOKI_FORM_KEY})
+                });
+                if (!response.ok) return;
+                const result = await response.json();
+                if (!result.imgSrc) return;
+                image.src = result.imgSrc;
+                const input = button.closest('[data-captcha]').closest('.control.captcha, .field')?.querySelector('input')
+                    || document.getElementById('captcha_' + container.dataset.captcha);
+                if (input) input.value = '';
+            } finally {
+                button.disabled = false;
+            }
+        };
+
+        document.addEventListener('click', event => {
+            const closest = selector => event.target.closest?.(selector);
+
+            const captcha = closest('[data-captcha] .captcha-reload');
+            if (captcha) return void reloadCaptcha(captcha).catch(() => {});
+
+            if (closest('.action.print')) {
+                event.preventDefault();
+                return void window.print();
+            }
+
+            const remove = closest('[role="delete-address"]');
+            if (remove) {
+                event.preventDefault();
+                if (window.confirm('<?= $escaper->escapeJs(__('Are you sure you want to delete this address?')) ?>')) {
+                    post('<?= $escaper->escapeJs($block->getUrl('customer/address/delete')) ?>', {id: remove.dataset.address});
+                }
+                return;
+            }
+
+            if (closest('[role="add-address"]')) {
+                event.preventDefault();
+                const form = document.createElement('form');
+                form.method = 'get';
+                form.action = '<?= $escaper->escapeJs($block->getUrl('customer/address/new')) ?>';
+                document.body.appendChild(form);
+                return void form.submit();
+            }
+
+            const gift = closest('a.action[aria-controls^="order-item-gift-message-"]');
+            if (gift) {
+                event.preventDefault();
+                const id = gift.getAttribute('aria-controls');
+                const region = document.getElementById(id);
+                if (!region) return;
+                const open = region.classList.toggle('expanded-content');
+                region.setAttribute('aria-expanded', String(open));
+                document.querySelectorAll('a.action[aria-controls="' + id + '"]').forEach(link => {
+                    link.setAttribute('aria-expanded', String(open));
+                    link.classList.toggle('expanded', open);
+                });
+                return;
+            }
+
+            const page = closest('#product-review-container .pages a');
+            if (page) {
+                event.preventDefault();
+                return void load(page.getAttribute('href'), reviews).catch(() => {});
+            }
+
+            const anchor = closest('.product-info-main .reviews-actions a');
+            if (anchor) openReviews(anchor, event);
+        });
+
+        document.addEventListener('submit', event => {
+            event.target.querySelectorAll('input[type="email"]').forEach(input => {
+                input.value = input.value.trim();
+            });
+        }, true);
+
+        document.addEventListener('submit', async event => {
+            const form = event.target;
+            if (!form.matches('.luma-gift-message')) return;
+            event.preventDefault();
+            const remove = event.submitter?.name === 'remove';
+            const message = {};
+            ['sender', 'recipient', 'message'].forEach(name => {
+                const field = form.querySelector('[name="' + name + '"]');
+                if (remove) field.value = '';
+                message[name] = field.value;
+            });
+            const {base, store, cart, item, loggedIn} = form.dataset;
+            const path = 'rest/' + encodeURIComponent(store) + '/V1/'
+                + (loggedIn === '1' ? 'carts/mine' : 'guest-carts/' + encodeURIComponent(cart))
+                + '/gift-message' + (item ? '/' + encodeURIComponent(item) : '');
+            const status = form.querySelector('[role="status"]');
+            try {
+                const response = await fetch(new URL(path, base), {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest'},
+                    body: json({gift_message: message})
+                });
+                if (!response.ok) throw new Error('Gift message not saved');
+                status.textContent = '<?= $escaper->escapeJs(__('Your gift message has been saved.')) ?>';
+            } catch {
+                status.textContent = '<?= $escaper->escapeJs(__('Your gift message could not be saved.')) ?>';
+            }
+        });
+    })();
+</script>

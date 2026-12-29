@@ -14,8 +14,9 @@ $customerAccountLoginUrl = $block->getUrl('customer/account/login');
     document.addEventListener('alpine:init', () => {
         Alpine.data('LumaTopLinks', () => ({
             init() {
-                Alpine.effect(async () => {
-                    const customerSection = await Alpine.store('LocalStorage').get('customer');
+                Alpine.effect(() => {
+                    const store = Alpine.store('LocalStorage');
+                    const customerSection = store?.lumaPrivacy ? store.data.customer : null;
 
                     if (customerSection && customerSection.fullname) {
                         this.showCustomerUrls();
@@ -26,6 +27,8 @@ $customerAccountLoginUrl = $block->getUrl('customer/account/login');
                         this.hideCustomerUrls();
                         this.showGuestUrls();
                         this.hideGreeting();
+                        const counter = this.$el.querySelector('.link.wishlist span.counter');
+                        if (counter) counter.textContent = '';
                     }
                 });
             },
@@ -61,8 +64,8 @@ $customerAccountLoginUrl = $block->getUrl('customer/account/login');
                 }
 
                 const customerSection = await Alpine.store('LocalStorage').get('customer');
-                element.innerHTML = '<?= /* @noEscape */ __('Welcome, %1') ?>'
-                    .replace('%1', customerSection.fullname);
+                element.textContent = '<?= $escaper->escapeJs(__('Welcome, %1')) ?>'
+                    .replace('%1', customerSection?.fullname || '');
             },
             hideGreeting() {
                 const element = this.$el.querySelector('.greet.welcome');
@@ -81,16 +84,17 @@ $customerAccountLoginUrl = $block->getUrl('customer/account/login');
                     return;
                 }
 
-                element.innerHTML = wishlistSection.counter;
+                element.textContent = wishlistSection.counter || '';
             },
             getGuestElements() {
                 return [
-                    this.$el.querySelector('a[href="<?= /* @noEscape */ $customerAccountLoginUrl ?>"]')
+                    this.$el.querySelector('a[href="<?= $escaper->escapeJs($customerAccountLoginUrl) ?>"]'),
+                    this.$el.querySelector('a[href="<?= $escaper->escapeJs($block->getUrl('customer/account/create')) ?>"]')
                 ];
             },
             getCustomerElements() {
                 return [
-                    this.$el.querySelector('a[href="<?= /* @noEscape */ $customerAccountLogoutUrl ?>"]')
+                    this.$el.querySelector('a[href="<?= $escaper->escapeJs($customerAccountLogoutUrl) ?>"]')
                 ];
             }
         }));

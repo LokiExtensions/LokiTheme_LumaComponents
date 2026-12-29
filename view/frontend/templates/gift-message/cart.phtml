@@ -1,0 +1,64 @@
+<?php
+declare(strict_types=1);
+
+$config = $block->getData('viewModel')->decode($block->getGiftOptionsConfigJson());
+$items = $config['giftMessage']['itemLevel'] ?? [];
+$items = is_array($items) ? $items : [];
+$targets = [];
+
+if (!empty($config['isOrderLevelGiftOptionsEnabled'])) {
+    $order = $config['giftMessage']['orderLevel'] ?? [];
+    $targets[] = [
+        'item' => '',
+        'title' => __('Gift message for the whole order'),
+        'message' => is_array($order) ? $order : [],
+    ];
+}
+
+foreach ($config['quoteItemData'] ?? [] as $quoteItem) {
+    $itemConfig = $items[$quoteItem['item_id']] ?? [];
+    if (!($itemConfig['is_available'] ?? $config['isItemLevelGiftOptionsEnabled'] ?? false)) {
+        continue;
+    }
+
+    $targets[] = [
+        'item' => (string)$quoteItem['item_id'],
+        'title' => __('Gift message for %1', $quoteItem['name']),
+        'message' => $itemConfig['message'] ?? [],
+    ];
+}
+?>
+<?php if ($targets): ?>
+    <details class="gift-options">
+        <summary><?= $escaper->escapeHtml(__('Gift options')) ?></summary>
+        <?php foreach ($targets as $target): ?>
+            <form class="luma-gift-message"
+                  data-item="<?= $escaper->escapeHtmlAttr($target['item']) ?>"
+                  data-cart="<?= $escaper->escapeHtmlAttr($config['quoteData']['entity_id'] ?? '') ?>"
+                  data-logged-in="<?= !empty($config['isCustomerLoggedIn']) ? '1' : '0' ?>"
+                  data-base="<?= $escaper->escapeHtmlAttr($config['baseUrl'] ?? '') ?>"
+                  data-store="<?= $escaper->escapeHtmlAttr($config['storeCode'] ?? '') ?>">
+                <fieldset>
+                    <legend><?= $escaper->escapeHtml($target['title']) ?></legend>
+                    <label>
+                        <span><?= $escaper->escapeHtml(__('From')) ?></span>
+                        <input type="text" name="sender"
+                               value="<?= $escaper->escapeHtmlAttr($target['message']['sender'] ?? '') ?>">
+                    </label>
+                    <label>
+                        <span><?= $escaper->escapeHtml(__('To')) ?></span>
+                        <input type="text" name="recipient"
+                               value="<?= $escaper->escapeHtmlAttr($target['message']['recipient'] ?? '') ?>">
+                    </label>
+                    <label>
+                        <span><?= $escaper->escapeHtml(__('Message')) ?></span>
+                        <textarea name="message"><?= $escaper->escapeHtml($target['message']['message'] ?? '') ?></textarea>
+                    </label>
+                    <button type="submit"><?= $escaper->escapeHtml(__('Update')) ?></button>
+                    <button type="submit" name="remove"><?= $escaper->escapeHtml(__('Remove')) ?></button>
+                    <p role="status"></p>
+                </fieldset>
+            </form>
+        <?php endforeach; ?>
+    </details>
+<?php endif; ?>

@@ -1,0 +1,43 @@
+<?php
+declare(strict_types=1);
+?>
+<script>
+    document.addEventListener('alpine:init', () => {
+        const decode = value => new DOMParser().parseFromString(String(value ?? ''), 'text/html').body.textContent;
+
+        Alpine.data('LumaSidebar', () => ({
+            section: {},
+            requested: false,
+            init() {
+                const name = this.$el.dataset.section;
+                Alpine.effect(() => {
+                    const store = Alpine.store('LocalStorage');
+                    if (!store?.lumaPrivacy) return;
+                    const section = store.data[name];
+                    if (!section) {
+                        this.section = {};
+                        if (this.requested) return;
+                        this.requested = true;
+                        store.refresh(name).catch(() => {});
+                        return;
+                    }
+                    this.requested = false;
+                    this.section = section;
+                });
+            },
+            get items() {
+                return (this.section.items || []).map(item => Object.assign({}, item, {
+                    name: decode(item.name),
+                    product_name: decode(item.product_name),
+                    price_text: decode(item.product_price).trim()
+                }));
+            },
+            get empty() {
+                return this.items.length === 0;
+            },
+            get filled() {
+                return this.items.length > 0;
+            }
+        }));
+    });
+</script>

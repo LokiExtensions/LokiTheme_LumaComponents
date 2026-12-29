@@ -1,0 +1,256 @@
+<?php
+declare(strict_types=1);
+?>
+<div x-data="LumaNativeForms"></div>
+<script>
+    document.addEventListener('alpine:init', () => {
+        Alpine.data('LumaNativeForms', () => ({
+            init() {
+                document.querySelectorAll('form').forEach(form => this.enhance(form));
+                this.wishlistActions(document);
+                document.addEventListener('submit', event => this.prepareForm(event), true);
+                window.addEventListener('luma:private-content:invalidate', event => this.invalidate(event.detail?.action));
+                window.addEventListener('pageshow', event => {if (event.persisted) this.refresh();});
+                window.addEventListener('focus', () => this.refresh());
+                document.addEventListener('loki:init:localstorage-store', () => this.refresh());
+                this.refresh();
+            },
+            enhance(form) {
+                if (form.id === 'product_addtocart_form') return;
+                form.noValidate = false;
+                this.accountFields(form);
+                form.querySelectorAll('.required-entry, [aria-required="true"]').forEach(field => {
+                    if ('required' in field) field.required = true;
+                });
+                form.querySelectorAll('[data-validate]').forEach(field => {
+                    try {
+                        const rules = JSON.parse(field.dataset.validate);
+                        if (rules.required || rules['required-entry']) field.required = true;
+                        if (rules['validate-email']) field.type = 'email';
+                    } catch {}
+                });
+                form.querySelectorAll('.field.required input, .field.required select, .field.required textarea').forEach(field => {
+                    if (field.type !== 'hidden' && !field.disabled) field.required = true;
+                });
+                const password = form.querySelector('[name="password"]');
+                const confirmation = form.querySelector('[name="password_confirmation"]');
+                if (password && confirmation) {
+                    const validate = () => confirmation.setCustomValidity(
+                        confirmation.value !== password.value
+                            ? '<?= $escaper->escapeJs(__('Please enter the same password again.')) ?>' : ''
+                    );
+                    password.addEventListener('input', validate);
+                    confirmation.addEventListener('input', validate);
+                }
+                form.querySelectorAll('button[data-cart-empty]').forEach(button => {button.type = 'submit';});
+            },
+            accountFields(form) {
+                const email = form.querySelector('[data-role="change-email"]');
+                const password = form.querySelector('[data-role="change-password"]');
+                if (!email || !password) return;
+                const update = () => {
+                    const sections = {
+                        '[data-container="change-email"]': email.checked,
+                        '[data-container="new-password"]': password.checked,
+                        '[data-container="confirm-password"]': password.checked,
+                        '.field.password.current': email.checked || password.checked
+                    };
+                    const fieldset = form.querySelector('[data-container="change-email-password"]');
+                    if (fieldset) {
+                        fieldset.hidden = !email.checked && !password.checked;
+                        fieldset.style.display = fieldset.hidden ? 'none' : 'block';
+                    }
+                    Object.entries(sections).forEach(([selector, active]) => {
+                        const container = form.querySelector(selector);
+                        if (!container) return;
+                        container.hidden = !active;
+                        container.style.display = active ? 'block' : 'none';
+                        container.querySelectorAll('input').forEach(field => {
+                            field.disabled = !active;
+                            field.required = active;
+                            if (!active && field.setCustomValidity) field.setCustomValidity('');
+                        });
+                    });
+                };
+                email.addEventListener('change', update);
+                password.addEventListener('change', update);
+                update();
+            },
+            wishlistActions(root) {
+                root.querySelectorAll('[data-role="all-tocart"]').forEach(button => {
+                    button.addEventListener('click', event => {
+                        const form = event.currentTarget.form;
+                        if (!form) return;
+                        form.action = '<?= $escaper->escapeJs($block->getUrl('wishlist/index/allcart')) ?>';
+                        form.method = 'post';
+                        form.requestSubmit();
+                    });
+                });
+            },
+            prepareForm(event) {
+                const form = event.target;
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    form.reportValidity();
+                    return;
+                }
+                if (form.method.toLowerCase() !== 'post') return;
+                const action = new URL(form.action, location.href);
+                if (action.origin !== location.origin) return;
+                let key = form.querySelector('input[name="form_key"]');
+                if (!key) {
+                    key = document.createElement('input');
+                    key.type = 'hidden';
+                    key.name = 'form_key';
+                    form.appendChild(key);
+                }
+                key.value = window.LOKI_FORM_KEY;
+                this.invalidate(form.action);
+            },
+            invalidate(action = '') {
+                const store = Alpine.store('LocalStorage');
+                if (!store) return;
+                if (action.includes('/catalog/product_compare/')) {
+                    store.invalidateSections?.(['compare-products', 'messages']);
+                } else if (action.includes('/checkout/cart/') || action.includes('/wishlist/')) {
+                    store.invalidateSections?.(['cart', 'wishlist', 'messages']);
+                } else if (action.includes('/newsletter/') || action.includes('/review/')) {
+                    store.invalidateSections?.(['messages']);
+                } else {
+                    store.reset();
+                }
+            },
+            installPrivacy(store) {
+                if (store.lumaPrivacy) return;
+                store.lumaPrivacy = true;
+                store.data = {};
+                let generation = 0;
+                const pending = new Map();
+                const endpoint = '<?= $escaper->escapeJs($block->getUrl('customer/section/load')) ?>';
+                const cacheKey = 'luma-private:' + endpoint;
+                const signature = () => {
+                    if (typeof MageCookies === 'undefined') return '';
+                    return JSON.stringify([
+                        MageCookies.get('store'), MageCookies.get('currency'),
+                        MageCookies.get('private_content_version'), MageCookies.get('section_data_ids')
+                    ]);
+                };
+                let context = signature();
+                const load = () => {
+                    if (typeof sessionStorage === 'undefined') return;
+                    try {
+                        const cached = JSON.parse(sessionStorage.getItem(cacheKey));
+                        if (!cached) return;
+                        if (cached.signature !== context) {
+                            store.save();
+                            notify();
+                            return;
+                        }
+                        const now = Math.floor(Date.now() / 1000);
+                        Object.entries(cached.data || {}).forEach(([name, section]) => {
+                            if (Number(section.data_id) + Number(store.sectionLifetime || 3600) > now) {
+                                store.data[name] = section;
+                            }
+                        });
+                    } catch {}
+                };
+                store.save = () => {
+                    if (typeof sessionStorage === 'undefined') return;
+                    try {
+                        sessionStorage.setItem(cacheKey, JSON.stringify({signature: context, data: store.data}));
+                    } catch {}
+                };
+                const notify = () => {
+                    if (typeof localStorage === 'undefined') return;
+                    try {
+                        localStorage.setItem('luma-private-invalidation', Date.now() + ':' + Math.random());
+                    } catch {}
+                };
+                store.revalidate = () => {
+                    const next = signature();
+                    if (next !== context) {
+                        context = next;
+                        generation++;
+                        pending.clear();
+                        store.data = {};
+                        store.save();
+                        notify();
+                    }
+                    const now = Math.floor(Date.now() / 1000);
+                    Object.entries(store.data).forEach(([name, section]) => {
+                        if (Number(section.data_id) + Number(store.sectionLifetime || 3600) <= now) {
+                            delete store.data[name];
+                        }
+                    });
+                };
+                const originalReset = store.reset.bind(store);
+                store.reset = () => {
+                    generation++;
+                    pending.clear();
+                    originalReset();
+                    store.save();
+                    notify();
+                };
+                store.invalidateSections = names => {
+                    generation++;
+                    pending.clear();
+                    names.forEach(name => {delete store.data[name];});
+                    store.save();
+                    notify();
+                };
+                load();
+                store.refresh = (sections = 'customer,cart,wishlist,messages', force = false) => {
+                    store.revalidate();
+                    const names = Array.isArray(sections) ? sections.join(',') : sections;
+                    if (pending.has(names)) return pending.get(names);
+                    const current = generation;
+                    const url = new URL(endpoint, location.href);
+                    url.searchParams.set('sections', names);
+                    if (force) url.searchParams.set('force_new_section_timestamp', 'true');
+                    const request = fetch(url, {
+                        credentials: 'same-origin',
+                        headers: {'X-Requested-With': 'XMLHttpRequest'}
+                    }).then(response => {
+                        if (!response.ok) throw new Error('Private content unavailable');
+                        return response.json();
+                    }).then(data => {
+                        store.revalidate();
+                        if (current !== generation) return;
+                        store.data = Object.assign({}, store.data, data);
+                        store.save();
+                    }).finally(() => {
+                        if (current === generation) pending.delete(names);
+                    });
+                    pending.set(names, request);
+                    return request;
+                };
+                window.addEventListener('storage', event => {
+                    if (event.key !== 'mage-cache-storage' && event.key !== 'luma-private-invalidation') return;
+                    generation++;
+                    pending.clear();
+                    context = signature();
+                    store.data = {};
+                    store.save();
+                    if (event.key === 'luma-private-invalidation') {
+                        store.refresh().catch(() => {});
+                    }
+                });
+            },
+            async refresh() {
+                const store = Alpine.store('LocalStorage');
+                if (!store || this.refreshing) return;
+                this.installPrivacy(store);
+                store.revalidate();
+                this.refreshing = true;
+                try {
+                    const missing = ['customer', 'cart', 'wishlist', 'messages'].filter(name => !store.data[name]);
+                    if (missing.length) await store.refresh(missing.join(','));
+                } catch {
+                    store.reset();
+                } finally {
+                    this.refreshing = false;
+                }
+            }
+        }));
+    });
+</script>

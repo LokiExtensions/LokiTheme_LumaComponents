@@ -1,0 +1,49 @@
+<?php
+declare(strict_types=1);
+?>
+<div x-data="LumaRegions"
+     data-regions="<?= $escaper->escapeHtmlAttr($block->getData('viewModel')->getRegionJson()) ?>"></div>
+<script>
+    document.addEventListener('alpine:init', () => {
+        Alpine.data('LumaRegions', () => ({
+            regions: {},
+            init() {
+                this.regions = JSON.parse(this.$el.dataset.regions);
+                document.querySelectorAll('select[name="country_id"]').forEach(country => {
+                    const form = country.form;
+                    const select = form?.querySelector('[name="region_id"]');
+                    const text = form?.querySelector('[name="region"]');
+                    if (!select || !text) return;
+                    country.addEventListener('change', () => this.update(country, select, text));
+                    this.update(country, select, text);
+                });
+            },
+            update(country, select, text) {
+                const regions = this.regions[country.value] || {};
+                const selected = select.value || select.dataset.default || '';
+                select.replaceChildren();
+                const empty = document.createElement('option');
+                empty.value = '';
+                empty.textContent = '<?= $escaper->escapeJs(__('Please select a region, state or province.')) ?>';
+                select.appendChild(empty);
+                Object.entries(regions).forEach(([id, region]) => {
+                    const option = document.createElement('option');
+                    option.value = id;
+                    option.textContent = region.name;
+                    option.selected = id === selected;
+                    select.appendChild(option);
+                });
+                const hasRegions = Object.keys(regions).length > 0;
+                const required = (this.regions.config?.regions_required || []).includes(country.value);
+                select.disabled = !hasRegions;
+                select.hidden = !hasRegions;
+                select.style.display = hasRegions ? 'block' : 'none';
+                select.required = hasRegions && required;
+                text.disabled = hasRegions;
+                text.hidden = hasRegions;
+                text.style.display = hasRegions ? 'none' : 'block';
+                text.required = !hasRegions && required;
+            }
+        }));
+    });
+</script>

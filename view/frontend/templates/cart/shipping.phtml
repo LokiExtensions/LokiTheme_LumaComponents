@@ -1,0 +1,48 @@
+<?php
+declare(strict_types=1);
+
+$address = $block->getQuote()->getShippingAddress();
+$viewModel = $block->getData('viewModel');
+$countries = $block->getChildBlock('countries');
+$countries?->setData('address', $address);
+?>
+<?php if (!$block->getQuote()->isVirtual()): ?>
+    <section aria-labelledby="luma-shipping-title">
+        <h2 id="luma-shipping-title"><?= $escaper->escapeHtml(__('Estimate Shipping and Tax')) ?></h2>
+        <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('checkout/cart/estimatePost')) ?>">
+            <?= $block->getBlockHtml('formkey') ?>
+            <?= $block->getChildHtml('countries') ?>
+            <label for="shipping-postcode"><?= $escaper->escapeHtml(__('Zip/Postal Code')) ?></label>
+            <input id="shipping-postcode" name="estimate_postcode"
+                   value="<?= $escaper->escapeHtmlAttr($address->getPostcode()) ?>">
+            <button type="submit"><?= $escaper->escapeHtml(__('Estimate')) ?></button>
+        </form>
+        <?php $rates = $address->getGroupedAllShippingRates(); ?>
+        <?php if ($rates): ?>
+            <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('checkout/cart/estimateUpdatePost')) ?>">
+                <?= $block->getBlockHtml('formkey') ?>
+                <fieldset>
+                    <legend><?= $escaper->escapeHtml(__('Shipping Method')) ?></legend>
+                    <?php foreach ($rates as $carrierRates): ?>
+                        <?php foreach ($carrierRates as $rate): ?>
+                            <?php if ($rate->getErrorMessage()): ?>
+                                <p><?= $escaper->escapeHtml($rate->getErrorMessage()) ?></p>
+                            <?php else: ?>
+                                <label>
+                                    <input type="radio" name="estimate_method" required
+                                           value="<?= $escaper->escapeHtmlAttr($rate->getCode()) ?>"
+                                        <?php if ($address->getShippingMethod() === $rate->getCode()): ?>checked<?php endif; ?>>
+                                    <?= $escaper->escapeHtml($rate->getCarrierTitle() . ' - ' . $rate->getMethodTitle()) ?>
+                                    <span class="price"><?= $escaper->escapeHtml(
+                                        $viewModel->getShippingPrice((float)$rate->getPrice(), $address)
+                                    ) ?></span>
+                                </label>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    <?php endforeach; ?>
+                </fieldset>
+                <button type="submit"><?= $escaper->escapeHtml(__('Update Shipping')) ?></button>
+            </form>
+        <?php endif; ?>
+    </section>
+<?php endif; ?>

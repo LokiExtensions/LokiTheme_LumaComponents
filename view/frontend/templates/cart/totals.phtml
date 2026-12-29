@@ -1,0 +1,10 @@
+<?php
+declare(strict_types=1);
+?>
+<table class="data table totals">
+    <caption><?= $escaper->escapeHtml(__('Order Total')) ?></caption>
+    <tbody>
+        <?= /* @noEscape */ $block->renderTotals() ?>
+        <?= /* @noEscape */ $block->renderTotals('footer') ?>
+    </tbody>
+</table>

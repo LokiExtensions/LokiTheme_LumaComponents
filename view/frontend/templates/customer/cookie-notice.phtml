@@ -1,0 +1,19 @@
+<?php
+declare(strict_types=1);
+
+$cookieHelper = $block->getData('cookieHelper');
+?>
+<?php if ($cookieHelper && $cookieHelper->isCookieRestrictionModeEnabled()): ?>
+    <div id="notice-cookie-block" class="message global cookie" role="region"
+         aria-label="<?= $escaper->escapeHtmlAttr(__('Cookie consent')) ?>"
+         data-cookie-value="<?= $escaper->escapeHtmlAttr($cookieHelper->getAcceptedSaveCookiesWebsiteIds()) ?>"
+         data-cookie-lifetime="<?= (int)$cookieHelper->getCookieRestrictionLifetime() ?>">
+        <p><?= $escaper->escapeHtml(__('We use cookies to make your experience better.')) ?></p>
+        <a href="<?= $escaper->escapeUrl($block->getPrivacyPolicyLink()) ?>">
+            <?= $escaper->escapeHtml(__('Learn more')) ?>
+        </a>
+        <button type="button" id="btn-cookie-allow">
+            <?= $escaper->escapeHtml(__('Allow Cookies')) ?>
+        </button>
+    </div>
+<?php endif; ?>

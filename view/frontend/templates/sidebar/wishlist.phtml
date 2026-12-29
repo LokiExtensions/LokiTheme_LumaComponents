@@ -1,0 +1,37 @@
+<?php
+declare(strict_types=1);
+
+$wishlist = $block->getData('wishlistDataViewModel');
+?>
+<?php if ($wishlist?->isAllow()): ?>
+    <div class="block block-wishlist" x-data="LumaSidebar" data-section="wishlist">
+        <div class="block-title">
+            <strong role="heading" aria-level="2"><?= $escaper->escapeHtml($block->getTitle()) ?></strong>
+        </div>
+        <div class="block-content">
+            <ol class="product-items" x-show="filled" x-cloak>
+                <template x-for="item in items" :key="item.product_url">
+                    <li class="product-item">
+                        <strong class="product-item-name">
+                            <a class="product-item-link" :href="item.product_url" x-text="item.product_name"></a>
+                        </strong>
+                        <span class="price" x-text="item.price_text"></span>
+                        <button type="button" class="action tocart primary"
+                                x-show="item.product_is_saleable_and_visible" :data-post="item.add_to_cart_params">
+                            <span><?= $escaper->escapeHtml(__('Add to Cart')) ?></span>
+                        </button>
+                        <a href="#" class="btn-remove action delete" :data-post="item.delete_item_params">
+                            <span><?= $escaper->escapeHtml(__('Remove This Item')) ?></span>
+                        </a>
+                    </li>
+                </template>
+            </ol>
+            <div class="empty" x-show="empty">
+                <?= $escaper->escapeHtml(__('You have no items in your wish list.')) ?>
+            </div>
+            <a class="action details" href="<?= $escaper->escapeUrl($wishlist->getListUrl()) ?>" x-show="filled">
+                <span><?= $escaper->escapeHtml(__('Go to Wish List')) ?></span>
+            </a>
+        </div>
+    </div>
+<?php endif; ?>

@@ -1,65 +1,55 @@
 <?php
 declare(strict_types=1);
-
-use Magento\Framework\View\Element\Template;
-
-/** @version 0.0.30 */
-/** @var Template $block */
-
-$showDelay = $block->getShowDelay();
-if (false === is_numeric($showDelay)) {
-    $showDelay = 42;
-}
 ?>
 <script>
     (() => {
         const toggler = document.querySelector('[data-action="toggle-nav"]');
-        if (toggler) {
-            toggler.addEventListener('click', () => {
-                const html = document.getElementsByTagName( 'html' )[0];
-                html.classList.add('nav-before-open');
-                setTimeout(() => {
-                    html.classList.add('nav-open');
-                }, <?= (int)$showDelay ?>);
-            });
-        }
-
-        if (LOKI_IS_MOBILE) {
-            [...document.querySelectorAll('.level0')].forEach(listItem => {
-                const submenu = listItem.querySelector('.submenu');
-                if (!submenu) {
-                    return;
-                }
-
-                const listItemAnchor = listItem.querySelector('a');
-                if (listItemAnchor.href.startsWith(LOKI_CURRENT_URL)) {
-                    submenu.classList.add('active');
-                    submenu.style.display = 'block';
-                } else {
-                    submenu.style.display = 'none';
-                }
-
-                listItemAnchor.href = '#';
-                LokiToggle.toggle(listItemAnchor, submenu);
-
-                const listItemAnchorSpan = listItemAnchor.querySelector('span');
-                if (!listItemAnchorSpan) {
-                    return;
-                }
-
-                const categoryLink = document.createElement('a');
-                categoryLink.href = listItemAnchor.getAttribute('href');
-
-                const categoryLinkText = '<?= /* @noEscape */ __('All %1') ?>';
-                categoryLink.innerHTML = categoryLinkText.replace('%1', listItemAnchorSpan.innerHTML);
-
-                const categoryLinkListItem = document.createElement('li');
-                categoryLinkListItem.appendChild(categoryLink);
-
-                submenu.prepend(categoryLinkListItem);
-            });
-        }
-
+        const navigation = document.querySelector('.nav-sections');
+        if (!toggler || !navigation) return;
+        const mobile = matchMedia('(max-width: 767px)');
+        const setOpen = (open) => {
+            document.documentElement.classList.toggle('nav-before-open', open);
+            document.documentElement.classList.toggle('nav-open', open);
+            toggler.setAttribute('aria-expanded', String(open));
+            navigation.inert = mobile.matches && !open;
+        };
+        toggler.setAttribute('aria-expanded', 'false');
+        toggler.setAttribute('role', 'button');
+        toggler.setAttribute('tabindex', '0');
+        toggler.addEventListener('click', (event) => {
+            event.preventDefault();
+            setOpen(toggler.getAttribute('aria-expanded') !== 'true');
+        });
+        toggler.addEventListener('keydown', (event) => {
+            if (event.key === ' ' || event.key === 'Enter') {
+                event.preventDefault();
+                toggler.click();
+            }
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && toggler.getAttribute('aria-expanded') === 'true') {
+                setOpen(false);
+                toggler.focus();
+            }
+        });
+        document.addEventListener('click', (event) => {
+            if (!navigation.contains(event.target) && !toggler.contains(event.target)) setOpen(false);
+        });
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.textContent = '<?= $escaper->escapeJs(__('Close navigation')) ?>';
+        close.addEventListener('click', () => {
+            setOpen(false);
+            toggler.focus();
+        });
+        navigation.prepend(close);
+        const resize = () => {
+            close.hidden = !mobile.matches;
+            setOpen(false);
+        };
+        mobile.addEventListener('change', resize);
+        globalThis.addEventListener?.('pageshow', event => {if (event.persisted) setOpen(false);});
+        resize();
         LokiTabs(
             '.nav-sections-items [data-toggle="switch"]',
             '.nav-sections-items [data-role="content"]'

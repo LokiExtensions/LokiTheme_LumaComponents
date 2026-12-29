@@ -3,7 +3,23 @@
       xsi:noNamespaceSchemaLocation="urn:magento:module:View/Layout:etc/page_configuration.xsd">
     <update handle="loki_base"/>
 
+    <head>
+        <css src="LokiTheme_LumaComponents::css/catalog.css"/>
+        <script src="LokiTheme_LumaComponents::js/catalog.js"/>
+    </head>
     <body>
+        <referenceBlock name="top.search" template="LokiTheme_LumaComponents::catalog/search.phtml"/>
+        <referenceBlock name="cookie_notices" template="LokiTheme_LumaComponents::customer/cookie-notice.phtml"/>
+        <referenceBlock name="theme-optimization.bfcache.main" remove="true"/>
+        <referenceBlock name="minicart" remove="false" template="LokiTheme_LumaComponents::cart/minicart.phtml"/>
+        <referenceBlock name="catalog.compare.sidebar" template="LokiTheme_LumaComponents::sidebar/compare.phtml">
+            <arguments>
+                <argument name="viewModel" xsi:type="object">LokiTheme\LumaComponents\ViewModel\Storefront</argument>
+            </arguments>
+        </referenceBlock>
+        <referenceBlock name="wishlist_sidebar" template="LokiTheme_LumaComponents::sidebar/wishlist.phtml"/>
+        <referenceBlock name="sale.reorder.sidebar" template="LokiTheme_LumaComponents::sidebar/reorder.phtml"/>
+        <referenceBlock name="reviews.tab" template="LokiTheme_LumaComponents::review/list.phtml"/>
         <referenceBlock name="loki.script">
             <block name="loki.script.function.toggle"
                    template="LokiTheme_LumaComponents::script/function/toggle.phtml"/>
@@ -14,6 +30,16 @@
         </referenceBlock>
 
         <referenceBlock name="loki.script.component">
+            <block name="loki.script.component.native-forms"
+                   template="LokiTheme_LumaComponents::script/component/customer/forms.phtml"/>
+            <block name="loki.script.component.regions"
+                   template="LokiTheme_LumaComponents::script/component/customer/regions.phtml">
+                <arguments>
+                    <argument name="viewModel" xsi:type="object">LokiTheme\LumaComponents\ViewModel\Storefront</argument>
+                </arguments>
+            </block>
+            <block name="loki.script.component.minicart"
+                   template="LokiTheme_LumaComponents::script/component/cart/minicart.phtml"/>
             <block
                 name="loki.script.component.dropdown"
                 template="LokiTheme_LumaComponents::script/component/dropdown.phtml"/>
@@ -29,9 +55,10 @@
             <block
                 name="loki.script.component.top-links"
                 template="LokiTheme_LumaComponents::script/component/top-links.phtml"/>
-            <block
-                name="loki.script.component.currency-switcher"
-                template="LokiTheme_LumaComponents::script/component/currency-switcher.phtml"/>
+            <block name="loki.script.component.storefront"
+                   template="LokiTheme_LumaComponents::script/component/storefront.phtml"/>
+            <block name="loki.script.component.sidebar"
+                   template="LokiTheme_LumaComponents::script/component/sidebar.phtml"/>
             <block
                 ifconfig="web/cookie/cookie_restriction"
                 name="loki.script.component.cookie-notice"

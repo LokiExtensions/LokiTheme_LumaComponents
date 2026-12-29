@@ -1,0 +1,15 @@
+<?php
+declare(strict_types=1);
+
+$address = $block->getData('address');
+$regionId = (string)$address?->getRegionId();
+$region = (string)$address?->getRegion();
+?>
+<label for="country"><?= $escaper->escapeHtml(__('Country')) ?></label>
+<?= /* @noEscape */ $block->getCountryHtmlSelect($address?->getCountryId() ?: null) ?>
+<label for="region_id"><?= $escaper->escapeHtml(__('State/Province')) ?></label>
+<select name="region_id" id="region_id" data-default="<?= $escaper->escapeHtmlAttr($regionId) ?>">
+    <option value=""><?= $escaper->escapeHtml(__('Please select')) ?></option>
+</select>
+<label for="region"><?= $escaper->escapeHtml(__('State/Province')) ?></label>
+<input type="text" name="region" id="region" value="<?= $escaper->escapeHtmlAttr($region) ?>">

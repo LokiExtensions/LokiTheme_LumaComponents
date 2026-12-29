@@ -1,34 +1,24 @@
 <?php
 declare(strict_types=1);
-
-use Magento\Framework\View\Element\Template;
-
-/** @version 0.0.30 */
-/** @var Template $block */
 ?>
 <script>
     document.addEventListener('alpine:init', () => {
         Alpine.data('LumaNewsletter', () => ({
             init() {
-                const button = this.$el.getElementsByTagName('button')[0];
                 const form = document.getElementById('newsletter-validate-detail');
-                button.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    const email = document.getElementById('newsletter').value;
-                    if (!email) {
-                        // @todo: Give an error
-                        return;
+                if (!form) return;
+                form.noValidate = false;
+                const email = form.querySelector('input[type="email"]');
+                if (email) email.required = true;
+                form.addEventListener('submit', () => {
+                    let formKeyInput = form.querySelector('input[name="form_key"]');
+                    if (!formKeyInput) {
+                        formKeyInput = document.createElement('input');
+                        form.appendChild(formKeyInput);
                     }
-
-                    // @todo Validate email
-                    Alpine.store('LocalStorage').remove('messages');
-
-                    var formKeyInput = document.createElement('input');
+                    formKeyInput.type = 'hidden';
                     formKeyInput.name = 'form_key';
                     formKeyInput.value = window.LOKI_FORM_KEY;
-                    form.appendChild(formKeyInput);
-
-                    form.submit();
                 });
             }
         }));

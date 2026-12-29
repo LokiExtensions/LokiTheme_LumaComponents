@@ -1,53 +1,52 @@
 <?php
 declare(strict_types=1);
-
-/** @version 0.0.30 */
-
-use Magento\Framework\View\Element\Template;
-
-/** @var Template $block */
 ?>
 <script>
     const LokiToggle = {
         toggle(togglerElement, contentElement) {
-            if (typeof togglerElement === 'string') {
-                togglerElement = document.querySelector(togglerElement);
+            if (typeof togglerElement === 'string') togglerElement = document.querySelector(togglerElement);
+            if (typeof contentElement === 'string') contentElement = document.querySelector(contentElement);
+            if (!togglerElement || !contentElement) return false;
+            if (togglerElement.tagName !== 'BUTTON') {
+                togglerElement.setAttribute('role', 'button');
+                togglerElement.setAttribute('tabindex', '0');
+                togglerElement.addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        togglerElement.click();
+                    }
+                });
             }
-
-            if (!togglerElement) {
-                return false;
-            }
-
-            if (typeof contentElement === 'string') {
-                contentElement = document.querySelector(contentElement);
-            }
-
-            if (!contentElement) {
-                return false;
-            }
-
+            const setOpen = (open) => {
+                contentElement.style.display = open ? 'block' : 'none';
+                togglerElement.setAttribute('aria-expanded', String(open));
+            };
+            setOpen(false);
             togglerElement.addEventListener('click', (event) => {
                 event.preventDefault();
-                this.toggleElement(contentElement);
+                setOpen(togglerElement.getAttribute('aria-expanded') !== 'true');
+            });
+            togglerElement.parentNode.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') {
+                    setOpen(false);
+                    togglerElement.focus();
+                }
+            });
+            document.addEventListener('click', (event) => {
+                if (!togglerElement.parentNode.contains(event.target)) setOpen(false);
             });
         },
         toggleElement(element) {
             element.style.display = element.style.display === 'block' ? 'none' : 'block';
         }
     };
-
     const searchMiniForm = document.getElementById('search_mini_form');
     if (searchMiniForm) {
-        searchMiniForm.addEventListener('click', (event) => {
-            event.preventDefault();
+        const label = searchMiniForm.querySelector('label');
+        label?.addEventListener('click', () => {
             searchMiniForm.classList.toggle('active');
-            searchMiniForm.querySelector('label').classList.toggle('active');
-        });
-
-        const searchMiniInput =searchMiniForm.querySelector('input');
-        searchMiniInput.addEventListener('change', (event) => {
-            event.preventDefault();
-            searchMiniForm.submit();
+            label.classList.toggle('active');
+            searchMiniForm.querySelector('input[type="text"]')?.focus();
         });
     }
 </script>

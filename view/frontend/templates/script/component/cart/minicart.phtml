@@ -1,0 +1,41 @@
+<?php
+declare(strict_types=1);
+?>
+<script>
+    document.addEventListener('alpine:init', () => {
+        Alpine.data('LumaMiniCart', () => ({
+            open: false,
+            cart: {},
+            init() {
+                Alpine.effect(() => {
+                    const store = Alpine.store('LocalStorage');
+                    this.cart = store?.lumaPrivacy ? store.data.cart || {} : {};
+                });
+            },
+            get count() {
+                return Number(this.cart.summary_count || 0);
+            },
+            get items() {
+                return (this.cart.items || []).map(item => Object.assign({}, item, {
+                    product_name: new DOMParser().parseFromString(String(item.product_name ?? ''), 'text/html').body.textContent
+                }));
+            },
+            get empty() {
+                return this.count === 0;
+            },
+            toggle() {
+                this.open = !this.open;
+            },
+            close() {
+                this.open = false;
+                this.$refs.toggle.focus();
+            },
+            closeOutside() {
+                this.open = false;
+            },
+            quantityName() {
+                return 'cart[' + this.item.item_id + '][qty]';
+            }
+        }));
+    });
+</script>

@@ -20,8 +20,9 @@ use Magento\Framework\View\Element\Template;
         }
 
         document.getElementById('btn-cookie-allow').addEventListener('click', () => {
-            const lifetime = 60 * 60 * 24 * 365;
-            MageCookies.set('user_allowed_save_cookie', JSON.stringify({1:1}), lifetime);
+            const cookieValue = JSON.parse(cookieNoticeBlock.dataset.cookieValue);
+            const lifetime = Number(cookieNoticeBlock.dataset.cookieLifetime);
+            MageCookies.set('user_allowed_save_cookie', JSON.stringify(cookieValue), lifetime);
             cookieNoticeBlock.style.display = 'none';
         });
     })();

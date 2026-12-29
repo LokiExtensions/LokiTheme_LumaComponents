@@ -1,0 +1,15 @@
+<?php
+declare(strict_types=1);
+
+$coupon = (string)$block->getCouponCode();
+?>
+<form method="post" action="<?= $escaper->escapeUrl($block->getUrl('checkout/cart/couponPost')) ?>">
+    <?= $block->getBlockHtml('formkey') ?>
+    <label for="coupon_code"><?= $escaper->escapeHtml(__('Discount Code')) ?></label>
+    <input type="text" name="coupon_code" id="coupon_code" value="<?= $escaper->escapeHtmlAttr($coupon) ?>">
+    <button type="submit" name="remove" value="0"><?= $escaper->escapeHtml(__('Apply Discount')) ?></button>
+    <?php if ($coupon !== ''): ?>
+        <button type="submit" name="remove" value="1"><?= $escaper->escapeHtml(__('Cancel Coupon')) ?></button>
+    <?php endif; ?>
+    <?= $block->getChildHtml('captcha') ?>
+</form>

@@ -1,0 +1,52 @@
+<?php
+declare(strict_types=1);
+
+namespace LokiTheme\LumaComponents\ViewModel;
+
+use Magento\Catalog\Helper\Product\Compare;
+use Magento\Directory\Helper\Data as DirectoryHelper;
+use Magento\Framework\Pricing\PriceCurrencyInterface;
+use Magento\Framework\Serialize\Serializer\Json;
+use Magento\Framework\View\Element\Block\ArgumentInterface;
+use Magento\Quote\Model\Quote\Address;
+use Magento\Tax\Helper\Data as TaxHelper;
+
+class Storefront implements ArgumentInterface
+{
+    public function __construct(
+        private readonly TaxHelper $taxHelper,
+        private readonly PriceCurrencyInterface $priceCurrency,
+        private readonly Compare $compareHelper,
+        private readonly Json $serializer,
+        private readonly DirectoryHelper $directoryHelper
+    ) {
+    }
+
+    public function getShippingPrice(float $price, Address $address): string
+    {
+        $price = $this->taxHelper->getShippingPrice(
+            $price,
+            $this->taxHelper->displayShippingPriceIncludingTax(),
+            $address // @phpstan-ignore argument.type (core passes quote addresses despite its docblock)
+        );
+
+        return (string)$this->priceCurrency->convertAndFormat($price, false);
+    }
+
+    public function getCompareClearPostData(): string
+    {
+        return (string)$this->compareHelper->getPostDataClearList();
+    }
+
+    public function getRegionJson(): string
+    {
+        return (string)$this->directoryHelper->getRegionJson();
+    }
+
+    public function decode(string $json): array
+    {
+        $data = $this->serializer->unserialize($json);
+
+        return is_array($data) ? $data : [];
+    }
+}

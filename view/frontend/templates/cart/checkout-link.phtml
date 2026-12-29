@@ -1,0 +1,14 @@
+<?php
+declare(strict_types=1);
+?>
+<?php if ($block->isPossibleOnepageCheckout()): ?>
+    <?php if ($block->isDisabled()): ?>
+        <button type="button" class="action primary checkout" disabled>
+            <span><?= $escaper->escapeHtml(__('Proceed to Checkout')) ?></span>
+        </button>
+    <?php else: ?>
+        <a class="action primary checkout" href="<?= $escaper->escapeUrl($block->getCheckoutUrl()) ?>">
+            <span><?= $escaper->escapeHtml(__('Proceed to Checkout')) ?></span>
+        </a>
+    <?php endif; ?>
+<?php endif; ?>

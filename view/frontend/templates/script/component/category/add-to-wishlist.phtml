@@ -1,31 +1,13 @@
 <?php
 declare(strict_types=1);
-
-use Magento\Framework\View\Element\Template;
-
-/** @version 0.0.30 */
-/** @var Template $block */
 ?>
 <script>
     document.addEventListener('alpine:init', () => {
-        const elements = [...document.querySelectorAll('[data-js-component="LumaAddToWishlist"]')];
-        if (!elements.length > 0) {
-            return;
-        }
-
-        elements.forEach((element) => {
-            element.addEventListener('click', async (e) => {
-                e.preventDefault();
-
-                const customerSection = await Alpine.store('LocalStorage').get('customer');
-                if (!customerSection.fullname) {
-                    const message = '<?= $escaper->escapeHtml(__('You need to login to use the wishlist')) ?>';
-                    Alpine.store('Message').addNoticeMessage(message);
-                    return;
-                }
-
+        document.querySelectorAll('[data-js-component="LumaAddToWishlist"]').forEach((element) => {
+            element.addEventListener('click', (event) => {
+                event.preventDefault();
                 LokiDataPost(element);
             });
-        })
+        });
     });
 </script>

@@ -1,0 +1,34 @@
+<?php
+declare(strict_types=1);
+
+$viewModel = $block->getData('viewModel');
+?>
+<div class="block block-compare" x-data="LumaSidebar" data-section="compare-products">
+    <div class="block-title">
+        <strong role="heading" aria-level="2"><?= $escaper->escapeHtml(__('Compare Products')) ?></strong>
+    </div>
+    <div class="block-content" x-show="filled" x-cloak>
+        <ol class="product-items product-items-names">
+            <template x-for="item in items" :key="item.id">
+                <li class="product-item">
+                    <strong class="product-item-name">
+                        <a class="product-item-link" :href="item.product_url" x-text="item.name"></a>
+                    </strong>
+                    <a href="#" class="action delete" :data-post="item.remove_url">
+                        <span><?= $escaper->escapeHtml(__('Remove This Item')) ?></span>
+                    </a>
+                </li>
+            </template>
+        </ol>
+        <div class="actions-toolbar">
+            <a class="action compare primary" :href="section.listUrl">
+                <span><?= $escaper->escapeHtml(__('Compare')) ?></span>
+            </a>
+            <a href="#" class="action clear"
+               data-post="<?= $escaper->escapeHtmlAttr($viewModel->getCompareClearPostData()) ?>">
+                <span><?= $escaper->escapeHtml(__('Clear All')) ?></span>
+            </a>
+        </div>
+    </div>
+    <div class="empty" x-show="empty"><?= $escaper->escapeHtml(__('You have no items to compare.')) ?></div>
+</div>

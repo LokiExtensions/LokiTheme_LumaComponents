@@ -1,0 +1,32 @@
+<?php
+declare(strict_types=1);
+?>
+<div class="block block-reorder" x-data="LumaSidebar" data-section="last-ordered-items">
+    <div x-show="filled" x-cloak>
+        <div class="block-title">
+            <strong role="heading" aria-level="2"><?= $escaper->escapeHtml(__('Recently Ordered')) ?></strong>
+        </div>
+        <div class="block-content">
+            <form method="post" class="form reorder"
+                  action="<?= $escaper->escapeUrl($block->getFormActionUrl()) ?>">
+                <?= $block->getBlockHtml('formkey') ?>
+                <ol class="product-items product-items-names">
+                    <template x-for="item in items" :key="item.id">
+                        <li class="product-item">
+                            <label>
+                                <input type="checkbox" name="order_items[]" :value="item.id">
+                                <span><?= $escaper->escapeHtml(__('Add to Cart')) ?></span>
+                            </label>
+                            <strong class="product-item-name">
+                                <a class="product-item-link" :href="item.url" x-text="item.name"></a>
+                            </strong>
+                        </li>
+                    </template>
+                </ol>
+                <button type="submit" class="action tocart primary">
+                    <span><?= $escaper->escapeHtml(__('Add to Cart')) ?></span>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
