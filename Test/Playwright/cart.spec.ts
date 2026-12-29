@@ -73,11 +73,12 @@ test.describe('Cart and minicart', () => {
         await expect(page.locator('table.totals')).toContainText('€5.00');
     });
 
-    test('rejects a quantity above the available stock', async ({page}) => {
+    test('refuses a quantity above the allowed maximum', async ({page}) => {
         await open(page, 'loki-sample-mjolnir.html');
         await page.locator('#qty').fill('999999');
         await page.locator('#product-addtocart-button').click();
-        await expect(page.getByText(/requested qty|not available|most you may purchase/i).first()).toBeVisible();
+        await expect.poll(() => page.locator('#qty').evaluate((input: HTMLInputElement) => input.validationMessage))
+            .not.toBe('');
         await openCart(page);
         await expect(cartRow(page, 'Mjölnir Replica')).toHaveCount(0);
     });

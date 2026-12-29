@@ -16,7 +16,7 @@ async function signedInWithCart(page: Page) {
     await register(page, firstname);
     await addToCart(page);
     await open(page, '');
-    await expect(header(page)).toContainText(firstname);
+    await expect(header(page)).toContainText(firstname, {useInnerText: true});
     await expect(counter(page)).toHaveText('1');
     return firstname;
 }
@@ -32,7 +32,7 @@ test.describe('Full page cache and private content', () => {
         const cached = await open(guestPage, 'luma-e2e-category.html');
         expect(cached.headers()['x-magento-cache-debug']).toBe('HIT');
         expect(await cached.text()).not.toContain(firstname);
-        await expect(header(guestPage)).not.toContainText(firstname);
+        await expect(header(guestPage)).not.toContainText(firstname, {useInnerText: true});
         await expect(counter(guestPage)).not.toHaveText(/[1-9]/);
         await guest.close();
     });
@@ -41,12 +41,12 @@ test.describe('Full page cache and private content', () => {
         const firstname = await signedInWithCart(page);
         const other = await context.newPage();
         await open(other, '');
-        await expect(header(other)).toContainText(firstname);
+        await expect(header(other)).toContainText(firstname, {useInnerText: true});
         await expect(counter(other)).toHaveText('1');
 
         await signOut(page);
 
-        await expect(header(other)).not.toContainText(firstname);
+        await expect(header(other)).not.toContainText(firstname, {useInnerText: true});
         await expect(counter(other)).not.toHaveText(/[1-9]/);
         await expect(other.locator('#luma-minicart-content')).not.toContainText('Mjölnir Replica');
         expect(await storedSections(other)).not.toContain(firstname);
@@ -78,7 +78,7 @@ test.describe('Full page cache and private content', () => {
         await expect.poll(() => delivered).toBe(held);
         await other.waitForLoadState('networkidle');
 
-        await expect(header(other)).not.toContainText(firstname);
+        await expect(header(other)).not.toContainText(firstname, {useInnerText: true});
         await expect(counter(other)).not.toHaveText(/[1-9]/);
         expect(await storedSections(other)).not.toContain(firstname);
     });

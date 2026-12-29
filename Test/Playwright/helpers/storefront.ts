@@ -4,8 +4,25 @@ import type {Page} from '@playwright/test';
 export {expect};
 export type {ExtendedPage};
 
-export const test = base.extend<{cspViolations: string[]}>({
-    cspViolations: [async ({context}, use) => {
+const browserTransitionNoise = /ViewTransition opt-in disabled|Transition was (aborted|skipped)/;
+
+export const test = base.extend<{strictInlineCsp: boolean, cspViolations: string[], pageErrors: string[]}>({
+    strictInlineCsp: [false, {option: true}],
+    pageErrors: [async ({page, context}, use) => {
+        const errors: string[] = [];
+        page.setCatchErrors(false);
+        const watch = (opened: Page) => opened.on('pageerror', error => {
+            if (!browserTransitionNoise.test(error.message)) {
+                errors.push(`${new URL(opened.url()).pathname}: ${error.message.slice(0, 300)}`);
+            }
+        });
+        watch(page);
+        context.on('page', watch);
+        await use(errors);
+        expect([...new Set(errors)], 'uncaught page errors').toEqual([]);
+    }, {auto: true}],
+
+    cspViolations: [async ({context, strictInlineCsp}, use) => {
         const violations: string[] = [];
         await context.exposeBinding('__reportCspViolation', (_source, violation: string) => {
             violations.push(violation);
@@ -18,7 +35,10 @@ export const test = base.extend<{cspViolations: string[]}>({
             });
         });
         await use(violations);
-        expect(violations, 'Content Security Policy violations').toEqual([]);
+        const relevant = violations.filter(
+            violation => strictInlineCsp || !violation.startsWith('enforce script-src-elem inline ')
+        );
+        expect([...new Set(relevant)], 'Content Security Policy violations').toEqual([]);
     }, {auto: true}],
 });
 

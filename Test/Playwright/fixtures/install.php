@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use Magento\Catalog\Api\CategoryLinkManagementInterface;
+use Magento\Catalog\Api\CategoryRepositoryInterface;
 use Magento\Catalog\Api\Data\CategoryInterfaceFactory;
 use Magento\Catalog\Api\Data\ProductCustomOptionInterfaceFactory;
 use Magento\Catalog\Api\Data\ProductCustomOptionValuesInterfaceFactory;
@@ -236,7 +237,7 @@ if ($categories->getSize() === 0) {
         ->setIncludeInMenu(true)
         ->setCustomAttribute('url_key', 'luma-e2e-category')
         ->setCustomAttribute('is_anchor', 1);
-    $category = $category->save();
+    $category = $objectManager->get(CategoryRepositoryInterface::class)->save($category);
 } else {
     $category = $categories->getFirstItem();
 }
@@ -258,8 +259,8 @@ if ($children->getSize() === 0) {
         ->setParentId((int)$category->getId())
         ->setIsActive(true)
         ->setIncludeInMenu(true)
-        ->setCustomAttribute('url_key', 'luma-e2e-sub')
-        ->save();
+        ->setCustomAttribute('url_key', 'luma-e2e-sub');
+    $objectManager->get(CategoryRepositoryInterface::class)->save($child);
 }
 
 $writer = $objectManager->get(WriterInterface::class);
@@ -288,6 +289,8 @@ $writer->save('loki_checkout/general/theme', 'onestep');
 $writer->save('sales/msrp/enabled', 1);
 $writer->save('sales/gift_options/allow_order', 1);
 $writer->save('sales/gift_options/allow_items', 1);
+$writer->save('system/smtp/disable', 1);
+$writer->save('customer/password/password_reset_protection_type', 0);
 $secondStore = (int)$store->getId();
 $writer->save('web/cookie/cookie_restriction', 1, 'stores', $secondStore);
 $writer->save('customer/captcha/enable', 1, 'stores', $secondStore);
@@ -311,6 +314,7 @@ foreach ($objectManager->get(\Magento\Indexer\Model\Indexer\CollectionFactory::c
     $indexer->reindexAll();
 }
 
+$objectManager->get(\Magento\Framework\App\Cache\Manager::class)->setEnabled(['full_page'], true);
 $objectManager->get(\Magento\Framework\App\Cache\Manager::class)->flush(
     $objectManager->get(\Magento\Framework\App\Cache\Manager::class)->getAvailableTypes()
 );

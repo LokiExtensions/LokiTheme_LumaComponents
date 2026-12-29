@@ -13,7 +13,7 @@ async function signOut(page: Page) {
 
 async function signIn(page: Page, email: string, secret: string) {
     await page.locator('#email').fill(email);
-    await page.locator('#pass').fill(secret);
+    await page.locator('input[name="login[password]"]').fill(secret);
     await page.getByRole('button', {name: 'Sign In'}).click();
     await page.waitForLoadState('load');
 }

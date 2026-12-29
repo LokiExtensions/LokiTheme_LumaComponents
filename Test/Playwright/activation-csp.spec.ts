@@ -1,6 +1,8 @@
 import {addToCart, expect, open, test} from './helpers/storefront';
 
 test.describe('Replacement activation and enforced CSP', () => {
+    test.use({strictInlineCsp: true});
+
     const paths = [
         '',
         'loki-sample-mjolnir.html',
@@ -14,6 +16,7 @@ test.describe('Replacement activation and enforced CSP', () => {
 
     for (const path of paths) {
         test(`serves /${path} without the legacy runtime under an enforced CSP`, async ({page}) => {
+            await open(page, path);
             const response = await open(page, path);
             const policy = response.headers()['content-security-policy'];
             expect(policy, 'CSP must be enforced, not report-only').toBeTruthy();

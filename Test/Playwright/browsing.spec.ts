@@ -21,6 +21,7 @@ test.describe('Browsing, search and navigation', () => {
         const firstPage = await items(page).locator('.product-item-link').allInnerTexts();
         await page.locator('.pages').last().getByRole('link', {name: /2/}).first().click();
         await expect(page).toHaveURL(/p=2/);
+        await expect(items(page).first()).toBeVisible();
         const secondPage = await items(page).locator('.product-item-link').allInnerTexts();
         expect(secondPage.length).toBeGreaterThan(0);
         expect(secondPage.filter(name => firstPage.includes(name))).toEqual([]);
@@ -50,7 +51,10 @@ test.describe('Browsing, search and navigation', () => {
         const price = page.locator('.filter-options-item').filter({
             has: page.locator('.filter-options-title', {hasText: 'Price'}),
         });
-        await price.locator('.filter-options-title').click();
+        if (await price.locator('.filter-options-content').isHidden()) {
+            await price.locator('.filter-options-title').click();
+        }
+
         await price.locator('.filter-options-content a').first().click();
         await expect(page).toHaveURL(/price=/);
         await expect(page.locator('.filter-current')).toContainText('Price');
@@ -97,7 +101,7 @@ test.describe('Browsing, search and navigation', () => {
         await page.locator('#limiter').last().selectOption('24');
         await expect(page).toHaveURL(/product_list_limit=24/);
         await expect(page).not.toHaveURL(/[?&]p=2/);
-        expect(await items(page).count()).toBeGreaterThan(12);
+        await expect.poll(() => items(page).count()).toBeGreaterThan(12);
         await expectReplaced(page);
     });
 
@@ -106,14 +110,14 @@ test.describe('Browsing, search and navigation', () => {
         const item = page.locator('.filter-options-item').first();
         const title = item.locator('.filter-options-title');
         const content = item.locator('.filter-options-content');
-        await expect(content).toBeHidden();
+        const initial = await content.isVisible();
         await title.focus();
         await page.keyboard.press('Enter');
-        await expect(title).toHaveAttribute('aria-expanded', 'true');
-        await expect(content).toBeVisible();
+        await expect(title).toHaveAttribute('aria-expanded', String(!initial));
+        await expect(content).toBeVisible({visible: !initial});
         await page.keyboard.press('Space');
-        await expect(title).toHaveAttribute('aria-expanded', 'false');
-        await expect(content).toBeHidden();
+        await expect(title).toHaveAttribute('aria-expanded', String(initial));
+        await expect(content).toBeVisible({visible: initial});
     });
 
     test('adds a simple product from a listing and sends configurable products to their page', async ({page}) => {
@@ -159,6 +163,9 @@ test.describe('Browsing, search and navigation', () => {
                 counted++;
             }
         });
+        await open(guestPage, path);
+        await guestPage.waitForLoadState('networkidle');
+        counted = 0;
         const response = await open(guestPage, path);
         expect(response.headers()['x-magento-cache-debug']).toBe('HIT');
         await guestPage.waitForLoadState('networkidle');

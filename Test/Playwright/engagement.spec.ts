@@ -36,7 +36,7 @@ test.describe('Wishlist, compare, reviews, newsletter and switchers', () => {
         await expect(form).toContainText('Mjölnir Replica');
         await form.locator('.product-item').first().hover();
         await form.getByRole('link', {name: /Remove item/}).click();
-        await expect(page.getByText('You have no items in your wish list.')).toBeVisible();
+        await expect(page.getByText('You have no items in your wish list.').filter({visible: true}).first()).toBeVisible();
     });
 
     test('compares and removes products', async ({page}) => {

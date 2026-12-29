@@ -177,7 +177,7 @@ test.describe('Product types', () => {
         }
 
         for (const select of await dates.locator('select').all()) {
-            await select.selectOption({index: 2});
+            await select.selectOption({index: 1});
         }
 
         await submitAddToCart(page);
@@ -192,7 +192,7 @@ test.describe('Product types', () => {
     test('reveals the actual price behind the minimum advertised price', async ({page}) => {
         await open(page, 'luma-e2e-msrp.html');
         const info = page.locator('.product-info-main');
-        await expect(info.locator('.map-old-price')).toContainText('€20.00');
+        await expect(info.locator('.map-old-price').first()).toContainText('€20.00');
         const actual = info.getByText('€10.00');
         await expect(actual.first()).toBeHidden();
         await info.getByText('Click for price').click();
