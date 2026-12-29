@@ -6,7 +6,10 @@ $id = (int) $option->getId();
 $values = (array) $block->getProduct()->getPreconfiguredValues()->getData('options/' . $id);
 $date = substr((string) ($values['date_internal'] ?? ''), 0, 10);
 ?>
-<div class="field date<?= $option->getIsRequire() ? ' required' : '' ?>" data-loki-date-option>
+<div class="field date<?= $option->getIsRequire() ? ' required' : '' ?>" data-loki-date-option
+     data-hour-text="<?= $escaper->escapeHtmlAttr(__('Hour')) ?>"
+     data-minute-text="<?= $escaper->escapeHtmlAttr(__('Minute')) ?>"
+     data-day-part-text="<?= $escaper->escapeHtmlAttr(__('AM or PM')) ?>">
     <fieldset class="fieldset">
         <legend class="legend">
             <span><?= $escaper->escapeHtml($option->getTitle()) ?></span>

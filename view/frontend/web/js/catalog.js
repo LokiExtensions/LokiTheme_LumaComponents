@@ -120,6 +120,14 @@
             });
             remove?.addEventListener('change', update);
         });
+        form.querySelectorAll('[data-loki-date-option] select').forEach(select => {
+            const part = select.name.match(/\[(hour|minute|day_part)\]$/)?.[1];
+            const name = {hour: 'hourText', minute: 'minuteText', day_part: 'dayPartText'}[part];
+            if (name) {
+                select.setAttribute('aria-label',
+                    text(select.closest('[data-loki-date-option]'), name, part));
+            }
+        });
         form.querySelectorAll('[data-loki-date-option] input[type="date"]').forEach(input => {
             const internal = form.elements.namedItem(input.name.replace('[date]', '[date_internal]'));
             const update = () => {

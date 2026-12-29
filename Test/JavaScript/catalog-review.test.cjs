@@ -40,3 +40,14 @@ test('the mobile Shop By title opens and closes the layered navigation', () => {
     press(window, title, 'Enter');
     assert.equal(title.getAttribute('aria-expanded'), 'true');
 });
+
+test('time option selects are named', () => {
+    const window = page(`<form id="product_addtocart_form"><div data-loki-date-option data-hour-text="Heure" data-minute-text="Minute" data-day-part-text="AM ou PM">
+        <select name="options[6][hour]"></select><select name="options[6][minute]"></select><select name="options[6][day_part]"></select></div></form>`);
+    assert.deepEqual(Array.from(window.document.querySelectorAll('select'), select => select.getAttribute('aria-label')),
+        ['Heure', 'Minute', 'AM ou PM']);
+    const template = read('templates/catalog/date.phtml');
+    for (const name of ['data-hour-text', 'data-minute-text', 'data-day-part-text']) {
+        assert.match(template, new RegExp(name + '="<\\?= \\$escaper->escapeHtmlAttr\\(__\\('));
+    }
+});
