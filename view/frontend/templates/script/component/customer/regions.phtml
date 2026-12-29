@@ -1,13 +1,18 @@
 <?php
 declare(strict_types=1);
+
+$addressForm = $block->getLayout()->getBlock('customer_address_edit');
 ?>
 <div x-data="LumaRegions"
+     data-selected="<?= (int)($addressForm ? $addressForm->getRegionId() : 0) ?>"
      data-regions="<?= $escaper->escapeHtmlAttr($block->getData('viewModel')->getRegionJson()) ?>"></div>
 <script>
     document.addEventListener('alpine:init', () => {
         Alpine.data('LumaRegions', () => ({
             regions: {},
+            saved: '',
             init() {
+                this.saved = this.$el.dataset.selected || '';
                 this.regions = JSON.parse(this.$el.dataset.regions);
                 document.querySelectorAll('select[name="country_id"]').forEach(country => {
                     const form = country.form;
@@ -20,7 +25,7 @@ declare(strict_types=1);
             },
             update(country, select, text) {
                 const regions = this.regions[country.value] || {};
-                const selected = select.value || select.dataset.default || '';
+                const selected = select.value || select.dataset.default || this.saved;
                 select.replaceChildren();
                 const empty = document.createElement('option');
                 empty.value = '';

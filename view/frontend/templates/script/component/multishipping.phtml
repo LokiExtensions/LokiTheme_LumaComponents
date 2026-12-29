@@ -1,0 +1,63 @@
+<?php
+declare(strict_types=1);
+
+$noMethod = __('We can\'t complete your order because you don\'t have a payment method set up.');
+?>
+<script>
+    (() => {
+        const byId = id => document.getElementById(id);
+        document.addEventListener('click', event => {
+            const button = event.target.closest?.('#checkout_multishipping_form [data-role]');
+            if (button?.dataset.role === 'can-continue') {
+                byId('can_continue_flag').value = button.dataset.flag;
+            } else if (button?.dataset.role === 'add-new-address') {
+                byId('add_new_address_flag').value = '1';
+                byId('checkout_multishipping_form').requestSubmit();
+            }
+        });
+
+        const billing = byId('multishipping-billing-form');
+        if (billing) {
+            document.querySelector('#checkout-loader[data-role="checkout-loader"]')?.remove();
+            const methods = () => [...billing.querySelectorAll('input[name="payment[method]"]')];
+            const update = () => methods().forEach(method => {
+                const details = method.closest('dt')?.nextElementSibling;
+                if (!details?.matches('dd')) return;
+                details.classList.toggle('no-display', !method.checked);
+                details.querySelectorAll('[name^="payment"]').forEach(input => {input.disabled = !method.checked;});
+            });
+            const message = document.createElement('p');
+            message.className = 'message error';
+            message.setAttribute('role', 'alert');
+            message.hidden = true;
+            billing.append(message);
+            billing.addEventListener('change', update);
+            update();
+            byId('payment-continue')?.addEventListener('click', () => {
+                const available = methods();
+                if (available.some(method => method.type === 'hidden' || method.checked)) {
+                    billing.requestSubmit();
+                    return;
+                }
+                message.textContent = available.length
+                    ? '<?= $escaper->escapeJs(__('Please choose a payment method.')) ?>'
+                    : '<?= $escaper->escapeJs($noMethod) ?>';
+                message.hidden = false;
+            });
+        }
+
+        const review = byId('review-order-form');
+        if (!review) return;
+        const busy = state => {
+            byId('review-button').disabled = state;
+            const wait = byId('review-please-wait');
+            if (wait) wait.style.display = state ? 'inline-block' : 'none';
+        };
+        review.addEventListener('submit', event => setTimeout(() => {
+            if (!event.defaultPrevented) busy(true);
+        }));
+        window.addEventListener('pageshow', event => {
+            if (event.persisted) busy(false);
+        });
+    })();
+</script>

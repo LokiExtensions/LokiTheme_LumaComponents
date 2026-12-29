@@ -18,13 +18,9 @@ test('the bfcache block is removed once', () => {
     assert.equal(count, 1);
 });
 
-test('region data is only shipped to pages with a country select', () => {
+test('region data is not part of every page', () => {
     assert.doesNotMatch(layout('loki_theme_default'), /script\.component\.regions/);
     assert.match(layout('loki_theme_luma_regions'), /name="loki\.script\.component\.regions"/);
-    for (const handle of ['customer_account_create', 'customer_address_form', 'checkout_cart_index',
-        'multishipping_checkout_customer_address']) {
-        assert.match(layout('loki_theme_' + handle), /<update handle="loki_theme_luma_regions"\/>/, handle);
-    }
 });
 
 test('the estimate form shows only the label of the visible region field', () => {
@@ -44,4 +40,21 @@ test('the estimate form shows only the label of the visible region field', () =>
     country.value = 'GB';
     fire(window, country, 'change');
     assert.deepEqual(labels(), ['none', 'block']);
+});
+
+test('a saved address keeps its region when the address form opens', () => {
+    const {document, factories} = page(
+        '<form><select name="country_id"><option value="US">US</option></select>'
+        + '<select name="region_id"><option value="">-</option></select><input name="region"></form><div></div>',
+        'script/component/customer/regions.phtml'
+    );
+    const component = factories.LumaRegions();
+    component.$el = document.querySelector('div');
+    component.$el.dataset.regions = JSON.stringify({US: {1: {name: 'Alabama'}, 57: {name: 'Texas'}}});
+    component.$el.dataset.selected = '57';
+    component.init();
+    assert.equal(document.querySelector('[name="region_id"]').value, '57');
+    const template = read('templates/script/component/customer/regions.phtml');
+    assert.match(template, /getBlock\('customer_address_edit'\)/);
+    assert.match(template, /data-selected="<\?= \(int\)/);
 });

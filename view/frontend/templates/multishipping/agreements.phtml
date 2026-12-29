@@ -1,0 +1,41 @@
+<?php
+declare(strict_types=1);
+
+use Magento\CheckoutAgreements\Model\AgreementModeOptions;
+
+$agreements = $block->getAgreements();
+if (!$agreements) {
+    return;
+}
+?>
+<ol class="checkout-agreements">
+    <?php foreach ($agreements as $agreement): ?>
+        <?php
+        if (!$agreement->getIsActive()) {
+            continue;
+        }
+        $content = (string)$agreement->getContent();
+        ?>
+        <li class="checkout-agreement field choice">
+            <?php if ((int)$agreement->getMode() === AgreementModeOptions::MODE_MANUAL): ?>
+                <input type="checkbox" name="agreement[<?= (int)$agreement->getAgreementId() ?>]" value="1" required
+                       id="agreement-<?= (int)$agreement->getAgreementId() ?>">
+                <label for="agreement-<?= (int)$agreement->getAgreementId() ?>">
+                    <?= $escaper->escapeHtml($agreement->getCheckboxText()) ?>
+                </label>
+            <?php else: ?>
+                <span><?= $escaper->escapeHtml($agreement->getCheckboxText()) ?></span>
+            <?php endif; ?>
+            <details>
+                <summary><?= $escaper->escapeHtml($agreement->getName()) ?></summary>
+                <div class="checkout-agreement-item-content">
+                    <?php if ($agreement->getIsHtml()): ?>
+                        <?= /* @noEscape */ $content ?>
+                    <?php else: ?>
+                        <?= /* @noEscape */ nl2br($escaper->escapeHtml($content)) ?>
+                    <?php endif; ?>
+                </div>
+            </details>
+        </li>
+    <?php endforeach; ?>
+</ol>
