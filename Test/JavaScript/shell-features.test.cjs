@@ -314,3 +314,15 @@ test('logout removes cached private sections even before the privacy wrapper is 
     assert.deepEqual(Object.keys(window.sessionStorage), ['unrelated']);
     assert.ok(window.localStorage.getItem('luma-private-invalidation'));
 });
+
+test('the address save button that core renders disabled is enabled for native validation', () => {
+    let factory;
+    const {window, document} = page(
+        '<form><button type="submit" data-action="save-address" disabled>Save</button></form>',
+        ['script/component/customer/forms.phtml'],
+        w => {w.Alpine = {data: (_, value) => {factory = value;}};}
+    );
+    window.document.dispatchEvent(new window.Event('alpine:init'));
+    factory().enhance(document.querySelector('form'));
+    assert.equal(document.querySelector('button').disabled, false);
+});

@@ -21,6 +21,9 @@ declare(strict_types=1);
                 if (form.id === 'product_addtocart_form') return;
                 form.noValidate = false;
                 this.accountFields(form);
+                form.querySelectorAll('button[data-action="save-address"]').forEach(button => {
+                    button.disabled = false;
+                });
                 form.querySelectorAll('.required-entry, [aria-required="true"]').forEach(field => {
                     if ('required' in field) field.required = true;
                 });
