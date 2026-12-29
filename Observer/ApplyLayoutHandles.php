@@ -2,7 +2,7 @@
 
 namespace LokiTheme\LumaComponents\Observer;
 
-use LokiTheme\LumaComponents\Config\ThemeConfig;
+use LokiTheme\LumaComponents\Config\ActivationConfig;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
 use Magento\Framework\View\LayoutInterface;
@@ -10,21 +10,23 @@ use Magento\Framework\View\LayoutInterface;
 class ApplyLayoutHandles implements ObserverInterface
 {
     public function __construct(
-        private readonly ThemeConfig $themeConfig,
+        private readonly ActivationConfig $activationConfig,
         private readonly LayoutInterface $layout,
     ) {
     }
 
     public function execute(Observer $observer): void
     {
-        if (false === $this->themeConfig->modifyCurrentTheme()) {
+        if (!$this->activationConfig->isActive()) {
             return;
         }
 
-        $this->layout->getUpdate()->addHandle('loki_theme_remove_legacy_js');
-
         foreach ($this->layout->getUpdate()->getHandles() as $handle) {
-            $this->layout->getUpdate()->addHandle('loki_theme_' . $handle);
+            if (!str_starts_with($handle, 'loki_theme_')) {
+                $this->layout->getUpdate()->addHandle('loki_theme_' . $handle);
+            }
         }
+
+        $this->layout->getUpdate()->addHandle('loki_theme_remove_legacy_js');
     }
 }

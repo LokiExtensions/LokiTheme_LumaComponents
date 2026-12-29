@@ -2,7 +2,7 @@
 
 namespace LokiTheme\LumaComponents\Observer;
 
-use LokiTheme\LumaComponents\Config\ThemeConfig;
+use LokiTheme\LumaComponents\Config\ActivationConfig;
 use Magento\Framework\App\State as AppState;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
@@ -11,7 +11,7 @@ use Magento\Framework\View\Element\AbstractBlock;
 class AddAlpineComponents implements ObserverInterface
 {
     public function __construct(
-        private readonly ThemeConfig $themeConfig,
+        private readonly ActivationConfig $activationConfig,
         private readonly AppState $appState,
         private array $componentDefinitions = []
     ) {
@@ -19,29 +19,19 @@ class AddAlpineComponents implements ObserverInterface
 
     public function execute(Observer $observer): void
     {
-        if (false === $this->themeConfig->modifyCurrentTheme()) {
+        if (!$this->activationConfig->isActive()) {
+            return;
+        }
+
+        $block = $observer->getEvent()->getBlock();
+        $componentName = $this->componentDefinitions[(string)$block->getNameInLayout()] ?? false;
+        if ($componentName === false) {
             return;
         }
 
         $transport = $observer->getEvent()->getTransport();
-        $block = $observer->getEvent()->getBlock();
         $html = (string)$transport->getHtml();
-        $html = trim($html, " \f\n\r\t\v\x00");
-        if (empty($html)) {
-            return;
-        }
-
-        foreach ($this->componentDefinitions as $blockName => $componentName) {
-            if (false === $componentName) {
-                continue;
-            }
-
-            if ($blockName === $block->getNameInLayout()) {
-                $html = $this->addComponentNameToHtml($html, $componentName, $block);
-            }
-        }
-
-        $transport->setHtml($html);
+        $transport->setHtml($this->addComponentNameToHtml($html, $componentName, $block));
     }
 
     private function addComponentNameToHtml(
@@ -60,7 +50,7 @@ class AddAlpineComponents implements ObserverInterface
             $additional .= ' x-title="' . $blockId . '"';
         }
 
-        return preg_replace('/^<([a-z]+)/', '<\1 '.$additional, $html);
+        return preg_replace('/^\s*+<[a-z][a-z0-9-]*+/i', '$0 ' . $additional, $html, 1) ?? $html;
     }
 
     private function isDeveloperMode(): bool

@@ -1,14 +1,96 @@
 <?xml version="1.0"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
-    <type name="LokiTheme\LumaComponents\Observer\RemoveLegacyHtmlBindings">
+    <type name="LokiTheme\LumaComponents\Config\ReplacementConfig">
         <arguments>
-            <argument name="patterns" xsi:type="array">
-                <item name="x-magento-init" xsi:type="string"><![CDATA[/<script\b[^>]*type=(["\'])text\/x-magento-init\1[^>]*>[\s\S]*?<\/script>/i]]></item>
-                <item name="require.config" xsi:type="string"><![CDATA[/<script\b[^>]*>[\s\S]*?require\.config\([\s\S]*?<\/script>/i]]></item>
-                <item name="require" xsi:type="string"><![CDATA[/<script\b[^>]*>[\s\S]*?require\([\s\S]*?<\/script>/i]]></item>
-                <item name="data-bind" xsi:type="string"><![CDATA[/\s*data-bind\s*=\s*"[^"]*"/i]]></item>
-                <item name="data-mage-init" xsi:type="string"><![CDATA[/\s*data-mage-init\s*=\s*\'[^\']*\'/i]]></item>
-                <item name="knockout-comments" xsi:type="string"><![CDATA[/<!--\s*\/?ko[\s\S]*?-->/i]]></item>
+            <argument name="replacementFiles" xsi:type="array">
+                <item name="cart" xsi:type="array">
+                    <item name="loki_theme_checkout_cart_index.xml" xsi:type="string">view/frontend/layout/loki_theme_checkout_cart_index.xml</item>
+                    <item name="cart/totals.phtml" xsi:type="string">view/frontend/templates/cart/totals.phtml</item>
+                    <item name="cart/coupon.phtml" xsi:type="string">view/frontend/templates/cart/coupon.phtml</item>
+                    <item name="cart/shipping.phtml" xsi:type="string">view/frontend/templates/cart/shipping.phtml</item>
+                    <item name="cart/countries.phtml" xsi:type="string">view/frontend/templates/cart/countries.phtml</item>
+                    <item name="cart/minicart.phtml" xsi:type="string">view/frontend/templates/cart/minicart.phtml</item>
+                    <item name="script/component/cart/minicart.phtml" xsi:type="string">view/frontend/templates/script/component/cart/minicart.phtml</item>
+                </item>
+                <item name="checkout" xsi:type="array">
+                    <item name="cart/checkout-link.phtml" xsi:type="string">view/frontend/templates/cart/checkout-link.phtml</item>
+                </item>
+                <item name="customer" xsi:type="array">
+                    <item name="script/component/customer/forms.phtml" xsi:type="string">view/frontend/templates/script/component/customer/forms.phtml</item>
+                    <item name="script/component/customer/regions.phtml" xsi:type="string">view/frontend/templates/script/component/customer/regions.phtml</item>
+                    <item name="script/component/customer/logout.phtml" xsi:type="string">view/frontend/templates/script/component/customer/logout.phtml</item>
+                    <item name="script/component/storefront.phtml" xsi:type="string">view/frontend/templates/script/component/storefront.phtml</item>
+                    <item name="sidebar/reorder.phtml" xsi:type="string">view/frontend/templates/sidebar/reorder.phtml</item>
+                </item>
+                <item name="wishlist" xsi:type="array">
+                    <item name="script/function/data-post.phtml" xsi:type="string">view/frontend/templates/script/function/data-post.phtml</item>
+                    <item name="sidebar/wishlist.phtml" xsi:type="string">view/frontend/templates/sidebar/wishlist.phtml</item>
+                    <item name="script/component/sidebar.phtml" xsi:type="string">view/frontend/templates/script/component/sidebar.phtml</item>
+                </item>
+                <item name="compare" xsi:type="array">
+                    <item name="sidebar/compare.phtml" xsi:type="string">view/frontend/templates/sidebar/compare.phtml</item>
+                    <item name="script/component/sidebar.phtml" xsi:type="string">view/frontend/templates/script/component/sidebar.phtml</item>
+                    <item name="script/component/storefront.phtml" xsi:type="string">view/frontend/templates/script/component/storefront.phtml</item>
+                </item>
+                <item name="reviews" xsi:type="array">
+                    <item name="review/list.phtml" xsi:type="string">view/frontend/templates/review/list.phtml</item>
+                    <item name="script/component/storefront.phtml" xsi:type="string">view/frontend/templates/script/component/storefront.phtml</item>
+                </item>
+                <item name="contact" xsi:type="array">
+                    <item name="script/component/customer/forms.phtml" xsi:type="string">view/frontend/templates/script/component/customer/forms.phtml</item>
+                </item>
+                <item name="newsletter" xsi:type="array">
+                    <item name="script/component/newsletter.phtml" xsi:type="string">view/frontend/templates/script/component/newsletter.phtml</item>
+                </item>
+                <item name="captcha" xsi:type="array">
+                    <item name="script/component/storefront.phtml" xsi:type="string">view/frontend/templates/script/component/storefront.phtml</item>
+                </item>
+                <item name="giftmessages" xsi:type="array">
+                    <item name="gift-message/cart.phtml" xsi:type="string">view/frontend/templates/gift-message/cart.phtml</item>
+                    <item name="script/component/storefront.phtml" xsi:type="string">view/frontend/templates/script/component/storefront.phtml</item>
+                </item>
+                <item name="catalog" xsi:type="array">
+                    <item name="catalog_js" xsi:type="string">view/frontend/web/js/catalog.js</item>
+                    <item name="catalog_css" xsi:type="string">view/frontend/web/css/catalog.css</item>
+                    <item name="gallery_phtml" xsi:type="string">view/frontend/templates/catalog/gallery.phtml</item>
+                    <item name="options_phtml" xsi:type="string">view/frontend/templates/catalog/options.phtml</item>
+                    <item name="date_phtml" xsi:type="string">view/frontend/templates/catalog/date.phtml</item>
+                    <item name="breadcrumbs_phtml" xsi:type="string">view/frontend/templates/catalog/breadcrumbs.phtml</item>
+                    <item name="loki_theme_catalog_product_view_xml" xsi:type="string">view/frontend/layout/loki_theme_catalog_product_view.xml</item>
+                    <item name="loki_theme_catalog_category_view_xml" xsi:type="string">view/frontend/layout/loki_theme_catalog_category_view.xml</item>
+                </item>
+                <item name="search" xsi:type="array">
+                    <item name="search_phtml" xsi:type="string">view/frontend/templates/catalog/search.phtml</item>
+                    <item name="search_log_phtml" xsi:type="string">view/frontend/templates/catalog/search-log.phtml</item>
+                    <item name="loki_theme_catalogsearch_result_index_xml" xsi:type="string">view/frontend/layout/loki_theme_catalogsearch_result_index.xml</item>
+                    <item name="loki_theme_catalogsearch_advanced_result_xml" xsi:type="string">view/frontend/layout/loki_theme_catalogsearch_advanced_result.xml</item>
+                    <item name="catalog_js" xsi:type="string">view/frontend/web/js/catalog.js</item>
+                </item>
+                <item name="configurable" xsi:type="array">
+                    <item name="configurable_phtml" xsi:type="string">view/frontend/templates/catalog/configurable.phtml</item>
+                    <item name="catalog_js" xsi:type="string">view/frontend/web/js/catalog.js</item>
+                </item>
+                <item name="bundle" xsi:type="array">
+                    <item name="bundle_phtml" xsi:type="string">view/frontend/templates/catalog/bundle.phtml</item>
+                    <item name="bundle_summary_phtml" xsi:type="string">view/frontend/templates/catalog/bundle-summary.phtml</item>
+                    <item name="catalog_js" xsi:type="string">view/frontend/web/js/catalog.js</item>
+                </item>
+                <item name="grouped" xsi:type="array">
+                    <item name="catalog_js" xsi:type="string">view/frontend/web/js/catalog.js</item>
+                </item>
+                <item name="downloadable" xsi:type="array">
+                    <item name="downloadable_phtml" xsi:type="string">view/frontend/templates/catalog/downloadable.phtml</item>
+                    <item name="catalog_js" xsi:type="string">view/frontend/web/js/catalog.js</item>
+                </item>
+                <item name="swatches" xsi:type="array">
+                    <item name="listing_swatches_phtml" xsi:type="string">view/frontend/templates/catalog/listing-swatches.phtml</item>
+                    <item name="configurable_phtml" xsi:type="string">view/frontend/templates/catalog/configurable.phtml</item>
+                    <item name="catalog_js" xsi:type="string">view/frontend/web/js/catalog.js</item>
+                </item>
+                <item name="msrp" xsi:type="array">
+                    <item name="msrp_phtml" xsi:type="string">view/frontend/templates/catalog/msrp.phtml</item>
+                    <item name="ReplaceMsrpTemplate_php" xsi:type="string">Observer/ReplaceMsrpTemplate.php</item>
+                </item>
             </argument>
         </arguments>
     </type>
@@ -28,9 +110,29 @@
     <type name="LokiTheme\LumaComponents\Observer\AddJsComponents">
         <arguments>
             <argument name="componentDefinitions" xsi:type="array">
-                <item name="catalog.leftnav" xsi:type="string">LumaLayeredNavigation</item>
                 <item name="category.product.addto.wishlist" xsi:type="string">LumaAddToWishlist</item>
                 <item name="category.product.addto.compare" xsi:type="string">LumaAddToCompare</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Yireo\CspUtilities\Plugin\AddCspInlineScripts">
+        <arguments>
+            <argument name="allowedBlocks" xsi:type="array">
+                <item name="loki.script.function.toggle" xsi:type="string">loki.script.function.toggle</item>
+                <item name="loki.script.function.tabs" xsi:type="string">loki.script.function.tabs</item>
+                <item name="loki.script.function.data-post" xsi:type="string">loki.script.function.data-post</item>
+                <item name="loki.script.component.native-forms" xsi:type="string">loki.script.component.native-forms</item>
+                <item name="loki.script.component.regions" xsi:type="string">loki.script.component.regions</item>
+                <item name="loki.script.component.minicart" xsi:type="string">loki.script.component.minicart</item>
+                <item name="loki.script.component.dropdown" xsi:type="string">loki.script.component.dropdown</item>
+                <item name="loki.script.component.main-menu" xsi:type="string">loki.script.component.main-menu</item>
+                <item name="loki.script.component.mobile-menu" xsi:type="string">loki.script.component.mobile-menu</item>
+                <item name="loki.script.component.newsletter" xsi:type="string">loki.script.component.newsletter</item>
+                <item name="loki.script.component.top-links" xsi:type="string">loki.script.component.top-links</item>
+                <item name="loki.script.component.cookie-notice" xsi:type="string">loki.script.component.cookie-notice</item>
+                <item name="loki.script.component.storefront" xsi:type="string">loki.script.component.storefront</item>
+                <item name="loki.script.component.sidebar" xsi:type="string">loki.script.component.sidebar</item>
+                <item name="customer_logout" xsi:type="string">customer_logout</item>
             </argument>
         </arguments>
     </type>

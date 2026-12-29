@@ -1,0 +1,47 @@
+<?php
+declare(strict_types=1);
+
+namespace LokiTheme\LumaComponents\Test\Integration;
+
+use LokiTheme\LumaComponents\Config\ActivationConfig;
+use LokiTheme\LumaComponents\Config\ReplacementConfig;
+use Magento\Framework\Component\ComponentRegistrar;
+use Magento\Framework\View\DesignInterface;
+use Magento\TestFramework\Fixture\AppArea;
+use Magento\TestFramework\Fixture\Config;
+use Magento\TestFramework\Helper\Bootstrap;
+use PHPUnit\Framework\TestCase;
+
+class ActivationConfigTest extends TestCase
+{
+    #[AppArea('frontend')]
+    #[Config('LokiTheme_LumaComponents/general/themes', 'Magento/luma', 'store', 'default')]
+    public function testShippedInventoryActivatesAConfiguredTheme(): void
+    {
+        $objectManager = Bootstrap::getObjectManager();
+        $objectManager->get(DesignInterface::class)->setDesignTheme('Magento/luma', 'frontend');
+
+        self::assertSame([], $objectManager->get(ReplacementConfig::class)->getMissingRequirements());
+        self::assertTrue($objectManager->get(ActivationConfig::class)->isActive());
+    }
+
+    #[AppArea('frontend')]
+    #[Config('LokiTheme_LumaComponents/general/themes', 'Vendor/other', 'store', 'default')]
+    public function testUnconfiguredThemeKeepsNativeStorefront(): void
+    {
+        $objectManager = Bootstrap::getObjectManager();
+        $objectManager->get(DesignInterface::class)->setDesignTheme('Magento/luma', 'frontend');
+
+        self::assertFalse($objectManager->get(ActivationConfig::class)->isActive());
+    }
+
+    public function testRuntimeUsesRegisteredModuleSource(): void
+    {
+        $modulePath = (new ComponentRegistrar())->getPath(ComponentRegistrar::MODULE, 'LokiTheme_LumaComponents');
+
+        self::assertSame(
+            realpath($modulePath . '/Config/ActivationConfig.php'),
+            (new \ReflectionClass(ActivationConfig::class))->getFileName()
+        );
+    }
+}

@@ -5,18 +5,27 @@
     "type": "magento2-module",
     "require": {
         "ext-pcre": "*",
+        "loki-checkout/magento2-core": "^2.0",
+        "loki-checkout/magento2-luma": "^1.0",
         "loki/magento2-base": "^1.0",
         "magento/framework": "^103.0",
         "magento/module-backend": "^102.0",
+        "magento/module-catalog": "^104.0",
         "magento/module-csp": "^100.0",
+        "magento/module-quote": "^101.2",
         "magento/module-store": "^101.1",
-        "php": ">=8.2 <8.6"
+        "magento/module-swatches": "^100.4",
+        "magento/module-tax": "^100.4",
+        "magento/module-theme": "^101.1",
+        "php": ">=8.2 <8.6",
+        "yireo/magento2-csp-utilities": "^1.0"
+    },
+    "require-dev": {
+        "giorgiosironi/eris": "^1.0",
+        "phpunit/phpunit": "^10.5"
     },
     "suggest": {
-        "mage-os/module-alpine-loader": "Load Alpine.js in the Luma frontend",
-        "mage-os/module-alpine-local-storage": "Sync LocalStorage via an Alpine.js store",
-        "mage-os/module-alpine-messages": "Replace Luma messages with an Alpine.js component",
-        "mage-os/module-alpine-minicart": "Replace Luma minicart with an Alpine.js component"
+        "magento/module-msrp": "Keep minimum advertised price working without legacy JavaScript"
     },
     "license": "OSL-3.0",
     "autoload": {

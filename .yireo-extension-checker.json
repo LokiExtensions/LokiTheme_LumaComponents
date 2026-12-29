@@ -1,6 +1,15 @@
 {
-  "ignore": [
-    "Loki_Base",
-    "loki/magento2-base"
-  ]
+    "ignore": [
+        "LokiCheckout_Core",
+        "LokiCheckout_Luma",
+        "Magento_Csp",
+        "loki-checkout/magento2-core",
+        "loki-checkout/magento2-luma",
+        "magento/module-csp",
+        "Loki_Base",
+        "loki/magento2-base",
+        "Magento_Msrp",
+        "magento/module-msrp",
+        "mage-os/module-msrp"
+    ]
 }

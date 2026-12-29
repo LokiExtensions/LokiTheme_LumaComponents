@@ -2,49 +2,94 @@
 
 namespace LokiTheme\LumaComponents\Observer;
 
-use LokiTheme\LumaComponents\Config\RequestConfig;
-use LokiTheme\LumaComponents\Config\ThemeConfig;
+use LokiTheme\LumaComponents\Config\ActivationConfig;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
 
 class RemoveLegacyHtmlBindings implements ObserverInterface
 {
+    private const LEGACY_HINT = '~data-bind|data-mage-init|x-magento-init|require|define|<!--\s*+/?ko\b~i';
+
+    private const ATTRIBUTES = '(?:[^>"\']++|"[^"]*+"|\'[^\']*+\')*+';
+
+    private const TOKENS = '~<!--.*?-->'
+        . '|(?<open><(?<raw>script|style|textarea|title)(?=[\\s/>])' . self::ATTRIBUTES . '>)'
+        . '(?<body>.*?)(?<close></\k<raw>\\s*+>)'
+        . '|<[a-z][^\\s/>]*+' . self::ATTRIBUTES . '>~is';
+
+    private const ATTRIBUTE = '~(?<space>\s*+)(?<name>[^\s"\'>/=]++)'
+        . '(?:\s*+=\s*+(?:"(?<double>[^"]*+)"|\'(?<single>[^\']*+)\'|(?<bare>[^\s>]++)))?+~';
+
+    private const LEGACY_CODE = '~^(?:\s++|//[^\n]*+|/\*.*?\*/)*+(?:require(?:js)?(?:\.config)?|define)\s*+\(~s';
+
     public function __construct(
-        private readonly ThemeConfig $themeConfig,
-        private readonly RequestConfig $requestConfig,
-        private array $patterns = [],
+        private readonly ActivationConfig $activationConfig
     ) {
     }
 
     public function execute(Observer $observer): void
     {
-        if (false === $this->themeConfig->modifyCurrentTheme() || false === $this->requestConfig->allowRoute()) {
+        if (!$this->activationConfig->isActive()) {
             return;
         }
 
         $transport = $observer->getEvent()->getTransport();
-        $html = $transport->getHtml();
-        if (empty($html)) {
+        $html = (string)$transport->getHtml();
+        if (preg_match(self::LEGACY_HINT, $html) !== 1) {
             return;
         }
 
-        foreach ($this->patterns as $pattern) {
-            $html = $this->removePattern($pattern, $html);
-        }
-
-        $transport->setHtml($html);
+        $transport->setHtml($this->removeBindings($html));
     }
 
-    private function removePattern(string $pattern, string $html): string
+    private function removeBindings(string $html): string
     {
-        if (false === preg_match_all($pattern, $html, $matches)) {
-            return $html;
+        return preg_replace_callback(self::TOKENS, function (array $match): string {
+            $token = $match[0];
+            if (str_starts_with($token, '<!--')) {
+                return preg_match('~^<!--\s*+(?:ko\s|/ko\s*+-->)~', $token) === 1 ? '' : $token;
+            }
+
+            if (($match['raw'] ?? '') === '') {
+                return $this->removeAttributes($token);
+            }
+
+            if (strtolower($match['raw']) === 'script' && $this->isLegacyScript($match['open'], $match['body'])) {
+                return '';
+            }
+
+            return $this->removeAttributes($match['open']) . $match['body'] . $match['close'];
+        }, $html) ?? $html;
+    }
+
+    private function removeAttributes(string $tag): string
+    {
+        return preg_replace_callback(
+            self::ATTRIBUTE,
+            static fn (array $match): string
+                => in_array(strtolower($match['name']), ['data-bind', 'data-mage-init'], true) ? '' : $match[0],
+            $tag
+        ) ?? $tag;
+    }
+
+    private function isLegacyScript(string $openingTag, string $body): bool
+    {
+        preg_match_all(self::ATTRIBUTE, $openingTag, $matches, PREG_SET_ORDER);
+        $attributes = [];
+        foreach ($matches as $match) {
+            $value = ($match['double'] ?? '') . ($match['single'] ?? '') . ($match['bare'] ?? '');
+            $attributes[strtolower($match['name'])] = html_entity_decode($value, ENT_QUOTES | ENT_HTML5);
         }
 
-        foreach ($matches[0] as $match) {
-            $html = str_replace($match, '', $html);
+        $type = strtolower($attributes['type'] ?? '');
+        if ($type === 'text/x-magento-init') {
+            return true;
         }
 
-        return $html;
+        if (isset($attributes['src']) || !in_array($type, ['', 'text/javascript', 'application/javascript'], true)) {
+            return false;
+        }
+
+        return preg_match(self::LEGACY_CODE, $body) === 1;
     }
 }

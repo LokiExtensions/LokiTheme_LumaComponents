@@ -17,24 +17,19 @@ class ThemeConfig
 
     public function getThemes(): array
     {
-        $themeNames = trim(
-            $this->scopeConfig->getValue('LokiTheme_LumaComponents/general/themes', ScopeInterface::SCOPE_STORE),
-            " \f\n\r\t\v\x00"
+        $themeNames = (string)$this->scopeConfig->getValue(
+            'LokiTheme_LumaComponents/general/themes',
+            ScopeInterface::SCOPE_STORE
         );
-        if (empty($themeNames)) {
-            return [];
-        }
 
-        return explode(',', $themeNames);
+        return array_values(array_filter(array_map(
+            static fn (string $theme): string => trim($theme, " \f\n\r\t\v\x00"),
+            explode(',', $themeNames)
+        ), static fn (string $theme): bool => $theme !== ''));
     }
 
     public function modifyCurrentTheme(): bool
     {
-        static $currentTheme = false;
-        if (false === $currentTheme) {
-            $currentTheme = $this->design->getDesignTheme()->getThemePath();
-        }
-
-        return in_array($currentTheme, $this->getThemes());
+        return in_array($this->design->getDesignTheme()->getThemePath(), $this->getThemes(), true);
     }
 }

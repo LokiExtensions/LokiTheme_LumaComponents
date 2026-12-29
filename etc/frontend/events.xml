@@ -7,6 +7,13 @@
         />
     </event>
 
+    <event name="view_block_abstract_to_html_before">
+        <observer
+            name="LokiTheme_LumaComponents::replaceMsrpTemplate"
+            instance="LokiTheme\LumaComponents\Observer\ReplaceMsrpTemplate"
+        />
+    </event>
+
     <event name="view_block_abstract_to_html_after">
         <observer
             name="LokiTheme_LumaComponents::removeLegacyBindings"

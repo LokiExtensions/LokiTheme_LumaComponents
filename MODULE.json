@@ -1,18 +1,34 @@
 {
     "sequence": [
         "Loki_Base",
+        "LokiCheckout_Core",
+        "LokiCheckout_Luma",
         "Magento_Backend",
+        "Magento_Catalog",
         "Magento_Csp",
-        "Magento_Store"
+        "Magento_Quote",
+        "Magento_Store",
+        "Magento_Swatches",
+        "Magento_Tax",
+        "Magento_Theme",
+        "Yireo_CspUtilities"
     ],
     "modules": [
+        "LokiCheckout_Core",
+        "LokiCheckout_Luma",
         "Loki_Base",
         "Loki_CssUtils",
         "Magento_Backend",
+        "Magento_Catalog",
         "Magento_Csp",
         "Magento_Directory",
+        "Magento_Msrp",
+        "Magento_Quote",
         "Magento_Store",
-        "Magento_Theme"
+        "Magento_Swatches",
+        "Magento_Tax",
+        "Magento_Theme",
+        "Yireo_CspUtilities"
     ],
     "components": [],
     "config": [

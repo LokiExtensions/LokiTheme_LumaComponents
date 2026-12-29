@@ -18,5 +18,6 @@
         <referenceBlock name="cookie-status-check" remove="true"/>
         <referenceBlock name="theme.active.editor" remove="true"/>
         <referenceBlock name="google.maps.api" remove="true"/>
+        <referenceBlock name="theme-optimization.bfcache.main" remove="true"/>
     </body>
 </page>
