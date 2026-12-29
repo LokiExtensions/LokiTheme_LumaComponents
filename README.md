@@ -31,22 +31,24 @@ This module removes legacy Luma JavaScript (RequireJS, Knockout.js, jQuery, jQue
 - Simple JavaScript functions;
 - Alpine.js components (with or without custom template);
 
-## Included components
+## Replacement surface
+
+The table below describes the replacement surface, not a verification result. A file, a passing isolated JavaScript test, or a successful native Luma page does not establish that the replacement works on an activated route. See [compatibility and verification requirements](COMPATIBILITY.md) and the [feature coverage matrix](stories/coverage-matrix.md).
 
 | Component | Replacement |
 |-----------|-------------|
-| Messages | ✅ Vanilla JS |
-| Cookie Notice | ✅ Alpine.js |
-| Desktop Navigation | ✅ Alpine.js |
-| Mobile Navigation | ✅ Alpine.js |
-| Customer Top Links | ✅ Alpine.js |
-| Mini Cart | ✅ Alpine.js |
-| Newsletter Subscribe | ✅ Vanilla JS |
-| Add to Cart (PDP) | ✅ Vanilla JS |
-| Add to Cart (PLP) | ✅ Vanilla JS |
-| Wishlist / Compare | ✅ Vanilla JS |
-| Product Tabs | ✅ Alpine.js |
-| Currency Switcher | ✅ Alpine.js |
+| Messages | Loki Base fallback |
+| Cookie Notice | Alpine.js |
+| Desktop Navigation | Alpine.js |
+| Mobile Navigation | Alpine.js |
+| Customer Top Links | Alpine.js |
+| Mini Cart | Private customer-section state |
+| Newsletter Subscribe | Native form validation |
+| Add to Cart (PDP) | Native form data and product configuration |
+| Add to Cart (PLP) | Native cart endpoints |
+| Wishlist / Compare | Native authenticated endpoints |
+| Product Tabs | Alpine.js |
+| Currency Switcher | Native store endpoint |
 
 > The goal is to replace legacy JavaScript with the smallest possible number of template overrides.
 
