@@ -259,6 +259,37 @@
         });
     }
 
+    function appliedFilters(title) {
+        const query = window.matchMedia?.('(max-width: 767px)');
+        const current = title.parentElement;
+        const attributes = {role: title.getAttribute('role'), tabindex: null, 'aria-expanded': null};
+        const toggle = () => {
+            const open = current.classList.toggle('active');
+            title.setAttribute('aria-expanded', String(open));
+        };
+        const apply = () => {
+            const values = query?.matches
+                ? {role: 'button', tabindex: '0', 'aria-expanded': String(current.classList.contains('active'))}
+                : attributes;
+            Object.entries(values).forEach(([name, value]) => {
+                if (value === null) {
+                    title.removeAttribute(name);
+                } else {
+                    title.setAttribute(name, value);
+                }
+            });
+        };
+        title.addEventListener('click', () => query?.matches && toggle());
+        title.addEventListener('keydown', event => {
+            if (query?.matches && ['Enter', ' '].includes(event.key)) {
+                event.preventDefault();
+                toggle();
+            }
+        });
+        query?.addEventListener('change', apply);
+        apply();
+    }
+
     function filterDialog(block) {
         const title = block.querySelector('.filter-title [data-role="title"], .filter-title strong');
         const content = block.querySelector('.filter-content');
@@ -1151,6 +1182,7 @@
         }));
         root.querySelectorAll('.filter-options').forEach(element => once(element, filters));
         root.querySelectorAll('.block.filter').forEach(element => once(element, filterDialog));
+        root.querySelectorAll('.filter-current-subtitle').forEach(element => once(element, appliedFilters));
         root.querySelectorAll('.toolbar-products').forEach(element => once(element, toolbar));
         root.querySelectorAll('[data-loki-configurable]').forEach(element => once(element, configurable));
         root.querySelectorAll('.block.related, .block.upsell').forEach(element => once(element, related));

@@ -256,3 +256,23 @@ test('a variant without own images does not rebuild the thumbnails', () => {
     window.document.dispatchEvent(new window.CustomEvent('loki:variant', {detail: {images: null}}));
     assert.equal(window.document.querySelector('[data-gallery-thumbnails] button'), thumbnail);
 });
+
+test('applied filters can be expanded on small screens', () => {
+    const window = page(`<div class="block filter"><div class="filter-title"><strong>Shop By</strong></div><div class="filter-content">
+        <div class="filter-current"><strong class="filter-current-subtitle">Now Shopping by</strong><ol class="items"></ol></div></div></div>`,
+        window => { window.matchMedia = () => ({matches: true, addEventListener() {}}); });
+    const current = window.document.querySelector('.filter-current');
+    const title = current.querySelector('strong');
+    assert.equal(title.getAttribute('role'), 'button');
+    assert.equal(title.getAttribute('aria-expanded'), 'false');
+    press(window, title, 'Enter');
+    assert.equal(current.classList.contains('active'), true);
+    assert.equal(title.getAttribute('aria-expanded'), 'true');
+});
+
+test('the applied filters heading stays a heading on large screens', () => {
+    const window = page(`<div class="block filter"><div class="filter-title"><strong>Shop By</strong></div><div class="filter-content">
+        <div class="filter-current"><strong class="filter-current-subtitle" role="heading">Now Shopping by</strong></div></div></div>`,
+        window => { window.matchMedia = () => ({matches: false, addEventListener() {}}); });
+    assert.equal(window.document.querySelector('.filter-current strong').getAttribute('role'), 'heading');
+});
