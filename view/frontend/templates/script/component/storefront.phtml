@@ -1,5 +1,7 @@
 <?php
 declare(strict_types=1);
+
+$viewModel = $block->getData('viewModel');
 ?>
 <script>
     (() => {
@@ -7,14 +9,37 @@ declare(strict_types=1);
         const post = (action, data) => LokiDataPost({
             getAttribute: name => name === 'data-post' ? json({action, data}) : null
         });
+        const safeNodes = html => {
+            const {body} = new DOMParser().parseFromString(html, 'text/html');
+            body.querySelectorAll('script, iframe, object, embed, base, meta, link').forEach(node => node.remove());
+            body.querySelectorAll('*').forEach(node => [...node.attributes].forEach(({name, value}) => {
+                const url = value.replace(/[\u0000-\u0020]/g, '').toLowerCase();
+                if (name.startsWith('on') || url.startsWith('javascript:')) {
+                    node.removeAttribute(name);
+                }
+            }));
+
+            return [...body.childNodes];
+        };
         const load = async (url, container) => {
             const target = new URL(url, location.href);
-            if (target.origin !== location.origin) return;
+            const list = new URL(container.dataset.url, location.href);
+            if (target.origin !== location.origin || target.pathname !== list.pathname) return false;
             const response = await fetch(target, {
                 credentials: 'same-origin',
                 headers: {'X-Requested-With': 'XMLHttpRequest'}
             });
-            if (response.ok) container.innerHTML = await response.text();
+            if (!response.ok) return false;
+            container.replaceChildren(...safeNodes(await response.text()));
+
+            return true;
+        };
+        const showPage = async (url, container) => {
+            if (!await load(url, container)) return;
+            const heading = container.querySelector('.block-title strong, [role="heading"]') || container;
+            heading.setAttribute('tabindex', '-1');
+            heading.focus();
+            heading.scrollIntoView({block: 'start'});
         };
 
         const reviews = document.getElementById('product-review-container');
@@ -122,11 +147,98 @@ declare(strict_types=1);
             const page = closest('#product-review-container .pages a');
             if (page) {
                 event.preventDefault();
-                return void load(page.getAttribute('href'), reviews).catch(() => {});
+                return void showPage(page.getAttribute('href'), reviews).catch(() => {});
             }
 
             const anchor = closest('.product-info-main .reviews-actions a');
             if (anchor) openReviews(anchor, event);
+        });
+
+        document.addEventListener('change', event => {
+            const select = event.target.closest?.('select[data-loki-redirect]');
+            if (!select?.value) return;
+            const target = new URL(select.value, location.href);
+            if (target.origin === location.origin) window.open(target.href, '_self');
+        });
+
+        const taxInfo = toggle => toggle.parentElement.querySelector(':scope > .cart-tax-info');
+        const toggleTax = toggle => {
+            const open = toggle.getAttribute('aria-expanded') !== 'true';
+            const info = taxInfo(toggle);
+            info.classList.toggle('no-display', !open);
+            info.style.display = open ? 'block' : 'none';
+            toggle.classList.toggle('cart-tax-total-expanded', open);
+            toggle.setAttribute('aria-expanded', String(open));
+        };
+        document.querySelectorAll('.cart-tax-total').forEach(toggle => {
+            if (!taxInfo(toggle)) return;
+            toggle.setAttribute('role', 'button');
+            toggle.setAttribute('tabindex', '0');
+            toggle.setAttribute('aria-expanded', 'false');
+        });
+        ['click', 'keydown'].forEach(type => document.addEventListener(type, event => {
+            const toggle = event.target.closest?.('.cart-tax-total[role="button"]');
+            if (!toggle || (type === 'keydown' && !['Enter', ' '].includes(event.key))) return;
+            event.preventDefault();
+            toggleTax(toggle);
+        }));
+
+        const cancelOrder = async (id, dialog) => {
+            const status = dialog.querySelector('[role="alert"]');
+            const failed = '<?= $escaper->escapeJs(__('The order could not be cancelled.')) ?>';
+            try {
+                const response = await fetch('<?= $escaper->escapeJs($block->getBaseUrl()) ?>graphql', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Store': '<?= $escaper->escapeJs($viewModel?->getStoreCode() ?? '') ?>'
+                    },
+                    body: json({
+                        query: 'mutation cancelOrder($order_id: ID!, $reason: String!) {'
+                            + ' cancelOrder(input: {order_id: $order_id, reason: $reason}) { error } }',
+                        variables: {order_id: btoa(id), reason: dialog.querySelector('select').value}
+                    })
+                });
+                const result = (await response.json()).data?.cancelOrder;
+                if (result && !result.error) return void location.reload();
+                status.textContent = result?.error || failed;
+            } catch {
+                status.textContent = failed;
+            }
+        };
+        const button = (role, label, handler) => {
+            const element = document.createElement('button');
+            element.type = 'button';
+            element.className = role === 'confirm' ? 'action primary' : 'action';
+            element.dataset.role = role;
+            element.textContent = label;
+            element.addEventListener('click', handler);
+            return element;
+        };
+        document.querySelectorAll('[id^="cancel-order-modal-"]').forEach(content => {
+            const id = content.id.slice('cancel-order-modal-'.length);
+            const dialog = document.createElement('dialog');
+            dialog.setAttribute('aria-label', '<?= $escaper->escapeJs(__('Cancel Order')) ?>');
+            content.replaceWith(dialog);
+            content.querySelector('select')
+                .setAttribute('aria-label', '<?= $escaper->escapeJs(__('Provide a cancellation reason:')) ?>');
+            const status = document.createElement('p');
+            status.setAttribute('role', 'alert');
+            dialog.append(
+                content,
+                status,
+                button('close', '<?= $escaper->escapeJs(__('Close')) ?>', () => dialog.close()),
+                button('confirm', '<?= $escaper->escapeJs(__('Confirm')) ?>', () => cancelOrder(id, dialog))
+            );
+        });
+        document.addEventListener('click', event => {
+            const link = event.target.closest?.('a.cancel-order[id^="cancel-order-"]');
+            if (!link) return;
+            event.preventDefault();
+            const id = link.id.slice('cancel-order-'.length);
+            document.getElementById('cancel-order-modal-' + id)?.closest('dialog').showModal();
         });
 
         document.addEventListener('submit', event => {

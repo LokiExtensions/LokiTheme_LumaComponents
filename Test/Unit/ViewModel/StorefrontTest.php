@@ -11,6 +11,8 @@ use Magento\Framework\Pricing\PriceCurrencyInterface;
 use Magento\Framework\Serialize\Serializer\Json;
 use Magento\Quote\Model\Quote\Address;
 use Magento\Quote\Model\QuoteIdToMaskedQuoteIdInterface;
+use Magento\Store\Api\Data\StoreInterface;
+use Magento\Store\Model\StoreManagerInterface;
 use Magento\Tax\Helper\Data as TaxHelper;
 use Magento\Tax\Model\Config as TaxConfig;
 use PHPUnit\Framework\TestCase;
@@ -85,13 +87,24 @@ class StorefrontTest extends TestCase
         self::assertSame('excl', $viewModel->getCartSubtotalDisplay());
     }
 
+    public function testStoreCodeComesFromTheCurrentStore(): void
+    {
+        $store = $this->createMock(StoreInterface::class);
+        $store->method('getCode')->willReturn('second');
+        $stores = $this->createMock(StoreManagerInterface::class);
+        $stores->method('getStore')->willReturn($store);
+
+        self::assertSame('second', $this->create(stores: $stores)->getStoreCode());
+    }
+
     private function create(
         ?TaxHelper $tax = null,
         ?PriceCurrencyInterface $currency = null,
         ?Compare $compare = null,
         ?DirectoryHelper $directory = null,
         ?CheckoutSession $session = null,
-        ?QuoteIdToMaskedQuoteIdInterface $masked = null
+        ?QuoteIdToMaskedQuoteIdInterface $masked = null,
+        ?StoreManagerInterface $stores = null
     ): Storefront {
         return new Storefront(
             $tax ?? $this->createMock(TaxHelper::class),
@@ -100,7 +113,8 @@ class StorefrontTest extends TestCase
             new Json(),
             $directory ?? $this->createMock(DirectoryHelper::class),
             $session ?? $this->createMock(CheckoutSession::class),
-            $masked ?? $this->createMock(QuoteIdToMaskedQuoteIdInterface::class)
+            $masked ?? $this->createMock(QuoteIdToMaskedQuoteIdInterface::class),
+            $stores ?? $this->createMock(StoreManagerInterface::class)
         );
     }
 }

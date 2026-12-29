@@ -162,7 +162,7 @@ test('product reviews load when visible and follow pager links', async () => {
             };
             w.fetch = async url => {
                 urls.push(String(url));
-                return {ok: true, text: async () => '<div class="pages"><a href="https://shop.test/review/page2">2</a></div>'};
+                return {ok: true, text: async () => '<div class="pages"><a href="https://shop.test/review/product/listAjax/id/1/?p=2">2</a></div>'};
             };
         }
     );
@@ -174,7 +174,7 @@ test('product reviews load when visible and follow pager links', async () => {
     await tick();
     assert.deepEqual(urls, [
         'https://shop.test/review/product/listAjax/id/1/',
-        'https://shop.test/review/page2'
+        'https://shop.test/review/product/listAjax/id/1/?p=2'
     ]);
 });
 

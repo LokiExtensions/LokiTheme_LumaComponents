@@ -12,6 +12,7 @@ use Magento\Framework\Serialize\Serializer\Json;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
 use Magento\Quote\Model\Quote\Address;
 use Magento\Quote\Model\QuoteIdToMaskedQuoteIdInterface;
+use Magento\Store\Model\StoreManagerInterface;
 use Magento\Tax\Helper\Data as TaxHelper;
 
 class Storefront implements ArgumentInterface
@@ -23,7 +24,8 @@ class Storefront implements ArgumentInterface
         private readonly Json $serializer,
         private readonly DirectoryHelper $directoryHelper,
         private readonly CheckoutSession $checkoutSession,
-        private readonly QuoteIdToMaskedQuoteIdInterface $maskedQuoteId
+        private readonly QuoteIdToMaskedQuoteIdInterface $maskedQuoteId,
+        private readonly StoreManagerInterface $storeManager
     ) {
     }
 
@@ -41,6 +43,11 @@ class Storefront implements ArgumentInterface
     public function getCompareClearPostData(): string
     {
         return (string)$this->compareHelper->getPostDataClearList();
+    }
+
+    public function getStoreCode(): string
+    {
+        return (string)$this->storeManager->getStore()->getCode();
     }
 
     public function getCartSubtotalDisplay(): string

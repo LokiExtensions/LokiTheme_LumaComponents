@@ -66,7 +66,11 @@
             <block name="loki.script.component.recaptcha"
                    template="LokiTheme_LumaComponents::script/component/recaptcha.phtml"/>
             <block name="loki.script.component.storefront"
-                   template="LokiTheme_LumaComponents::script/component/storefront.phtml"/>
+                   template="LokiTheme_LumaComponents::script/component/storefront.phtml">
+                <arguments>
+                    <argument name="viewModel" xsi:type="object">LokiTheme\LumaComponents\ViewModel\Storefront</argument>
+                </arguments>
+            </block>
             <block name="loki.script.component.sidebar"
                    template="LokiTheme_LumaComponents::script/component/sidebar.phtml"/>
             <block
