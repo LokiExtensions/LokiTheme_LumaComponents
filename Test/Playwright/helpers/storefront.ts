@@ -6,8 +6,7 @@ export type {ExtendedPage};
 
 const browserTransitionNoise = /ViewTransition opt-in disabled|Transition was (aborted|skipped)/;
 
-export const test = base.extend<{strictInlineCsp: boolean, cspViolations: string[], pageErrors: string[]}>({
-    strictInlineCsp: [false, {option: true}],
+export const test = base.extend<{cspViolations: string[], pageErrors: string[]}>({
     pageErrors: [async ({page, context}, use) => {
         const errors: string[] = [];
         page.setCatchErrors(false);
@@ -22,7 +21,7 @@ export const test = base.extend<{strictInlineCsp: boolean, cspViolations: string
         expect([...new Set(errors)], 'uncaught page errors').toEqual([]);
     }, {auto: true}],
 
-    cspViolations: [async ({context, strictInlineCsp}, use) => {
+    cspViolations: [async ({context}, use) => {
         const violations: string[] = [];
         await context.exposeBinding('__reportCspViolation', (_source, violation: string) => {
             violations.push(violation);
@@ -35,10 +34,7 @@ export const test = base.extend<{strictInlineCsp: boolean, cspViolations: string
             });
         });
         await use(violations);
-        const relevant = violations.filter(
-            violation => strictInlineCsp || !violation.startsWith('enforce script-src-elem inline ')
-        );
-        expect([...new Set(relevant)], 'Content Security Policy violations').toEqual([]);
+        expect([...new Set(violations)], 'Content Security Policy violations').toEqual([]);
     }, {auto: true}],
 });
 

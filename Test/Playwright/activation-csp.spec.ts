@@ -1,7 +1,6 @@
 import {addToCart, expect, open, test} from './helpers/storefront';
 
 test.describe('Replacement activation and enforced CSP', () => {
-    test.use({strictInlineCsp: true});
 
     const paths = [
         '',

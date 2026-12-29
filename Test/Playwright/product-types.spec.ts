@@ -203,4 +203,23 @@ test.describe('Product types', () => {
         await openCart(page);
         await expect(cartRow(page, 'Luma E2E Minimum Advertised')).toContainText('€10.00');
     });
+
+    test('adds the checked related products together with the product', async ({page}) => {
+        await open(page, 'luma-e2e-related.html');
+        const related = page.locator('.block.related');
+        const boxes = related.locator('input.related');
+        await expect(boxes).toHaveCount(2);
+        const selectAll = related.locator('[data-role="select-all"]');
+        await selectAll.click();
+        await expect(related.locator('input.related:checked')).toHaveCount(2);
+        await selectAll.click();
+        await expect(related.locator('input.related:checked')).toHaveCount(0);
+
+        await related.locator('li.item').filter({hasText: 'Mjölnir Replica'}).locator('input.related').check();
+        await submitAddToCart(page);
+        await openCart(page);
+        await expect(cartRow(page, 'Luma E2E With Related')).toHaveCount(1);
+        await expect(cartRow(page, 'Mjölnir Replica')).toHaveCount(1);
+        await expect(cartRow(page, 'Groot')).toHaveCount(0);
+    });
 });

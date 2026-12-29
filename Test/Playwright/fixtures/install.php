@@ -173,6 +173,22 @@ if (!$exists('luma-e2e-msrp')) {
     $products->save($product);
 }
 
+if (!$exists('luma-e2e-related')) {
+    $product = $createProduct('luma-e2e-related', 'Luma E2E With Related', 'simple', 10.0);
+    $links = [];
+    foreach (['loki-sample-mjolnir', 'loki-sample-groot-plant-pot'] as $position => $linkedSku) {
+        $links[] = $objectManager->get(\Magento\Catalog\Api\Data\ProductLinkInterfaceFactory::class)->create()
+            ->setSku('luma-e2e-related')
+            ->setLinkType('related')
+            ->setLinkedProductSku($linkedSku)
+            ->setLinkedProductType('simple')
+            ->setPosition($position);
+    }
+
+    $product->setProductLinks($links);
+    $products->save($product);
+}
+
 $attributeCode = 'luma_e2e_size';
 $eavConfig = $objectManager->get(\Magento\Eav\Model\Config::class);
 if (!$eavConfig->getAttribute('catalog_product', $attributeCode)->getId()) {
@@ -290,6 +306,9 @@ $writer->save('sales/msrp/enabled', 1);
 $writer->save('sales/gift_options/allow_order', 1);
 $writer->save('sales/gift_options/allow_items', 1);
 $writer->save('system/smtp/disable', 1);
+$config = $objectManager->create(\Magento\Config\Model\Config::class);
+$config->setDataByPath('customer/address/dob_show', 'opt');
+$config->save();
 $writer->save('customer/password/password_reset_protection_type', 0);
 $secondStore = (int)$store->getId();
 $writer->save('web/cookie/cookie_restriction', 1, 'stores', $secondStore);

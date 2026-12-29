@@ -1,4 +1,4 @@
-import {addToCart, cartRow, expect, expectReplaced, openCart, open, test} from './helpers/storefront';
+import {addToCart, cartRow, expect, expectReplaced, openCart, open, submitAddToCart, test} from './helpers/storefront';
 
 test.describe('Cart and minicart', () => {
     test('updates and removes items on the cart page', async ({page}) => {
@@ -82,5 +82,37 @@ test.describe('Cart and minicart', () => {
             .not.toBe('');
         await openCart(page);
         await expect(cartRow(page, 'Mjölnir Replica')).toHaveCount(0);
+    });
+
+    test('edits the options and quantity of a configured cart item', async ({page}) => {
+        await open(page, 'loki-sample-spider-man-hoodie.html');
+        const selects = page.locator('#product_addtocart_form select.super-attribute-select');
+        await expect(selects).toHaveCount(2);
+        for (const select of await selects.all()) {
+            await expect(select).toBeEnabled();
+            await select.selectOption({index: 1});
+        }
+
+        const first = await selects.locator('option:checked').allInnerTexts();
+        await submitAddToCart(page);
+        await openCart(page);
+        const row = cartRow(page, 'Spider-Man Hoodie');
+        await row.locator('a.action-edit').click();
+        await expect(page).toHaveURL(/checkout\/cart\/configure/);
+        await expectReplaced(page);
+        await expect.poll(() => selects.locator('option:checked').allInnerTexts()).toEqual(first);
+        await expect(page.locator('#qty')).toHaveValue('1');
+
+        await selects.last().selectOption({index: 2});
+        const second = await selects.locator('option:checked').allInnerTexts();
+        await page.locator('#qty').fill('3');
+        await page.getByRole('button', {name: 'Update Cart'}).click();
+        await expect(page.getByText(/was updated in your shopping cart/)).toBeVisible();
+        await openCart(page);
+        await expect(row).toHaveCount(1);
+        await expect(row.locator('input.qty')).toHaveValue('3');
+        for (const label of second) {
+            await expect(row.locator('.item-options')).toContainText(label.trim());
+        }
     });
 });
