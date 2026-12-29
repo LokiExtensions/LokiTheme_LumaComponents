@@ -21,7 +21,7 @@ $customerAccountLoginUrl = $block->getUrl('customer/account/login');
                     if (customerSection && customerSection.fullname) {
                         this.showCustomerUrls();
                         this.hideGuestUrls();
-                        this.showGreeting();
+                        this.showGreeting(customerSection.fullname);
                         this.showWishlistText();
                     } else {
                         this.hideCustomerUrls();
@@ -52,25 +52,26 @@ $customerAccountLoginUrl = $block->getUrl('customer/account/login');
                     if (element) element.parentNode.style.display = 'none';
                 });
             },
-            async showGreeting() {
+            showGreeting(fullname) {
                 const welcomeElement = this.$el.querySelector('.greet.welcome');
                 if (welcomeElement) {
                     welcomeElement.style.display = 'inline-block';
                 }
 
                 const element = this.$el.querySelector('.logged-in');
-                if (!element) {
-                    return;
+                if (element) {
+                    element.textContent = '<?= $escaper->escapeJs(__('Welcome, %1')) ?>'.replace('%1', () => fullname);
                 }
-
-                const customerSection = await Alpine.store('LocalStorage').get('customer');
-                element.textContent = '<?= $escaper->escapeJs(__('Welcome, %1')) ?>'
-                    .replace('%1', customerSection?.fullname || '');
             },
             hideGreeting() {
                 const element = this.$el.querySelector('.greet.welcome');
                 if (element) {
                     element.style.display = 'none';
+                }
+
+                const name = this.$el.querySelector('.logged-in');
+                if (name) {
+                    name.textContent = '';
                 }
             },
             async showWishlistText() {

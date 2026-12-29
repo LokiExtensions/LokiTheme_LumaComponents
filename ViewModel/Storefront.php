@@ -4,11 +4,14 @@ declare(strict_types=1);
 namespace LokiTheme\LumaComponents\ViewModel;
 
 use Magento\Catalog\Helper\Product\Compare;
+use Magento\Checkout\Model\Session as CheckoutSession;
 use Magento\Directory\Helper\Data as DirectoryHelper;
+use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\Framework\Pricing\PriceCurrencyInterface;
 use Magento\Framework\Serialize\Serializer\Json;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
 use Magento\Quote\Model\Quote\Address;
+use Magento\Quote\Model\QuoteIdToMaskedQuoteIdInterface;
 use Magento\Tax\Helper\Data as TaxHelper;
 
 class Storefront implements ArgumentInterface
@@ -18,7 +21,9 @@ class Storefront implements ArgumentInterface
         private readonly PriceCurrencyInterface $priceCurrency,
         private readonly Compare $compareHelper,
         private readonly Json $serializer,
-        private readonly DirectoryHelper $directoryHelper
+        private readonly DirectoryHelper $directoryHelper,
+        private readonly CheckoutSession $checkoutSession,
+        private readonly QuoteIdToMaskedQuoteIdInterface $maskedQuoteId
     ) {
     }
 
@@ -41,6 +46,20 @@ class Storefront implements ArgumentInterface
     public function getRegionJson(): string
     {
         return (string)$this->directoryHelper->getRegionJson();
+    }
+
+    public function getGuestCartId(): string
+    {
+        $quoteId = (int)$this->checkoutSession->getQuoteId();
+        if ($quoteId === 0) {
+            return '';
+        }
+
+        try {
+            return $this->maskedQuoteId->execute($quoteId);
+        } catch (NoSuchEntityException) {
+            return '';
+        }
     }
 
     public function decode(string $json): array

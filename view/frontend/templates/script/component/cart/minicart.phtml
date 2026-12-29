@@ -12,6 +12,9 @@ declare(strict_types=1);
                     this.cart = store?.lumaPrivacy ? store.data.cart || {} : {};
                 });
             },
+            get wrapperClass() {
+                return this.open ? 'active' : '';
+            },
             get count() {
                 return Number(this.cart.summary_count || 0);
             },

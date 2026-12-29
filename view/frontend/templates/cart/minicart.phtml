@@ -1,7 +1,8 @@
 <?php
 declare(strict_types=1);
 ?>
-<div class="minicart-wrapper" x-data="LumaMiniCart" @keydown.escape.stop="close" @click.outside="closeOutside">
+<div class="minicart-wrapper" x-data="LumaMiniCart" :class="wrapperClass" @keydown.escape.stop="close"
+     @click.outside="closeOutside">
     <button type="button" class="action showcart" x-ref="toggle" @click="toggle"
             :aria-expanded="open" aria-controls="luma-minicart-content">
         <span><?= $escaper->escapeHtml(__('My Cart')) ?></span>

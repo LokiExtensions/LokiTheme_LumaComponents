@@ -5,10 +5,12 @@ namespace LokiTheme\LumaComponents\Test\Unit\ViewModel;
 
 use LokiTheme\LumaComponents\ViewModel\Storefront;
 use Magento\Catalog\Helper\Product\Compare;
+use Magento\Checkout\Model\Session as CheckoutSession;
 use Magento\Directory\Helper\Data as DirectoryHelper;
 use Magento\Framework\Pricing\PriceCurrencyInterface;
 use Magento\Framework\Serialize\Serializer\Json;
 use Magento\Quote\Model\Quote\Address;
+use Magento\Quote\Model\QuoteIdToMaskedQuoteIdInterface;
 use Magento\Tax\Helper\Data as TaxHelper;
 use PHPUnit\Framework\TestCase;
 
@@ -50,18 +52,40 @@ class StorefrontTest extends TestCase
         self::assertSame('{"US":{}}', $this->create(directory: $directory)->getRegionJson());
     }
 
+    public function testGuestCartIdIsTheMaskedIdOfTheSessionQuote(): void
+    {
+        $session = $this->createMock(CheckoutSession::class);
+        $session->method('getQuoteId')->willReturn('42');
+        $masked = $this->createMock(QuoteIdToMaskedQuoteIdInterface::class);
+        $masked->expects(self::once())->method('execute')->with(42)->willReturn('masked');
+
+        self::assertSame('masked', $this->create(session: $session, masked: $masked)->getGuestCartId());
+    }
+
+    public function testGuestCartIdIsEmptyWithoutQuote(): void
+    {
+        $masked = $this->createMock(QuoteIdToMaskedQuoteIdInterface::class);
+        $masked->expects(self::never())->method('execute');
+
+        self::assertSame('', $this->create(masked: $masked)->getGuestCartId());
+    }
+
     private function create(
         ?TaxHelper $tax = null,
         ?PriceCurrencyInterface $currency = null,
         ?Compare $compare = null,
-        ?DirectoryHelper $directory = null
+        ?DirectoryHelper $directory = null,
+        ?CheckoutSession $session = null,
+        ?QuoteIdToMaskedQuoteIdInterface $masked = null
     ): Storefront {
         return new Storefront(
             $tax ?? $this->createMock(TaxHelper::class),
             $currency ?? $this->createMock(PriceCurrencyInterface::class),
             $compare ?? $this->createMock(Compare::class),
             new Json(),
-            $directory ?? $this->createMock(DirectoryHelper::class)
+            $directory ?? $this->createMock(DirectoryHelper::class),
+            $session ?? $this->createMock(CheckoutSession::class),
+            $masked ?? $this->createMock(QuoteIdToMaskedQuoteIdInterface::class)
         );
     }
 }

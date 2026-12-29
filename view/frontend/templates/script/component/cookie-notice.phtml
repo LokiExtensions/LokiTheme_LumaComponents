@@ -14,10 +14,7 @@ use Magento\Framework\View\Element\Template;
             return;
         }
 
-        const userAllowedSaveCookie = MageCookies.isAllowedSaving();
-        if (!userAllowedSaveCookie) {
-            cookieNoticeBlock.style.display = 'block';
-        }
+        cookieNoticeBlock.style.display = MageCookies.isAllowedSaving() ? 'none' : 'block';
 
         document.getElementById('btn-cookie-allow').addEventListener('click', () => {
             const cookieValue = JSON.parse(cookieNoticeBlock.dataset.cookieValue);
