@@ -4,7 +4,7 @@ import {expect, expectReplaced, open, password, register, test, uniqueEmail} fro
 
 const siteKey = '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI';
 const secretKey = '6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe';
-const forms = {customer_login: 'recaptcha', contact: 'invisible'};
+const forms = {customer_login: 'recaptcha', contact: 'invisible', newsletter: 'invisible'};
 
 async function currentTheme(request: APIRequestContext) {
     const html = await (await request.get(process.env.TEST_URL!)).text();
@@ -37,12 +37,22 @@ async function fillLogin(page: Page, email: string) {
     await page.locator('input[name="login[password]"]').fill(password);
 }
 
+async function postWithoutToken(page: Page, path: string, data: Record<string, string>) {
+    const formKey = (await page.context().cookies()).find(cookie => cookie.name === 'form_key')?.value;
+    expect(formKey, 'form key cookie').toBeTruthy();
+    const response = await page.request.post(path, {form: {form_key: formKey!, ...data}, maxRedirects: 0});
+    expect(response.status()).toBeLessThan(400);
+}
+
+const messages = (page: Page) => page.locator('.page.messages');
+
 test.describe('reCAPTCHA', () => {
     let harness: APIRequestContext;
     let formKey: string;
     let theme: string;
 
-    test.beforeAll(async ({playwright}) => {
+    test.beforeAll(async ({playwright}, workerInfo) => {
+        expect(workerInfo.config.workers, 'reCAPTCHA changes the whole shop: run with one worker').toBe(1);
         harness = await playwright.request.newContext({ignoreHTTPSErrors: true});
         formKey = await bootstrapFormKey(harness);
         theme = await currentTheme(harness);
@@ -50,7 +60,13 @@ test.describe('reCAPTCHA', () => {
     });
 
     test.afterAll(async () => {
+        if (!theme) {
+            return;
+        }
+
         await configure(harness, formKey, theme, false);
+        const response = await harness.get(`${process.env.TEST_URL!.replace(/\/?$/, '/')}customer/account/login/`);
+        expect(response.status(), 'storefront after restoring reCAPTCHA').toBe(200);
         await harness.dispose();
     });
 
@@ -75,7 +91,7 @@ test.describe('reCAPTCHA', () => {
 
     test('sends the contact form after the invisible check', async ({page}) => {
         await open(page, 'contact/');
-        await expect(page.locator('#contact-form [data-loki-recaptcha] iframe')).toHaveCount(1);
+        await expect(page.locator('#contact-form [data-loki-recaptcha] iframe[title="reCAPTCHA"]')).toHaveCount(1);
         await page.locator('#contact-form #name').fill('Ada');
         await page.locator('#contact-form #email').fill(uniqueEmail());
         await page.locator('#contact-form #comment').fill('Hello');
@@ -84,5 +100,37 @@ test.describe('reCAPTCHA', () => {
         expect((await posted).postData()).toContain('g-recaptcha-response');
         await expect(page.getByText('Thanks for contacting us with your comments and questions.')).toBeVisible();
         await expectReplaced(page);
+    });
+
+    test('rejects a sign in without a token on the server', async ({page}) => {
+        const customer = await register(page);
+        await page.context().clearCookies();
+        await open(page, 'customer/account/login/');
+        await postWithoutToken(page, 'customer/account/loginPost/', {
+            'login[username]': customer.email,
+            'login[password]': password,
+        });
+        await open(page, 'customer/account/login/');
+        await expect(messages(page)).toContainText(/reCAPTCHA/i);
+        await page.goto('customer/account/');
+        await expect(page).toHaveURL(/customer\/account\/login/);
+    });
+
+    test('rejects a contact request without a token on the server', async ({page}) => {
+        await open(page, 'contact/');
+        await postWithoutToken(page, 'contact/index/post/', {
+            name: 'Ada', email: uniqueEmail(), comment: 'No token', hideit: '',
+        });
+        await open(page, 'contact/');
+        await expect(messages(page)).toContainText(/reCAPTCHA/i);
+        await expect(messages(page)).not.toContainText('Thanks for contacting us');
+    });
+
+    test('rejects a newsletter subscription without a token on the server', async ({page}) => {
+        await open(page, 'contact/');
+        await postWithoutToken(page, 'newsletter/subscriber/new/', {email: uniqueEmail()});
+        await open(page, 'contact/');
+        await expect(messages(page)).toContainText(/reCAPTCHA/i);
+        await expect(messages(page)).not.toContainText('Thank you for your subscription');
     });
 });

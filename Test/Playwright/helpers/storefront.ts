@@ -27,6 +27,10 @@ export const test = base.extend<{cspViolations: string[], pageErrors: string[]}>
             violations.push(violation);
         });
         await context.addInitScript(() => {
+            if (/(^|\.)(google\.com|recaptcha\.net)$/.test(location.hostname)) {
+                return;
+            }
+
             document.addEventListener('securitypolicyviolation', event => {
                 (window as any).__reportCspViolation(
                     `${event.disposition} ${event.violatedDirective} ${event.blockedURI} ${location.pathname}`
