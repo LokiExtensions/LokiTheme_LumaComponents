@@ -11,6 +11,7 @@ function page(html, prepare = () => {}) {
     const dom = new JSDOM(html, {url: 'https://shop.example/fr/product.html', runScripts: 'outside-only'});
     prepare(dom.window);
     dom.window.eval(read('web/js/catalog.js'));
+    dom.window.LokiCatalog.init(dom.window.document);
     return dom.window;
 }
 
