@@ -8,10 +8,10 @@ export async function placeOrder(page: ExtendedPage, email?: string) {
     }
 
     const address: Record<string, string> = {
+        'shipping.country_id': 'NL',
         'shipping.firstname': 'Ada',
         'shipping.lastname': 'Lovelace',
         'shipping.street0': 'Teststreet 1',
-        'shipping.country_id': 'NL',
         'shipping.postcode': '1012 AB',
         'shipping.city': 'Amsterdam',
         'shipping.telephone': '0612345678',
