@@ -23,6 +23,9 @@
         </referenceBlock>
         <referenceBlock name="wishlist_sidebar" template="LokiTheme_LumaComponents::sidebar/wishlist.phtml"/>
         <referenceBlock name="sale.reorder.sidebar" template="LokiTheme_LumaComponents::sidebar/reorder.phtml"/>
+        <referenceBlock name="catalog.compare.link" template="LokiTheme_LumaComponents::compare/link.phtml"/>
+        <referenceBlock name="checkout.registration"
+                        template="LokiTheme_LumaComponents::checkout/registration.phtml"/>
         <referenceBlock name="reviews.tab" template="LokiTheme_LumaComponents::review/list.phtml"/>
         <referenceBlock name="loki.script">
             <block name="loki.script.function.toggle"

@@ -23,6 +23,7 @@ class ReplacementInventoryTest extends TestCase
         ],
         'checkout' => [
             'templates/cart/checkout-link.phtml',
+            'templates/checkout/registration.phtml',
         ],
         'customer' => [
             'templates/script/component/customer/forms.phtml',
@@ -39,6 +40,7 @@ class ReplacementInventoryTest extends TestCase
             'layout/loki_theme_wishlist_index_configure.xml',
         ],
         'compare' => [
+            'templates/compare/link.phtml',
             'templates/sidebar/compare.phtml',
             'templates/script/component/sidebar.phtml',
             'templates/script/component/storefront.phtml',

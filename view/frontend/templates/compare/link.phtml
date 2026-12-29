@@ -1,0 +1,10 @@
+<?php
+declare(strict_types=1);
+?>
+<li class="item link compare" x-data="LumaSidebar" data-section="compare-products" x-show="filled" x-cloak>
+    <a class="action compare" title="<?= $escaper->escapeHtmlAttr(__('Compare Products')) ?>"
+       href="<?= $escaper->escapeUrl($block->getUrl('catalog/product_compare')) ?>">
+        <?= $escaper->escapeHtml(__('Compare Products')) ?>
+        <span class="counter qty" x-text="section.countCaption"></span>
+    </a>
+</li>

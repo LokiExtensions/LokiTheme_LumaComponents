@@ -21,6 +21,8 @@ class RemoveLegacyHtmlBindings implements ObserverInterface
     private const ATTRIBUTE = '~(?<space>\s*+)(?<name>[^\s"\'>/=]++)'
         . '(?:\s*+=\s*+(?:"(?<double>[^"]*+)"|\'(?<single>[^\']*+)\'|(?<bare>[^\s>]++)))?+~';
 
+    private const POPUP_URL = '~"popupWindow".*?"windowURL"\s*+:\s*+"(?<url>https?://[^"<>]++)"~s';
+
     private const LEGACY_CODE = '~^(?:\s++|//[^\n]*+|/\*.*?\*/)*+(?:require(?:js)?(?:\.config)?|define)\s*+\(~s';
 
     public function __construct(
@@ -63,6 +65,15 @@ class RemoveLegacyHtmlBindings implements ObserverInterface
         }, $html) ?? $html;
     }
 
+    private function restorePopupLink(string $tag): string
+    {
+        if (!str_starts_with(strtolower($tag), '<a') || preg_match(self::POPUP_URL, $tag, $popup) !== 1) {
+            return $tag;
+        }
+
+        return str_replace(' href="#"', ' href="' . $popup['url'] . '" target="_blank" rel="noopener"', $tag);
+    }
+
     private function removeAttributes(string $tag): string
     {
         return preg_replace_callback(
@@ -76,7 +87,7 @@ class RemoveLegacyHtmlBindings implements ObserverInterface
 
                 return in_array($name, ['data-bind', 'data-mage-init'], true) ? '' : $match[0];
             },
-            $tag
+            $this->restorePopupLink($tag)
         ) ?? $tag;
     }
 

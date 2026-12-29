@@ -23,6 +23,25 @@ class RemoveLegacyRedirectTest extends TestCase
         );
     }
 
+    public function testTrackingPopupLinksBecomeOrdinaryLinks(): void
+    {
+        $url = 'https://shop.example/shipping/tracking/popup?hash=a&amp;b=1';
+        $init = ' data-mage-init=\'{"popupWindow": {' . "\n" . '"windowURL":"' . $url . '","width":800}}\'';
+
+        $this->assertSame(
+            '<a href="' . $url . '" target="_blank" rel="noopener" class="action track">Track</a>',
+            $this->filter('<a href="#"' . $init . ' class="action track">Track</a>')
+        );
+    }
+
+    public function testPopupWithoutWebUrlKeepsItsLink(): void
+    {
+        $this->assertSame(
+            '<a href="#">Track</a>',
+            $this->filter('<a href="#" data-mage-init=\'{"popupWindow":{"windowURL":"javascript:x()"}}\'>Track</a>')
+        );
+    }
+
     private function filter(string $html): string
     {
         $activationConfig = $this->createMock(ActivationConfig::class);
