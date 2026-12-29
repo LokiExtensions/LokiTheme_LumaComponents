@@ -36,7 +36,8 @@ declare(strict_types=1);
                 });
                 const required = '.field.required input, .field.required select, .field.required textarea';
                 form.querySelectorAll(required).forEach(field => {
-                    if (field.type !== 'hidden' && !field.disabled) field.required = true;
+                    if (field.type === 'hidden' || field.disabled || field.closest?.('.field.additional')) return;
+                    field.required = true;
                 });
                 const password = form.querySelector('[name="password"]');
                 const confirmation = form.querySelector('[name="password_confirmation"]');

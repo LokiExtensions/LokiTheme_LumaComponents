@@ -326,3 +326,17 @@ test('the address save button that core renders disabled is enabled for native v
     factory().enhance(document.querySelector('form'));
     assert.equal(document.querySelector('button').disabled, false);
 });
+
+test('optional additional lines inside a required field stay optional', () => {
+    let factory;
+    const {window, document} = page(
+        '<form><div class="field street required"><input id="street_1">'
+        + '<div class="field additional"><input id="street_2"></div></div></form>',
+        ['script/component/customer/forms.phtml'],
+        w => {w.Alpine = {data: (_, value) => {factory = value;}};}
+    );
+    window.document.dispatchEvent(new window.Event('alpine:init'));
+    factory().enhance(document.querySelector('form'));
+    assert.equal(document.getElementById('street_1').required, true);
+    assert.equal(document.getElementById('street_2').required, false);
+});
