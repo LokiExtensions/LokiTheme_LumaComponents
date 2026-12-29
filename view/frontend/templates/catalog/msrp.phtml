@@ -42,7 +42,7 @@ $msrpPrice = $block->renderAmount(
             <?= /* @noEscape */ $block->getRealPriceHtml() ?>
         </p>
         <?php if ($block->getZone() === Render::ZONE_ITEM_VIEW && $product->isSaleable()): ?>
-            <button type="submit" form="product_addtocart_form" class="action tocart primary">
+            <button type="submit" form="product_addtocart_form" class="action tocart primary" data-loki-dialog-submit>
                 <?= $escaper->escapeHtml(__('Add to Cart')) ?>
             </button>
         <?php endif; ?>

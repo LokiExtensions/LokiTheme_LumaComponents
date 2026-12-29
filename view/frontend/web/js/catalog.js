@@ -644,6 +644,13 @@
         dialog.querySelectorAll('[data-loki-dialog-close]').forEach(close => {
             close.addEventListener('click', () => closeDialog(dialog));
         });
+        dialog.querySelectorAll('[data-loki-dialog-submit]').forEach(submit => {
+            submit.addEventListener('click', event => {
+                event.preventDefault();
+                closeDialog(dialog);
+                submit.form?.requestSubmit();
+            });
+        });
     }
 
     function characterCounter(field) {

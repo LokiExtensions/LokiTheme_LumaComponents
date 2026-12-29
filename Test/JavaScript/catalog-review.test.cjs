@@ -100,3 +100,17 @@ test('the zoomed image is named, focused and pannable with the arrow keys', () =
     assert.equal(image.getAttribute('src'), '/two-full.jpg');
     assert.match(read('templates/catalog/gallery.phtml'), /data-stage-text="<\?= \$escaper->escapeHtmlAttr\(__\(/);
 });
+
+test('adding to cart from the price popup closes it first so validation is visible', () => {
+    const window = page(`<form id="product_addtocart_form"></form><button type="button" data-loki-dialog="map">Click for price</button>
+        <dialog id="map"><button type="submit" form="product_addtocart_form" data-loki-dialog-submit>Add to Cart</button></dialog>`);
+    const dialog = window.document.getElementById('map');
+    const states = [];
+    window.document.querySelector('form').requestSubmit = () => states.push(dialog.open);
+    window.document.querySelector('[data-loki-dialog]').click();
+    const event = new window.MouseEvent('click', {bubbles: true, cancelable: true});
+    dialog.querySelector('[data-loki-dialog-submit]').dispatchEvent(event);
+    assert.equal(event.defaultPrevented, true);
+    assert.deepEqual(states, [false]);
+    assert.match(read('templates/catalog/msrp.phtml'), /data-loki-dialog-submit/);
+});
