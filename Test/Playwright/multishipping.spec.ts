@@ -14,6 +14,15 @@ async function fillAddress(page: Page, street: string, city: string, region: str
     await page.getByRole('button', {name: 'Save Address'}).click();
 }
 
+async function choosePayment(page: Page) {
+    const payment = page.locator('#p_method_checkmo');
+    if (await payment.isVisible()) {
+        await payment.check();
+    }
+
+    await expect(payment).toBeChecked();
+}
+
 test.describe('Multishipping checkout', () => {
     test('does not prefetch address links that change the quote', async ({page}) => {
         await register(page);
@@ -74,12 +83,7 @@ test.describe('Multishipping checkout', () => {
 
         await expect(page).toHaveURL(/multishipping\/checkout\/billing/);
         await expectReplaced(page, {shell: false});
-        const payment = page.locator('#p_method_checkmo');
-        if (await payment.isVisible()) {
-            await payment.check();
-        }
-
-        await expect(payment).toBeChecked();
+        await choosePayment(page);
         await page.getByRole('button', {name: 'Go to Review Your Order'}).click();
 
         await expect(page).toHaveURL(/multishipping\/checkout\/overview/);
@@ -102,6 +106,7 @@ test.describe('Multishipping checkout', () => {
         await page.goto('multishipping/checkout/');
         await fillAddress(page, '1 First Street', 'Los Angeles', 'California', '90001');
         await expect(page).toHaveURL(/multishipping\/checkout\/addresses/);
+        await expectReplaced(page, {shell: false});
         await page.getByRole('button', {name: 'Go to Shipping Information'}).click();
         await expect(page).toHaveURL(/multishipping\/checkout\/shipping/);
         await expectReplaced(page, {shell: false});
@@ -129,6 +134,9 @@ test.describe('Multishipping checkout', () => {
 
         await page.locator('#shipping_method_form input[type="radio"][value="flatrate_flatrate"]').check();
         await page.getByRole('button', {name: 'Continue to Billing Information'}).click();
+        await expect(page).toHaveURL(/multishipping\/checkout\/billing/);
+        await expectReplaced(page, {shell: false});
+        await choosePayment(page);
         await page.getByRole('button', {name: 'Go to Review Your Order'}).click();
         await page.getByRole('button', {name: 'Place Order'}).click();
         await expect(page).toHaveURL(/multishipping\/checkout\/success/);
