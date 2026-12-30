@@ -12,7 +12,7 @@ The rows below were written from one full browser run on an unchanged, clean rev
 ### Runs after the header run
 
 - A later full run on the same platform, after fixes to redirect messages and the PayPal review page, ran the same 123 tests: 122 passed and one (the narrow-screen order tracking link) passed only on retry. The table is not regenerated from that run.
-- The PayPal billing agreement rows (signing, account list, view, cancel, and the account page form) come from a later run on the same platform, after the `paypal-billing-agreement` spec and the PayPal sandbox cases were added: 129 tests, 128 passed, 1 failed (the multishipping gift message test, fixed afterwards by choosing a payment method and waiting for hydration; the test was repeated, the whole suite was not rerun for this table).
+- The PayPal billing agreement rows (signing, account list, view, cancel, and the account page form) come from a later run on the same platform, after the `paypal-billing-agreement` spec and the PayPal sandbox cases were added: 129 tests, 128 passed, 1 failed (the multishipping gift message test, fixed afterwards by choosing a payment method and waiting for hydration; the whole suite was then rerun on the final functional revision: 129 tests, 129 passed, 0 skipped, no retries; this table was not regenerated from that run).
 - The rows marked `de-scoped, legacy fallback` were added after the header run. They are covered by unit and integration tests, plus the routes named in each row, not by that browser run.
 - A run of the CI `playwright` job's steps on Magento 2.4.8-p5, PHP 8.3 (Docker containers, PHP built-in server, Playwright runner image v1.56.1): 129 tests, 120 passed, **5 failed**, 4 skipped. See "Product failures".
 

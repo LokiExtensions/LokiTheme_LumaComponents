@@ -81,7 +81,7 @@ Executed on 2026-12-30 in the `yireo/magento2installed` Docker images (the PHP v
 | 2.4.8 | 8.2.35 | 10.5.67 | OK (196 tests, 446 assertions) | OK (2 tests, 500 assertions) | OK (12 tests, 37 assertions) | NOT RUN |
 | 2.4.8-p5 | 8.3.36 | 10.5.67 | OK (196 tests, 446 assertions) | OK (2 tests, 500 assertions) | OK (12 tests, 37 assertions) | **120 passed, 5 FAILED, 4 skipped** (129 tests, see below) |
 | 2.4.9 | 8.4.27 | 10.5.67 | OK (196 tests, 446 assertions); the Magento image's `phpunit.xml.dist` loads an Allure extension that is incompatible with PHPUnit 10 and adds one runner warning | OK (2 tests, 500 assertions); same runner warning | OK (12 tests, 37 assertions) | NOT RUN here |
-| MageOS 4.0.0 | 8.5.12 | 10.5.67 | OK (188 tests, 429 assertions) | OK (2 tests, 500 assertions) | NOT RUN on the revision of this row. An earlier run on an uncommitted working tree gave OK (12 tests, 36 assertions) | 128 passed, 1 failed (129 tests; see below) |
+| MageOS 4.0.0 | 8.5.12 | 10.5.67 | OK (196 tests, 446 assertions) | OK (2 tests, 500 assertions) | OK (12 tests, 37 assertions) | 129 passed, 0 failed, 0 skipped (129 tests, `--retries=0`; see below) |
 
 Notes per row and result:
 
@@ -90,7 +90,7 @@ Notes per row and result:
 - **PHP 8.5 integration.** No `magento2installed` image exists for PHP 8.5.
 - **Which run the browser results come from.**
   - The coverage matrix header (123 tests, 123 passed) comes from the first full run on MageOS 4.0.0 with PHP 8.5.12. It predates the later rows.
-  - A later run on that environment, after the PayPal billing agreement spec was added, ran 129 tests: 128 passed and 1 failed (the multishipping gift message test). That test was fixed afterwards (a payment method was never chosen and the page was clicked before hydration) and repeated with and without a second payment method; the whole suite was not rerun for this document. The four PayPal sandbox tests (two in `paypal`, two in `paypal-billing-agreement`) ran in that run.
+  - A later run on that environment, after the PayPal billing agreement spec was added, ran 129 tests: 128 passed and 1 failed (the multishipping gift message test). That test was fixed afterwards (a payment method was never chosen and the page was clicked before hydration). The whole suite was then rerun on the final functional revision (`f0486fc`, later commits changed only documentation, a unit test, `require-dev` and CI hook scripts): 129 tests, 129 passed, 0 failed, 0 skipped, no retries; the unit, Eris and integration figures of this row come from that revision as well. The PayPal sandbox tests ran in these runs.
   - The 2.4.8-p5 run is described below. It is the only run that follows the steps of the `playwright` CI job.
   - No browser tests were run on the other rows.
 - **2.4.8-p5 browser run.** The steps of the `playwright` job (developer mode, Luma, built-in full-page cache, the Loki functional-test harness at its `main`) were reproduced with Docker containers, the PHP built-in server (`php -S`) and the `mcr.microsoft.com/playwright:v1.56.1-noble` runner, not on GitHub Actions. The 4 skipped tests need PayPal sandbox credentials. `Test/Playwright/prepare-ci.sh` was executed in this run with placeholder values for the CI secrets, so its steps ran to completion; it has not run in GitHub Actions.
