@@ -28,9 +28,9 @@
     },
     "require-dev": {
         "ext-json": "*",
-        "giorgiosironi/eris": "^1.0",
+        "giorgiosironi/eris": "^0.14.1 || ^1.0",
         "magento/module-payment": "^100.4",
-        "phpunit/phpunit": "^10.5"
+        "phpunit/phpunit": "^9.6 || ^10.5"
     },
     "suggest": {
         "magento/module-gift-message": "Keep gift messages working in multishipping without legacy JavaScript",

@@ -24,6 +24,9 @@ class GalleryTest extends TestCase
         ];
     }
 
+    /**
+     * @dataProvider images
+     */
     #[DataProvider('images')]
     public function testMainImage(array $gallery, string $expected): void
     {

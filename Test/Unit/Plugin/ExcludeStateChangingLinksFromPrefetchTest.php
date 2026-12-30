@@ -13,6 +13,9 @@ class ExcludeStateChangingLinksFromPrefetchTest extends TestCase
 {
     private const RULES = ['prefetch' => [['source' => 'document', 'where' => ['and' => [['href_matches' => '/*']]]]]];
 
+    /**
+     * @dataProvider stateChangingLinks
+     */
     #[DataProvider('stateChangingLinks')]
     public function testLinksThatChangeStateAreExcluded(string $href): void
     {
@@ -34,6 +37,9 @@ class ExcludeStateChangingLinksFromPrefetchTest extends TestCase
         ]);
     }
 
+    /**
+     * @dataProvider harmlessLinks
+     */
     #[DataProvider('harmlessLinks')]
     public function testOrdinaryPagesStayPrefetchable(string $path): void
     {

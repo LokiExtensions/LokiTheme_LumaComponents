@@ -18,6 +18,9 @@ use PHPUnit\Framework\TestCase;
 
 class ReplaceCoreTemplatesTest extends TestCase
 {
+    /**
+     * @dataProvider replacements
+     */
     #[DataProvider('replacements')]
     public function testCoreTemplatesAreReplacedWhenActive(string $template, string $replacement): void
     {
@@ -66,6 +69,9 @@ class ReplaceCoreTemplatesTest extends TestCase
         $this->execute($block, true);
     }
 
+    /**
+     * @dataProvider giftMessageCheckoutTypes
+     */
     #[DataProvider('giftMessageCheckoutTypes')]
     public function testOnlyTheMultishippingGiftMessageFormIsReplaced(string $checkoutType, int $replaced): void
     {
@@ -89,6 +95,9 @@ class ReplaceCoreTemplatesTest extends TestCase
         ];
     }
 
+    /**
+     * @dataProvider payPalShortcuts
+     */
     #[DataProvider('payPalShortcuts')]
     public function testPayPalShortcutTemplatesAreReplaced(string $module, string $template, int $replaced): void
     {

@@ -30,6 +30,9 @@ class RegionLayoutReachTest extends TestCase
         return array_combine($routes, array_map(static fn (string $route): array => [$route], $routes));
     }
 
+    /**
+     * @dataProvider pagesWithCountrySelect
+     */
     #[DataProvider('pagesWithCountrySelect')]
     public function testRegionScriptIsReachedFromTheRouteHandle(string $route): void
     {

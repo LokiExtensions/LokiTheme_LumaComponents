@@ -12,6 +12,9 @@ class PayPalShortcutTest extends TestCase
 {
     private const START = 'https://shop.test/paypal/express/start/button/1/';
 
+    /**
+     * @dataProvider variants
+     */
     #[DataProvider('variants')]
     public function testCartShortcutsLinkToTheStartUrl(string $variant, string $url, string $label): void
     {

@@ -58,6 +58,9 @@ class ThemeConfigTest extends TestCase
         ];
     }
 
+    /**
+     * @dataProvider ancestries
+     */
     #[DataProvider('ancestries')]
     public function testOnlyThemesDerivedFromBlankOrLumaAreModified(array $paths, bool $expected): void
     {

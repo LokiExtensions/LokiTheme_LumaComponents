@@ -13,6 +13,9 @@ use PHPUnit\Framework\TestCase;
 
 class RemoveLegacyHtmlBindingsPrecheckTest extends TestCase
 {
+    /**
+     * @dataProvider unmarkedMarkup
+     */
     #[DataProvider('unmarkedMarkup')]
     public function testMarkupWithoutLegacyMarkersIsNotTokenized(string $html): void
     {
@@ -31,6 +34,9 @@ class RemoveLegacyHtmlBindingsPrecheckTest extends TestCase
         ];
     }
 
+    /**
+     * @dataProvider markedMarkup
+     */
     #[DataProvider('markedMarkup')]
     public function testMarkupWithALegacyMarkerIsTokenized(string $html): void
     {

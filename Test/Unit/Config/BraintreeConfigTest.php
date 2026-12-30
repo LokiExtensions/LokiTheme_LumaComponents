@@ -24,6 +24,9 @@ class BraintreeConfigTest extends TestCase
         ];
     }
 
+    /**
+     * @dataProvider configurations
+     */
     #[DataProvider('configurations')]
     public function testOnlyAnEnabledStorefrontWalletCounts(bool $installed, array $active, bool $expected): void
     {

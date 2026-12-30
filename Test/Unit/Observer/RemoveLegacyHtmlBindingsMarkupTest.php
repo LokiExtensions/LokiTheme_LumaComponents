@@ -13,6 +13,9 @@ use PHPUnit\Framework\TestCase;
 
 class RemoveLegacyHtmlBindingsMarkupTest extends TestCase
 {
+    /**
+     * @dataProvider partialFragments
+     */
     #[DataProvider('partialFragments')]
     public function testPartialFragmentsKeepTheirStructure(string $html, string $expected): void
     {
@@ -32,6 +35,9 @@ class RemoveLegacyHtmlBindingsMarkupTest extends TestCase
         ];
     }
 
+    /**
+     * @dataProvider preservedMarkup
+     */
     #[DataProvider('preservedMarkup')]
     public function testUnrelatedMarkupIsByteIdentical(string $html): void
     {
@@ -72,6 +78,9 @@ class RemoveLegacyHtmlBindingsMarkupTest extends TestCase
         self::assertSame('<script>window.a = "<i data-bind=1>";</script>', $this->filter($html));
     }
 
+    /**
+     * @dataProvider legacyScripts
+     */
     #[DataProvider('legacyScripts')]
     public function testLegacyScriptsAreRemoved(string $script): void
     {

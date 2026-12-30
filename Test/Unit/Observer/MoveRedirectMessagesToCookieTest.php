@@ -33,6 +33,9 @@ class MoveRedirectMessagesToCookieTest extends TestCase
         ];
     }
 
+    /**
+     * @dataProvider responses
+     */
     #[DataProvider('responses')]
     public function testMessagesLeaveTheSessionWithTheRedirect(
         bool $active,

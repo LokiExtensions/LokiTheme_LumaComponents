@@ -43,6 +43,9 @@ class LegacyFallbackTest extends TestCase
         ];
     }
 
+    /**
+     * @dataProvider legacyRoutes
+     */
     #[DataProvider('legacyRoutes')]
     #[Config('LokiTheme_LumaComponents/general/themes', 'Magento/luma', 'store', 'default')]
     public function testLegacyRoutesKeepTheNativeStorefront(string $controller, string $action): void

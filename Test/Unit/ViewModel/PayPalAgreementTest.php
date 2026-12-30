@@ -11,6 +11,9 @@ use PHPUnit\Framework\TestCase;
 
 class PayPalAgreementTest extends TestCase
 {
+    /**
+     * @dataProvider settings
+     */
     #[DataProvider('settings')]
     public function testQuestionIsOnlyEnabledWhenTheCustomerIsAsked(?string $setting, bool $expected): void
     {

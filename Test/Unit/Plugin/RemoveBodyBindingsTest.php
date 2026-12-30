@@ -26,6 +26,9 @@ class RemoveBodyBindingsTest extends TestCase
         );
     }
 
+    /**
+     * @dataProvider untouchedResponses
+     */
     #[DataProvider('untouchedResponses')]
     public function testOtherResponsesAreByteIdentical(string $html, bool $active): void
     {

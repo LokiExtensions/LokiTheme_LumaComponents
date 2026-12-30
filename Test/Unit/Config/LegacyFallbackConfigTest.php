@@ -31,6 +31,9 @@ class LegacyFallbackConfigTest extends TestCase
         ];
     }
 
+    /**
+     * @dataProvider routes
+     */
     #[DataProvider('routes')]
     public function testRoutesThatKeepLegacyScripts(string $action, bool $expected): void
     {

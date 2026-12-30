@@ -22,6 +22,9 @@ class MultishippingPaymentConfigTest extends TestCase
         ];
     }
 
+    /**
+     * @dataProvider methods
+     */
     #[DataProvider('methods')]
     public function testAnyMethodThatIsNotKnownOfflineNeedsLegacyForms(array $codes, bool $expected): void
     {
