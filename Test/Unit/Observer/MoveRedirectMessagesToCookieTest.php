@@ -41,7 +41,7 @@ class MoveRedirectMessagesToCookieTest extends TestCase
         int $moves
     ): void {
         $activation = $this->createMock(ActivationConfig::class);
-        $activation->method('isActive')->willReturn($active);
+        $activation->method('isEnabledForStore')->willReturn($active);
         $messages = $this->createMock(Collection::class);
         $messages->method('getCount')->willReturn($messageCount);
         $messageManager = $this->createMock(ManagerInterface::class);
@@ -62,7 +62,7 @@ class MoveRedirectMessagesToCookieTest extends TestCase
     public function testAFailingCookieWriteKeepsTheMessagesAndTheRedirect(): void
     {
         $activation = $this->createMock(ActivationConfig::class);
-        $activation->method('isActive')->willReturn(true);
+        $activation->method('isEnabledForStore')->willReturn(true);
         $messages = $this->createMock(Collection::class);
         $messages->method('getCount')->willReturn(1);
         $items = [$this->createMock(MessageInterface::class)];

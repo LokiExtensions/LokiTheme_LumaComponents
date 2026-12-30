@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace LokiTheme\LumaComponents\Test\Unit\Config;
 
 use LokiTheme\LumaComponents\Config\ActivationConfig;
+use LokiTheme\LumaComponents\Config\LegacyFallbackConfig;
 use LokiTheme\LumaComponents\Config\ReplacementConfig;
 use LokiTheme\LumaComponents\Config\ThemeConfig;
 use Magento\Framework\View\Design\ThemeInterface;
@@ -92,8 +93,41 @@ class ActivationConfigTest extends TestCase
         self::assertFalse($subject->isActive());
     }
 
-    private function createSubject(ThemeConfig $themeConfig, ReplacementConfig $replacementConfig): ActivationConfig
+    public function testALegacyRouteDoesNotLeakIntoTheMemoizedStoreResult(): void
     {
+        $theme = $this->createMock(ThemeConfig::class);
+        $theme->method('modifyCurrentTheme')->willReturn(true);
+        $replacement = $this->createMock(ReplacementConfig::class);
+        $replacement->method('isReady')->willReturn(true);
+        $fallback = $this->createMock(LegacyFallbackConfig::class);
+        $fallback->method('appliesToRequest')->willReturnOnConsecutiveCalls(true, false, true);
+        $subject = $this->createSubject($theme, $replacement, $fallback);
+
+        self::assertFalse($subject->isActive());
+        self::assertTrue($subject->isActive());
+        self::assertFalse($subject->isActive());
+        self::assertTrue($subject->isEnabledForStore());
+    }
+
+    public function testAStoreThatNeedsLegacyScriptsKeepsTheNativeStorefront(): void
+    {
+        $theme = $this->createMock(ThemeConfig::class);
+        $theme->method('modifyCurrentTheme')->willReturn(true);
+        $replacement = $this->createMock(ReplacementConfig::class);
+        $replacement->method('isReady')->willReturn(true);
+        $fallback = $this->createMock(LegacyFallbackConfig::class);
+        $fallback->method('appliesToStore')->willReturn(true);
+        $subject = $this->createSubject($theme, $replacement, $fallback);
+
+        self::assertFalse($subject->isActive());
+        self::assertFalse($subject->isEnabledForStore());
+    }
+
+    private function createSubject(
+        ThemeConfig $themeConfig,
+        ReplacementConfig $replacementConfig,
+        ?LegacyFallbackConfig $fallback = null
+    ): ActivationConfig {
         $store = $this->createMock(StoreInterface::class);
         $store->method('getId')->willReturnCallback(fn (): int => $this->storeId);
         $storeManager = $this->createMock(StoreManagerInterface::class);
@@ -103,6 +137,12 @@ class ActivationConfigTest extends TestCase
         $design = $this->createMock(DesignInterface::class);
         $design->method('getDesignTheme')->willReturn($theme);
 
-        return new ActivationConfig($themeConfig, $replacementConfig, $storeManager, $design);
+        return new ActivationConfig(
+            $themeConfig,
+            $replacementConfig,
+            $storeManager,
+            $design,
+            $fallback ?? $this->createMock(LegacyFallbackConfig::class)
+        );
     }
 }

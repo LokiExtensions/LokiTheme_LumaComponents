@@ -33,6 +33,8 @@
     },
     "suggest": {
         "magento/module-gift-message": "Keep gift messages working in multishipping without legacy JavaScript",
+        "magento/module-multishipping": "Keep multishipping working without legacy JavaScript",
+        "paypal/module-braintree-core": "Braintree storefront features keep the legacy Luma JavaScript",
         "magento/module-paypal": "Keep PayPal Express checkout buttons working without legacy JavaScript",
         "mage-os/module-theme-optimization": "Its link prefetching is restricted so that links which change state are never prefetched",
         "magento/module-msrp": "Keep minimum advertised price working without legacy JavaScript",

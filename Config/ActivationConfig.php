@@ -15,16 +15,24 @@ class ActivationConfig implements ResetAfterRequestInterface
         private readonly ThemeConfig $themeConfig,
         private readonly ReplacementConfig $replacementConfig,
         private readonly StoreManagerInterface $storeManager,
-        private readonly DesignInterface $design
+        private readonly DesignInterface $design,
+        private readonly LegacyFallbackConfig $legacyFallbackConfig
     ) {
     }
 
     public function isActive(): bool
     {
+        return $this->isEnabledForStore() && !$this->legacyFallbackConfig->appliesToRequest();
+    }
+
+    public function isEnabledForStore(): bool
+    {
         $context = $this->storeManager->getStore()->getId() . ':' . $this->design->getDesignTheme()->getThemePath();
 
         return $this->results[$context]
-            ??= $this->themeConfig->modifyCurrentTheme() && $this->replacementConfig->isReady();
+            ??= $this->themeConfig->modifyCurrentTheme()
+                && $this->replacementConfig->isReady()
+                && !$this->legacyFallbackConfig->appliesToStore();
     }
 
     public function _resetState(): void // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore

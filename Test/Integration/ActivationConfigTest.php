@@ -5,6 +5,7 @@ namespace LokiTheme\LumaComponents\Test\Integration;
 
 use LokiTheme\LumaComponents\Config\ActivationConfig;
 use LokiTheme\LumaComponents\Config\ReplacementConfig;
+use LokiTheme\LumaComponents\Config\ThemeConfig;
 use Magento\Framework\Component\ComponentRegistrar;
 use Magento\Framework\View\DesignInterface;
 use Magento\TestFramework\Fixture\AppArea;
@@ -33,6 +34,17 @@ class ActivationConfigTest extends TestCase
         $objectManager->get(DesignInterface::class)->setDesignTheme('Magento/luma', 'frontend');
 
         self::assertFalse($objectManager->create(ActivationConfig::class)->isActive());
+    }
+
+    #[AppArea('frontend')]
+    #[Config('LokiTheme_LumaComponents/general/themes', 'Magento/luma,Hyva/default-csp', 'store', 'default')]
+    public function testAThemeWithoutBlankOrLumaAncestryKeepsItsOwnStorefront(): void
+    {
+        $objectManager = Bootstrap::getObjectManager();
+        $design = $objectManager->get(DesignInterface::class);
+        $design->setDesignTheme('Hyva/default-csp', 'frontend');
+
+        self::assertFalse($objectManager->get(ThemeConfig::class)->modifyCurrentTheme());
     }
 
     public function testRuntimeUsesRegisteredModuleSource(): void

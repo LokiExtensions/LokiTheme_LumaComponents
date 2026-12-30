@@ -41,7 +41,6 @@ class ReplacementInventoryTest extends TestCase
             'templates/script/component/paypal-review.phtml',
             'layout/loki_theme_luma_paypal_review.xml',
             'layout/loki_theme_paypal_express_review.xml',
-            'layout/loki_theme_paypal_payflowexpress_review.xml',
             'layout/loki_theme_paypal_billing_agreement_view.xml',
         ],
         'checkout' => [

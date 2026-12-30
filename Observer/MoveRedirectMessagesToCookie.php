@@ -28,7 +28,7 @@ class MoveRedirectMessagesToCookie implements ObserverInterface
     public function execute(Observer $observer): void
     {
         $response = $observer->getEvent()->getResponse();
-        if (!$response instanceof Http || !$response->isRedirect() || !$this->activationConfig->isActive()) {
+        if (!$response instanceof Http || !$response->isRedirect() || !$this->activationConfig->isEnabledForStore()) {
             return;
         }
 

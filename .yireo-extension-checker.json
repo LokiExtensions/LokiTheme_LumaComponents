@@ -24,6 +24,11 @@
         "Magento_CheckoutAgreements",
         "magento/module-checkout-agreements",
         "mage-os/module-checkout-agreements",
+        "Magento_Multishipping",
+        "magento/module-multishipping",
+        "mage-os/module-multishipping",
+        "PayPal_Braintree",
+        "paypal/module-braintree-core",
         "MageOS_ThemeOptimization",
         "mage-os/module-theme-optimization"
     ]
