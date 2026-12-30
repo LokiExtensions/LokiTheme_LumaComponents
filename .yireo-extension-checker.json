@@ -24,6 +24,7 @@
         "Magento_CheckoutAgreements",
         "magento/module-checkout-agreements",
         "mage-os/module-checkout-agreements",
+        "mage-os/module-payment",
         "Magento_Multishipping",
         "magento/module-multishipping",
         "mage-os/module-multishipping",

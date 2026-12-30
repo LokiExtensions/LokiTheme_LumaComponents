@@ -29,6 +29,7 @@
     "require-dev": {
         "ext-json": "*",
         "giorgiosironi/eris": "^1.0",
+        "magento/module-payment": "^100.4",
         "phpunit/phpunit": "^10.5"
     },
     "suggest": {
