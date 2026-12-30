@@ -8,6 +8,7 @@ use LokiTheme\LumaComponents\Config\ReplacementConfig;
 use LokiTheme\LumaComponents\Config\ThemeConfig;
 use Magento\Framework\Component\ComponentRegistrar;
 use Magento\Framework\View\DesignInterface;
+use Magento\Framework\View\Design\ThemeInterface;
 use Magento\TestFramework\Fixture\AppArea;
 use Magento\TestFramework\Fixture\Config;
 use Magento\TestFramework\Helper\Bootstrap;
@@ -40,11 +41,14 @@ class ActivationConfigTest extends TestCase
     #[Config('LokiTheme_LumaComponents/general/themes', 'Magento/luma,Hyva/default-csp', 'store', 'default')]
     public function testAThemeWithoutBlankOrLumaAncestryKeepsItsOwnStorefront(): void
     {
-        $objectManager = Bootstrap::getObjectManager();
-        $design = $objectManager->get(DesignInterface::class);
-        $design->setDesignTheme('Hyva/default-csp', 'frontend');
+        $theme = $this->createStub(ThemeInterface::class);
+        $theme->method('getThemePath')->willReturn('Hyva/default-csp');
+        $design = $this->createStub(DesignInterface::class);
+        $design->method('getDesignTheme')->willReturn($theme);
+        $themeConfig = Bootstrap::getObjectManager()->create(ThemeConfig::class, ['design' => $design]);
 
-        self::assertFalse($objectManager->get(ThemeConfig::class)->modifyCurrentTheme());
+        self::assertContains('Hyva/default-csp', $themeConfig->getThemes());
+        self::assertFalse($themeConfig->modifyCurrentTheme());
     }
 
     public function testRuntimeUsesRegisteredModuleSource(): void
