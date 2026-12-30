@@ -23,12 +23,11 @@ use Magento\Store\Model\StoreFactory;
 use Magento\Store\Model\StoreManagerInterface;
 
 $refuse = static function (string $reason): never {
-    fwrite(STDERR, 'Luma E2E fixtures refused: ' . $reason . PHP_EOL);
-    exit(1);
+    throw new \RuntimeException('Luma E2E fixtures refused: ' . $reason);
 };
 
 if (PHP_SAPI !== 'cli') {
-    exit(1);
+    $refuse('this script runs from the command line only');
 }
 
 if (getenv('LUMA_E2E_FIXTURES') !== '1') {
@@ -68,7 +67,12 @@ $exists = static function (string $sku) use ($products): bool {
     }
 };
 
-$createProduct = static function (string $sku, string $name, string $type, float $price) use (
+$createProduct = static function (
+    string $sku,
+    string $name,
+    string $type,
+    float $price
+) use (
     $objectManager,
     $websiteId
 ) {
@@ -232,7 +236,8 @@ if (!$eavConfig->getAttribute('catalog_product', $attributeCode)->getId()) {
     ]);
     $attribute->save();
     $setup = $objectManager->create(\Magento\Eav\Setup\EavSetup::class);
-    $setup->addAttributeToSet('catalog_product', 4, $setup->getDefaultAttributeGroupId('catalog_product', 4), $attributeCode);
+    $attributeGroup = $setup->getDefaultAttributeGroupId('catalog_product', 4);
+    $setup->addAttributeToSet('catalog_product', 4, $attributeGroup, $attributeCode);
     $eavConfig->clear();
 }
 
@@ -247,7 +252,11 @@ if (!$exists('luma-e2e-swatch')) {
         $child->setVisibility(1);
         $child->setCustomAttribute($attributeCode, $option['value']);
         $children[] = (int)$products->save($child)->getId();
-        $values[] = ['label' => $option['label'], 'attribute_id' => $attribute->getId(), 'value_index' => $option['value']];
+        $values[] = [
+            'label' => $option['label'],
+            'attribute_id' => $attribute->getId(),
+            'value_index' => $option['value'],
+        ];
     }
 
     $product = $createProduct('luma-e2e-swatch', 'Luma E2E Swatch', 'configurable', 10.0);
@@ -373,7 +382,7 @@ foreach ($collection as $product) {
         $product->getSku(),
         $product->getSku() === 'luma-e2e-fee'
             ? []
-            : array_unique(array_merge($products->get($product->getSku())->getCategoryIds(), [$category->getId()]))
+            : array_unique([...$products->get($product->getSku())->getCategoryIds(), $category->getId()])
     );
 }
 
@@ -406,7 +415,7 @@ $writer->save('design/theme/theme_id', $themeId);
 $writer->save('design/theme/theme_id', $themeId, 'stores', (int)$store->getId());
 $theme = $objectManager->get(\Magento\Framework\View\Design\Theme\ThemeProviderInterface::class)
     ->getThemeById((int)$themeId);
-$writer->save('LokiTheme_LumaComponents/general/themes', $theme->getThemePath() . ',Loki/luma,Loki/base');
+$writer->save('LokiTheme_LumaComponents/general/themes', $theme->getThemePath() . ',Loki/luma');
 $writer->save('currency/options/allow', 'EUR,USD');
 $writer->save('csp/mode/storefront/report_only', 0);
 $writer->save('csp/policies/storefront/scripts/inline', 0);
@@ -487,7 +496,8 @@ try {
 $orderSearch = $objectManager->get(\Magento\Framework\Api\SearchCriteriaBuilder::class)
     ->addFilter('customer_id', $customer->getId())
     ->create();
-if ($objectManager->get(\Magento\Sales\Api\OrderRepositoryInterface::class)->getList($orderSearch)->getTotalCount() === 0) {
+$orders = $objectManager->get(\Magento\Sales\Api\OrderRepositoryInterface::class)->getList($orderSearch);
+if ($orders->getTotalCount() === 0) {
     $storeManager->setCurrentStore((int)$defaultStore->getId());
     $carts = $objectManager->get(\Magento\Quote\Api\CartRepositoryInterface::class);
     $cartManagement = $objectManager->get(\Magento\Quote\Api\CartManagementInterface::class);
@@ -527,4 +537,4 @@ $objectManager->get(\Magento\Framework\App\Cache\Manager::class)->flush(
     $objectManager->get(\Magento\Framework\App\Cache\Manager::class)->getAvailableTypes()
 );
 
-echo 'Luma E2E fixtures ready', PHP_EOL;
+fwrite(STDOUT, 'Luma E2E fixtures ready' . PHP_EOL);
