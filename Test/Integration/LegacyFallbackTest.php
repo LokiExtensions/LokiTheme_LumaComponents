@@ -12,7 +12,10 @@ use Magento\Checkout\Model\Session as CheckoutSession;
 use Magento\Checkout\Test\Fixture\SetBillingAddress as SetBillingAddressFixture;
 use Magento\Framework\View\DesignInterface;
 use Magento\Framework\View\Result\PageFactory;
+use Magento\Payment\Api\Data\PaymentMethodInterfaceFactory;
+use Magento\Payment\Api\PaymentMethodListInterface;
 use Magento\Payment\Model\Method\SpecificationInterface;
+use Magento\Payment\Model\PaymentMethodList;
 use Magento\Quote\Test\Fixture\AddProductToCart as AddProductToCartFixture;
 use Magento\Quote\Test\Fixture\GuestCart as GuestCartFixture;
 use Magento\TestFramework\Fixture\AppArea;
@@ -101,7 +104,16 @@ class LegacyFallbackTest extends TestCase
         $objectManager = $this->objectManager();
         $allowEveryMethod = $this->createStub(SpecificationInterface::class);
         $allowEveryMethod->method('isSatisfiedBy')->willReturn(true);
+        $scripted = $objectManager->create(PaymentMethodInterfaceFactory::class)->create([
+            'code' => 'scripted',
+            'title' => 'Scripted',
+            'storeId' => 1,
+            'isActive' => true,
+        ]);
+        $activeMethods = $this->createStub(PaymentMethodListInterface::class);
+        $activeMethods->method('getActiveList')->willReturn([$scripted]);
         $objectManager->addSharedInstance($allowEveryMethod, 'multishippingPaymentSpecification');
+        $objectManager->addSharedInstance($activeMethods, PaymentMethodList::class);
         $this->useCart();
         $this->route('multishipping', 'checkout', 'billing');
 
@@ -109,6 +121,7 @@ class LegacyFallbackTest extends TestCase
             self::assertTrue($this->paymentForms()->requiresLegacyForms());
             self::assertFalse($this->activation()->isActive());
         } finally {
+            $objectManager->removeSharedInstance(PaymentMethodList::class);
             $objectManager->removeSharedInstance('multishippingPaymentSpecification');
         }
     }
