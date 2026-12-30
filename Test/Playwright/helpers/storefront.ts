@@ -7,7 +7,23 @@ export type {ExtendedPage};
 
 const browserTransitionNoise = /ViewTransition opt-in disabled|Transition was (aborted|skipped)/;
 
-export const test = base.extend<{cspViolations: string[], pageErrors: string[]}>({
+type Fixtures = {cspViolations: string[], pageErrors: string[]};
+
+export const test = base.extend<Fixtures, {compiledStylesheets: void}>({
+    // Developer mode compiles a stylesheet on its first request, which blocks rendering longer than assertions wait
+    compiledStylesheets: [async ({playwright}, use) => {
+        const request = await playwright.request.newContext({ignoreHTTPSErrors: true});
+        for (const path of ['', '?___store=luma_second']) {
+            const html = await (await request.get(new URL(path, process.env.TEST_URL).href)).text();
+            for (const [, href] of html.matchAll(/href="([^"]+\.css)"/g)) {
+                const stylesheet = await request.get(href);
+                expect(stylesheet.status(), `HTTP status of ${href}`).toBe(200);
+            }
+        }
+        await request.dispose();
+        await use();
+    }, {scope: 'worker', auto: true}],
+
     pageErrors: [async ({page, context}, use) => {
         const errors: string[] = [];
         page.setCatchErrors(false);
