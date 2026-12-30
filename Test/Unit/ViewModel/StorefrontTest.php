@@ -101,7 +101,7 @@ class StorefrontTest extends TestCase
     public function testCancelOrderIdIsEncodedWhenTheResolverDecodesIt(): void
     {
         $resolver = new class (null) {
-            public function __construct(?Uid $idEncoder)
+            public function __construct(public readonly ?Uid $idEncoder)
             {
             }
         };
@@ -112,7 +112,7 @@ class StorefrontTest extends TestCase
     public function testCancelOrderIdIsPlainWhenTheResolverTakesTheEntityId(): void
     {
         $resolver = new class (null) {
-            public function __construct(?Json $serializer)
+            public function __construct(public readonly ?Json $serializer)
             {
             }
         };
