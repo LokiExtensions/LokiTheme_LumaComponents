@@ -652,6 +652,8 @@
             const item = items[current];
             const source = item.videoUrl ? embedUrl(item.videoUrl) : '';
             stopVideo();
+            stage.setAttribute('aria-label', source
+                ? mediaName(root, item, current) : text(root, 'stageText', 'Image, use the arrow keys to pan'));
             image.hidden = zoom.hidden = source !== '';
             if (source) {
                 const frame = document.createElement('iframe');
@@ -702,7 +704,6 @@
             stage.className = 'loki-viewer-stage';
             stage.tabIndex = 0;
             stage.setAttribute('role', 'group');
-            stage.setAttribute('aria-label', text(root, 'stageText', 'Image, use the arrow keys to pan'));
             stage.append(image);
             image.addEventListener('click', () => zoom.click());
             const toolbar = document.createElement('div');

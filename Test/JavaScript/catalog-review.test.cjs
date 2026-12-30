@@ -321,3 +321,19 @@ test('videos are identified in the gallery and their frame is titled', () => {
     assert.equal(window.document.querySelector('dialog iframe').title, 'Video: Demo');
     assert.match(read('templates/catalog/gallery.phtml'), /data-video-text="<\?= \$escaper->escapeHtmlAttr\(__\('Video: %1', '%1'\)\)/);
 });
+
+test('the viewer stage is named after the item it shows', () => {
+    const window = page(`<div data-loki-gallery data-video-text="Video: %1" data-stage-text="Picture stage">
+        <a data-gallery-full href="/p.jpg"><img data-gallery-main></a><div data-gallery-thumbnails></div></div>`, window => {
+        window.document.querySelector('[data-loki-gallery]').dataset.lokiGallery = JSON.stringify([
+            photos[0], {img: '/q.jpg', full: '/q.jpg', videoUrl: 'https://youtu.be/def456', caption: 'Demo'}
+        ]);
+    });
+    window.document.querySelector('[data-gallery-full]').click();
+    const stage = () => window.document.querySelector('dialog .loki-viewer-stage').getAttribute('aria-label');
+    assert.equal(stage(), 'Picture stage');
+    window.document.querySelector('dialog .loki-viewer-next').click();
+    assert.equal(stage(), 'Video: Demo');
+    window.document.querySelector('dialog .loki-viewer-previous').click();
+    assert.equal(stage(), 'Picture stage');
+});
