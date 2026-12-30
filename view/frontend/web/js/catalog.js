@@ -637,6 +637,11 @@
         ? text(root, 'videoText', 'Video: %1').replace('%1', () => item.caption || String(index + 1))
         : item.caption || '';
 
+    const thumbnailName = (root, items, index) => {
+        const values = [mediaName(root, items[index], index) || text(root, 'imageText', 'Image'), index + 1, items.length];
+        return text(root, 'positionText', '%1 (%2 of %3)').replace(/%([123])/g, (match, number) => values[number - 1]);
+    };
+
     function fullscreen(root, state, select) {
         let dialog;
         let image;
@@ -961,7 +966,7 @@
             items.forEach((item, index) => {
                 const button = document.createElement('button');
                 button.type = 'button';
-                button.setAttribute('aria-label', mediaName(root, item, index) || String(index + 1));
+                button.setAttribute('aria-label', thumbnailName(root, items, index));
                 const image = document.createElement('img');
                 image.src = safeUrl(item.thumb || item.img);
                 image.alt = '';

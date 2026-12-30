@@ -315,7 +315,8 @@ test('videos are identified in the gallery and their frame is titled', () => {
         ]);
     });
     const thumbnails = window.document.querySelectorAll('[data-gallery-thumbnails] button');
-    assert.deepEqual(Array.from(thumbnails, button => button.getAttribute('aria-label')), ['Video: Demo', 'Video: 2', 'One']);
+    assert.deepEqual(Array.from(thumbnails, button => button.getAttribute('aria-label')),
+        ['Video: Demo (1 of 3)', 'Video: 2 (2 of 3)', 'One (3 of 3)']);
     assert.equal(window.document.querySelector('[data-gallery-main]').alt, 'Video: Demo');
     window.document.querySelector('[data-gallery-full]').click();
     assert.equal(window.document.querySelector('dialog iframe').title, 'Video: Demo');
@@ -336,4 +337,18 @@ test('the viewer stage is named after the item it shows', () => {
     assert.equal(stage(), 'Video: Demo');
     window.document.querySelector('dialog .loki-viewer-previous').click();
     assert.equal(stage(), 'Picture stage');
+});
+
+test('thumbnails with the same caption are told apart by their translated position', () => {
+    const window = page(`<div data-loki-gallery data-position-text="%1, %2 van %3" data-image-text="Afbeelding">
+        <a data-gallery-full href="/p.jpg"><img data-gallery-main></a><div data-gallery-thumbnails></div></div>`, window => {
+        window.document.querySelector('[data-loki-gallery]').dataset.lokiGallery = JSON.stringify([
+            {img: '/p.jpg', caption: 'Hammer %2'}, {img: '/q.jpg', caption: 'Hammer %2'}, {img: '/r.jpg'}
+        ]);
+    });
+    assert.deepEqual(Array.from(window.document.querySelectorAll('[data-gallery-thumbnails] button'),
+        button => button.getAttribute('aria-label')), ['Hammer %2, 1 van 3', 'Hammer %2, 2 van 3', 'Afbeelding, 3 van 3']);
+    const template = read('templates/catalog/gallery.phtml');
+    assert.match(template, /data-position-text="<\?= \$escaper->escapeHtmlAttr\(__\('%1 \(%2 of %3\)', '%1', '%2', '%3'\)\)/);
+    assert.match(template, /data-image-text="<\?= \$escaper->escapeHtmlAttr\(__\('Image'\)\)/);
 });
