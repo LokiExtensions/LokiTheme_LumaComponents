@@ -9,6 +9,7 @@ use LokiTheme\LumaComponents\Observer\ReplaceCoreTemplates;
 use Magento\Framework\Event;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\View\Element\Template;
+use Magento\GiftMessage\Block\Message\Inline;
 use Magento\Store\Api\Data\StoreInterface;
 use Magento\Store\Model\StoreManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -63,6 +64,29 @@ class ReplaceCoreTemplatesTest extends TestCase
         $block->expects($this->never())->method('setTemplate');
 
         $this->execute($block, true);
+    }
+
+    #[DataProvider('giftMessageCheckoutTypes')]
+    public function testOnlyTheMultishippingGiftMessageFormIsReplaced(string $checkoutType, int $replaced): void
+    {
+        $block = $this->getMockBuilder(Inline::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['getTemplate', 'setTemplate', 'getCheckoutType'])
+            ->getMock();
+        $block->method('getTemplate')->willReturn('Magento_GiftMessage::inline.phtml');
+        $block->method('getCheckoutType')->willReturn($checkoutType);
+        $block->expects($this->exactly($replaced))->method('setTemplate')
+            ->with('LokiTheme_LumaComponents::multishipping/gift-message.phtml');
+
+        $this->execute($block, true);
+    }
+
+    public static function giftMessageCheckoutTypes(): array
+    {
+        return [
+            ['multishipping_address', 1],
+            ['onepage_checkout', 0],
+        ];
     }
 
     /**

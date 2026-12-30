@@ -1,0 +1,73 @@
+<?php
+declare(strict_types=1);
+
+$entity = $block->getEntity();
+$addressId = (int)$entity->getId();
+$forms = [];
+if ($block->isMessagesAvailable()) {
+    $forms[] = [
+        'type' => 'quote_address',
+        'id' => $addressId,
+        'title' => __('Add Gift Options for the Entire Order'),
+        'message' => $block->getMessage(),
+    ];
+}
+foreach ($block->getItems() as $item) {
+    if ($block->isItemMessagesAvailable($item)) {
+        $forms[] = [
+            'type' => 'quote_address_item',
+            'id' => (int)$item->getId(),
+            'title' => __('Gift Message for %1', $item->getProduct()->getName()),
+            'message' => $block->getMessage($item),
+        ];
+    }
+}
+if (!$forms) {
+    return;
+}
+?>
+<fieldset class="fieldset gift-message">
+    <legend class="legend">
+        <span><?= $escaper->escapeHtml(__('Do you have any gift items in your order?')) ?></span>
+    </legend>
+    <?php foreach ($forms as $form): ?>
+        <?php
+        $name = 'giftmessage[' . $form['type'] . '][' . (int)$form['id'] . ']';
+        $id = 'gift-message-' . $form['type'] . '-' . (int)$form['id'];
+        $message = $form['message'];
+        $values = [
+            'from' => [__('From'), trim((string)$message->getSender()) ?: $block->getDefaultFrom()],
+            'to' => [__('To'), trim((string)$message->getRecipient()) ?: $block->getDefaultTo()],
+        ];
+        ?>
+        <details<?= trim((string)$message->getMessage()) !== '' ? ' open' : '' ?>>
+            <summary><?= $escaper->escapeHtml($form['title']) ?></summary>
+            <?php if ($form['type'] === 'quote_address_item'): ?>
+                <input type="hidden" name="<?= $escaper->escapeHtmlAttr($name . '[address]') ?>"
+                       value="<?= (int)$addressId ?>">
+            <?php endif; ?>
+            <?php foreach ($values as $field => [$label, $value]): ?>
+                <div class="field <?= $escaper->escapeHtmlAttr($field) ?>">
+                    <label class="label" for="<?= $escaper->escapeHtmlAttr($id . '-' . $field) ?>">
+                        <span><?= $escaper->escapeHtml($label) ?></span>
+                    </label>
+                    <div class="control">
+                        <input type="text" class="input-text" id="<?= $escaper->escapeHtmlAttr($id . '-' . $field) ?>"
+                               name="<?= $escaper->escapeHtmlAttr($name . '[' . $field . ']') ?>"
+                               value="<?= $escaper->escapeHtmlAttr($value) ?>">
+                    </div>
+                </div>
+            <?php endforeach; ?>
+            <div class="field text">
+                <label class="label" for="<?= $escaper->escapeHtmlAttr($id) ?>-message">
+                    <span><?= $escaper->escapeHtml(__('Message')) ?></span>
+                </label>
+                <div class="control">
+                    <textarea class="input-text" id="<?= $escaper->escapeHtmlAttr($id) ?>-message" rows="5" cols="40"
+                              name="<?= $escaper->escapeHtmlAttr($name . '[message]') ?>"
+                    ><?= $escaper->escapeHtml($message->getMessage()) ?></textarea>
+                </div>
+            </div>
+        </details>
+    <?php endforeach; ?>
+</fieldset>

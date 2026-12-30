@@ -165,3 +165,7 @@ summary:focus-visible,
 .link.wishlist .counter:empty {
     display: none;
 }
+.multicheckout summary {
+    display: list-item;
+    cursor: pointer;
+}

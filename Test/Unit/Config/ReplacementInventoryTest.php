@@ -32,6 +32,7 @@ class ReplacementInventoryTest extends TestCase
             'templates/script/component/multishipping.phtml',
             'templates/multishipping/address-select.phtml',
             'templates/multishipping/agreements.phtml',
+            'templates/multishipping/gift-message.phtml',
         ],
         'checkout' => [
             'templates/cart/checkout-link.phtml',

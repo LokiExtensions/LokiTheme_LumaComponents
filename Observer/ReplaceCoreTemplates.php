@@ -8,6 +8,7 @@ use LokiTheme\LumaComponents\Config\ActivationConfig;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
 use Magento\Framework\View\Element\Template;
+use Magento\GiftMessage\Block\Message\Inline;
 use Magento\Store\Model\StoreManagerInterface;
 
 class ReplaceCoreTemplates implements ObserverInterface
@@ -38,6 +39,10 @@ class ReplaceCoreTemplates implements ObserverInterface
 
         $template = (string)$block->getTemplate();
         $replacement = self::REPLACEMENTS[$template] ?? null;
+        if ($block instanceof Inline && $block->getCheckoutType() === 'multishipping_address') {
+            $replacement = 'multishipping/gift-message.phtml';
+        }
+
         $isHistoryWidget = preg_match(self::HISTORY_WIDGET, $template, $widget) === 1;
         if (($replacement === null && !$isHistoryWidget) || !$this->activationConfig->isActive()) {
             return;
