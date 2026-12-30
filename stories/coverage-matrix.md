@@ -1,10 +1,10 @@
 # Feature coverage matrix
 
-Written from one full browser run on an unchanged, clean revision: **109 tests, 109 passed, 0 failed, 0 skipped**, no retries.
+Written from one full browser run on an unchanged, clean revision: **123 tests, 123 passed, 0 failed, 0 skipped**, no retries.
 
 | | |
 |---|---|
-| Revision | `79469b6b47d72eaed2de6b6a52bb654b9a85b53a` |
+| Revision | `61511a36861788398ecc64dd2b6f200c10201c28` |
 | Platform | Mage-OS 4.0.0 (Magento 2.4.9 base), PHP 8.5.12 |
 | Theme | `Hersir/luma`, developer mode, full page cache on |
 | Browser | Chromium, one worker |
@@ -14,7 +14,7 @@ Result values:
 - `passed`: at least one test for the row passed. The last column names what that test does not verify.
 - `unmet`: no test covers the row. This says nothing about whether it works.
 
-Rows: 71 passed, 3 unmet.
+Rows: 74 passed, 6 unmet.
 
 Spec names refer to `Test/Playwright/<name>.spec.ts`.
 
@@ -104,21 +104,18 @@ Spec names refer to `Test/Playwright/<name>.spec.ts`.
 | Order cancellation | `account-features`: pending order | passed | Guest orders, rejected cancellation |
 | Fixed product tax details | `storefront-features`: cart toggle by click and keyboard | passed | Order view, tax summary |
 | Pager page size | `account-features`: order history | passed | Reviews and wish list pagers; more than one page |
-| Payment buttons such as PayPal and Braintree | none | unmet | PayPal Express shortcuts do not work (see [Product failures](#product-failures)); Braintree is not installed |
+| PayPal Express buttons: classic, in-context setting on, Payflow Express | `paypal`: product page, cart and minicart request the PayPal start URL; cart hover starts nothing | passed | Dummy credentials, so arrival at PayPal is not checked; PayPal Credit link only by its `href`; Pay Later; configurable products |
+| PayPal Express return and review page | `paypal`: sandbox order from the cart with shipping method updates; sandbox cancel; review and cancel without a session | passed | Classic setting only; virtual products, declined payment, agreement checkboxes not confirmed to be present |
+| No prefetch of state-changing links | `multishipping`: address links and speculation rules; `paypal`: cart link hover | passed | Currency switch, `___store` and persistent "Not you?" links |
+| Payflow Express review page | none | unmet | Only the start of Payflow Express is covered |
+| PayPal billing agreements | none | unmet | Signing or using them in checkout is not covered (see `COMPATIBILITY.md`) |
+| Payflow Link, Payflow Advanced and Hosted Pro iframes | none | unmet | Not covered (see `COMPATIBILITY.md`) |
+| Braintree | none | unmet | Not installed on the test shop |
 | Hyva or other non-Luma themes | none | unmet | Only `Hersir/luma` was tested |
 
 ## Product failures
 
-None in the run. A separate manual browser check found one gap that no spec covers.
-
-PayPal Express shortcut buttons with replacement active (PayPal settings enabled temporarily with dummy credentials, no PayPal account):
-
-| Variant | Product page | Cart page | Minicart |
-|---|---|---|---|
-| Classic buttons (in-context off) | Image buttons render. Clicking only adds the product to the cart; PayPal is not started | Image buttons render. Clicking does nothing | Nothing renders |
-| In-context Smart Buttons | Empty `#paypal-smart-button` | Empty container | Nothing renders |
-
-The PayPal credit buttons render in the classic variant and were not clicked. Pay Later banners were not checked.
+None in this run.
 
 ## Limits of the evidence
 
@@ -140,10 +137,11 @@ The specs also need, on the shop under test:
 - developer mode (they have never run in production mode, which `hersir playwright` uses by default);
 - the sample data of `loki-checkout/magento2-sample-data`;
 - `Hersir/luma` (or another listed Luma theme) as the default store theme before the fixtures run;
-- network access to `google.com` for reCAPTCHA; YouTube requests are stubbed.
+- network access to `google.com` for reCAPTCHA; YouTube requests are stubbed;
+- for the two PayPal sandbox cases, `PAYPAL_NVI_API_USERNAME`, `_PASSWORD` and `_SIGNATURE`, `PAYPAL_BUYER_EMAIL` and `_PASSWORD` in the test environment, and network access to the PayPal sandbox. Without them these cases are skipped. Both ran here.
 
 The fixtures set enforced CSP without `unsafe-inline` and `unsafe-eval`, and turn full page cache on. The suite cannot run the fixtures itself: the test harness cannot create most of them.
 
-Run the suite with one worker. The reCAPTCHA spec changes settings for the whole shop and fails otherwise. It leaves reCAPTCHA off, and it assumes reCAPTCHA is off before the run.
+Run the suite with one worker. The reCAPTCHA spec changes settings for the whole shop and fails otherwise. It leaves reCAPTCHA off, and it assumes reCAPTCHA is off before the run. The PayPal spec does the same with PayPal, Payflow and free shipping, and leaves their rows in `core_config_data`.
 
 This run used a private harness root inside the Playwright container, because `hersir playwright` resolves the module to the main checkout rather than a git worktree. `Test/Playwright/prepare-ci.sh`, the CI hook, has never been executed.
