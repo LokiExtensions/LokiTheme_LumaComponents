@@ -76,4 +76,11 @@ class ThemeConfigTest extends TestCase
 
         self::assertSame($expected, (new ThemeConfig($design, $scopeConfig))->modifyCurrentTheme());
     }
+
+    public function testTheShippedDefaultNamesOnlyAThemeThatDerivesFromLuma(): void
+    {
+        $config = simplexml_load_file(dirname(__DIR__, 3) . '/etc/config.xml');
+
+        self::assertSame('Loki/luma', (string)$config->default->LokiTheme_LumaComponents->general->themes);
+    }
 }

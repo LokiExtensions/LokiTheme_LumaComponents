@@ -16,4 +16,6 @@ A configured theme is only replaced when it is, or inherits from, `Magento/blank
 
 ## Consequences
 
-Other themes keep their own behaviour even when listed under Applied Themes. The default entry `Loki/luma` inherits from `Magento/luma`. A theme without that ancestry is not replaced, whatever its name.
+Other themes keep their own behaviour even when listed under Applied Themes. A theme without that ancestry is not replaced, whatever its name.
+
+The default is `Loki/luma`, which inherits from `Magento/luma`. The former second default, `Loki/base`, is removed: that theme was renamed to `Loki/fylgja`, which has no parent theme.
