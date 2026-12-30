@@ -32,14 +32,18 @@ class MoveRedirectMessagesToCookie implements ObserverInterface
             return;
         }
 
-        if ($this->messageManager->getMessages()->getCount() === 0) {
+        $messages = $this->messageManager->getMessages();
+        if ($messages->getCount() === 0) {
             return;
         }
+
+        $items = $messages->getItems();
 
         $redirect = $this->redirectFactory->create();
         try {
             $this->messagePlugin->afterRenderResult($redirect, $redirect);
         } catch (Throwable $exception) {
+            $this->messageManager->addMessages($items);
             $this->logger->error($exception->getMessage(), ['exception' => $exception]);
         }
     }

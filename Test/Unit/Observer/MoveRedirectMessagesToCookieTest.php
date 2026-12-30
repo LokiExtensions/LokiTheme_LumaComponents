@@ -13,6 +13,9 @@ use Magento\Framework\Event;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Message\Collection;
 use Magento\Framework\Message\ManagerInterface;
+use Magento\Framework\Message\MessageInterface;
+use Magento\Framework\Phrase;
+use Magento\Framework\Stdlib\Cookie\CookieSizeLimitReachedException;
 use Magento\Theme\Controller\Result\MessagePlugin;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -56,17 +59,20 @@ class MoveRedirectMessagesToCookieTest extends TestCase
             ->execute(new Observer(['event' => new Event(['response' => $response])]));
     }
 
-    public function testAFailingCookieWriteIsLoggedAndKeepsTheRedirect(): void
+    public function testAFailingCookieWriteKeepsTheMessagesAndTheRedirect(): void
     {
         $activation = $this->createMock(ActivationConfig::class);
         $activation->method('isActive')->willReturn(true);
         $messages = $this->createMock(Collection::class);
         $messages->method('getCount')->willReturn(1);
+        $items = [$this->createMock(MessageInterface::class)];
+        $messages->method('getItems')->willReturn($items);
         $messageManager = $this->createMock(ManagerInterface::class);
         $messageManager->method('getMessages')->willReturn($messages);
+        $messageManager->expects($this->once())->method('addMessages')->with($items);
         $redirectFactory = $this->createMock(RedirectFactory::class);
         $redirectFactory->method('create')->willReturn($this->createMock(Redirect::class));
-        $failure = new \RuntimeException('Cookie too large');
+        $failure = new CookieSizeLimitReachedException(new Phrase('Cookie too large'));
         $messagePlugin = $this->createMock(MessagePlugin::class);
         $messagePlugin->method('afterRenderResult')->willThrowException($failure);
         $logger = $this->createMock(LoggerInterface::class);
