@@ -68,6 +68,16 @@ test('the product page button submits the form with the agreement request', asyn
     assert.deepEqual(shop.calls.submitted, [start + '?paypal_ec_create_ba=1']);
 });
 
+test('a later refusal removes the agreement request accepted before', async () => {
+    const answers = [true, false];
+    const shop = setup();
+    shop.window.confirm = () => answers.shift();
+    await press(shop, 'button');
+    shop.document.querySelector('button').value = shop.calls.submitted[0];
+    await press(shop, 'button');
+    assert.deepEqual(shop.calls.submitted, [start + '?paypal_ec_create_ba=1', start]);
+});
+
 test('an invalid product form and Payflow Express are left to the browser', async () => {
     const shop = setup();
     shop.document.querySelector('input').value = '';

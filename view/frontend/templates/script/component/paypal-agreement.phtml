@@ -42,6 +42,7 @@ if (!$viewModel || !$viewModel->isQuestionEnabled()) {
             event.preventDefault();
             if (busy) return;
             busy = true;
+            url.searchParams.delete('paypal_ec_create_ba');
             const message = await question();
             if (message && window.confirm(message)) url.searchParams.set('paypal_ec_create_ba', '1');
             busy = false;
