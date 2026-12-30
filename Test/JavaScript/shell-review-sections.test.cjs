@@ -100,3 +100,67 @@ test('a named invalidation clears everything when the session cookies changed me
     await tick();
     assert.deepEqual(requests, ['customer,cart,wishlist,messages']);
 });
+
+function submission() {
+    const gates = {};
+    const gate = name => new Promise(resolve => {gates[name] = resolve;});
+    const store = {data: {}, refreshPromises: {}, reset() {this.data = {};}};
+    const {window, document, factories} = page(
+        '<form method="post" action="https://shop.test/contact/index/post/">'
+        + '<button name="send" value="1">Submit</button></form>',
+        'script/component/customer/forms.phtml',
+        w => {
+            w.Alpine.store = () => store;
+            w.fetch = async () => {
+                await gate('own');
+                return {ok: true, json: async () => ({})};
+            };
+        }
+    );
+    const component = factories.LumaNativeForms();
+    component.installPrivacy(store);
+    const posted = [];
+    document.addEventListener('submit', event => component.prepareForm(event), true);
+    document.querySelector('form').addEventListener('submit', event => {
+        event.preventDefault();
+        posted.push(event.submitter?.name);
+    });
+    const submit = () => document.querySelector('form').requestSubmit(document.querySelector('button'));
+
+    return {store, gates, gate, posted, submit};
+}
+
+test('a form is only posted once no request can still consume its messages', async () => {
+    const {store, gates, gate, posted, submit} = submission();
+    store.refreshPromises.messages = gate('original');
+    store.refresh('cart,messages').catch(() => {});
+    await tick();
+    submit();
+    submit();
+    gates.own();
+    await tick();
+    assert.deepEqual(posted, [], 'the request started before our loader is still running');
+    delete store.refreshPromises.messages;
+    gates.original();
+    await tick();
+    assert.deepEqual(posted, ['send']);
+});
+
+test('a request forgotten by an invalidation is still awaited', async () => {
+    const {store, gates, posted, submit} = submission();
+    store.refresh('messages').catch(() => {});
+    await tick();
+    store.reset();
+    submit();
+    await tick();
+    assert.deepEqual(posted, []);
+    gates.own();
+    await tick();
+    assert.deepEqual(posted, ['send']);
+});
+
+test('a form is posted straight away when nothing is loading', () => {
+    const {posted, submit} = submission();
+    submit();
+    assert.deepEqual(posted, ['send']);
+});
