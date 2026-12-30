@@ -1,0 +1,57 @@
+<?php
+declare(strict_types=1);
+
+/** @var \Magento\Framework\View\Element\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$viewModel = $block->getData('viewModel');
+if (!$viewModel || !$viewModel->isQuestionEnabled()) {
+    return;
+}
+?>
+<script>
+    (() => {
+        const endpoint = '<?= $escaper->escapeJs($block->getUrl('customer/section/load')) ?>';
+        const section = 'paypal-billing-agreement';
+        let busy = false;
+        const question = async () => {
+            try {
+                const url = new URL(endpoint, location.href);
+                url.searchParams.set('sections', section);
+                const response = await fetch(url, {
+                    credentials: 'same-origin',
+                    headers: {'X-Requested-With': 'XMLHttpRequest'}
+                });
+                const agreement = (await response.json())[section];
+                if (!agreement?.askToCreate) return '';
+                const message = new DOMParser().parseFromString(agreement.confirmMessage, 'text/html');
+
+                return message.documentElement.textContent;
+            } catch {
+                return '';
+            }
+        };
+
+        document.addEventListener('click', async event => {
+            if (event.defaultPrevented || event.button !== 0) return;
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            const control = event.target.closest?.('.loki-paypal-start');
+            if (!control) return;
+            const url = new URL(control.getAttribute('href') || control.value, location.href);
+            if (!/\/paypal\/(express|bml)\/start\//.test(url.pathname)) return;
+            if (control.form && !control.form.checkValidity()) return;
+            event.preventDefault();
+            if (busy) return;
+            busy = true;
+            const message = await question();
+            if (message && window.confirm(message)) url.searchParams.set('paypal_ec_create_ba', '1');
+            busy = false;
+            if (!control.form) {
+                window.open(url.href, '_self');
+                return;
+            }
+
+            control.value = url.href;
+            control.form.requestSubmit(control);
+        });
+    })();
+</script>

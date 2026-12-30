@@ -21,6 +21,7 @@
                 <item name="loki.script.function.safe-nodes" xsi:type="string">loki.script.function.safe-nodes</item>
                 <item name="loki.script.component.multishipping" xsi:type="string">loki.script.component.multishipping</item>
                 <item name="loki.script.component.paypal-review" xsi:type="string">loki.script.component.paypal-review</item>
+                <item name="loki.script.component.paypal-agreement" xsi:type="string">loki.script.component.paypal-agreement</item>
                 <item name="loki.script.component.native-forms" xsi:type="string">loki.script.component.native-forms</item>
                 <item name="loki.script.component.regions" xsi:type="string">loki.script.component.regions</item>
                 <item name="loki.script.component.minicart" xsi:type="string">loki.script.component.minicart</item>

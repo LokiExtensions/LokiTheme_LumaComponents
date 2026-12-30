@@ -63,6 +63,13 @@
                    template="LokiTheme_LumaComponents::script/component/password.phtml"/>
             <block name="loki.script.component.recaptcha"
                    template="LokiTheme_LumaComponents::script/component/recaptcha.phtml"/>
+            <block name="loki.script.component.paypal-agreement" ifconfig="payment/paypal_express/active"
+                   template="LokiTheme_LumaComponents::script/component/paypal-agreement.phtml">
+                <arguments>
+                    <argument name="viewModel"
+                              xsi:type="object">LokiTheme\LumaComponents\ViewModel\PayPalAgreement</argument>
+                </arguments>
+            </block>
             <block name="loki.script.component.storefront"
                    template="LokiTheme_LumaComponents::script/component/storefront.phtml">
                 <arguments>
