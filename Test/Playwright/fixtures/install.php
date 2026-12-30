@@ -409,13 +409,18 @@ if (!$store->getId()) {
         ->save();
 }
 
+$themeProvider = $objectManager->get(\Magento\Framework\View\Design\Theme\ThemeProviderInterface::class);
 $themeId = $objectManager->get(\Magento\Framework\App\Config\ScopeConfigInterface::class)
     ->getValue('design/theme/theme_id', 'store', 'default');
+$theme = $themeId
+    ? $themeProvider->getThemeById((int)$themeId)
+    : $themeProvider->getThemeByFullPath('frontend/Magento/luma');
+$themeId = (int)$theme->getId();
 $writer->save('design/theme/theme_id', $themeId);
 $writer->save('design/theme/theme_id', $themeId, 'stores', (int)$store->getId());
-$theme = $objectManager->get(\Magento\Framework\View\Design\Theme\ThemeProviderInterface::class)
-    ->getThemeById((int)$themeId);
 $writer->save('LokiTheme_LumaComponents/general/themes', $theme->getThemePath() . ',Loki/luma');
+$writer->save('currency/options/base', 'EUR');
+$writer->save('currency/options/default', 'EUR');
 $writer->save('currency/options/allow', 'EUR,USD');
 $writer->save('csp/mode/storefront/report_only', 0);
 $writer->save('csp/policies/storefront/scripts/inline', 0);
