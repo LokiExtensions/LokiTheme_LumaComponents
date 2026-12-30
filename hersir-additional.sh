@@ -23,4 +23,10 @@ fi
 
 export LUMA_E2E_FIXTURES=1
 export MAGENTO_ROOT="$PWD"
-exec bash "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/Test/Playwright/prepare-ci.sh"
+bash "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/Test/Playwright/prepare-ci.sh"
+
+# Hersir later switches the store to its own theme, derived from Magento/luma
+themes=$(bin/magento config:show LokiTheme_LumaComponents/general/themes)
+if [[ ",${themes}," != *",Hersir/luma,"* ]]; then
+  bin/magento config:set LokiTheme_LumaComponents/general/themes "${themes},Hersir/luma"
+fi

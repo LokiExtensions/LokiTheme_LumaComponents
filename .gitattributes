@@ -1,6 +1,7 @@
 /Test export-ignore
 /stories export-ignore
 /hersir-additional.sh export-ignore
+/.hersir.env export-ignore
 /.github export-ignore
 /.gitlab-ci export-ignore
 /.gitlab-ci.yml export-ignore
