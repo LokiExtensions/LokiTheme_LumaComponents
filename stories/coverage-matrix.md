@@ -6,8 +6,10 @@ Written from one full browser run on an unchanged, clean revision: **123 tests, 
 |---|---|
 | Revision | `61511a36861788398ecc64dd2b6f200c10201c28` |
 | Platform | Mage-OS 4.0.0 (Magento 2.4.9 base), PHP 8.5.12 |
-| Theme | `Hersir/luma`, developer mode, full page cache on |
+| Theme | A Luma child theme, developer mode, full page cache on |
 | Browser | Chromium, one worker |
+
+A later full run on revision `b0ae8ab`, after fixes to redirect messages and the PayPal review page, ran the same 123 tests: 122 passed and one (the narrow-screen order tracking link) passed only on retry. The table below is not regenerated from that run.
 
 Result values:
 
@@ -111,7 +113,7 @@ Spec names refer to `Test/Playwright/<name>.spec.ts`.
 | PayPal billing agreements | none | unmet | Signing or using them in checkout is not covered (see `COMPATIBILITY.md`) |
 | Payflow Link, Payflow Advanced and Hosted Pro iframes | none | unmet | Not covered (see `COMPATIBILITY.md`) |
 | Braintree | none | unmet | Not installed on the test shop |
-| Hyva or other non-Luma themes | none | unmet | Only `Hersir/luma` was tested |
+| Hyva or other non-Luma themes | none | unmet | Only a Luma child theme was tested |
 
 ## Product failures
 
@@ -134,9 +136,9 @@ LUMA_E2E_FIXTURES=1 MAGENTO_ROOT=<magento-root> php Test/Playwright/fixtures/ins
 
 The specs also need, on the shop under test:
 
-- developer mode (they have never run in production mode, which `hersir playwright` uses by default);
+- developer mode (they have never run in production mode);
 - the sample data of `loki-checkout/magento2-sample-data`;
-- `Hersir/luma` (or another listed Luma theme) as the default store theme before the fixtures run;
+- a Luma-derived theme as the default store theme before the fixtures run;
 - network access to `google.com` for reCAPTCHA; YouTube requests are stubbed;
 - for the two PayPal sandbox cases, `PAYPAL_NVI_API_USERNAME`, `_PASSWORD` and `_SIGNATURE`, `PAYPAL_BUYER_EMAIL` and `_PASSWORD` in the test environment, and network access to the PayPal sandbox. Without them these cases are skipped. Both ran here.
 
@@ -144,4 +146,4 @@ The fixtures set enforced CSP without `unsafe-inline` and `unsafe-eval`, and tur
 
 Run the suite with one worker. The reCAPTCHA spec changes settings for the whole shop and fails otherwise. It leaves reCAPTCHA off, and it assumes reCAPTCHA is off before the run. The PayPal spec does the same with PayPal, Payflow and free shipping, and leaves their rows in `core_config_data`.
 
-This run used a private harness root inside the Playwright container, because `hersir playwright` resolves the module to the main checkout rather than a git worktree. `Test/Playwright/prepare-ci.sh`, the CI hook, has never been executed.
+`Test/Playwright/prepare-ci.sh`, the CI hook, has never been executed.
