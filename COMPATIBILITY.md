@@ -20,7 +20,7 @@ This list defines the acceptance scope, not a claim that every feature has passe
 
 Installing a package and enabling a Magento module are separate operations. A `<sequence>` entry controls load order; it does not ensure the dependency is enabled. Replacement behavior must not remove a working legacy component when its required replacement is unavailable.
 
-The replacement activates only for a configured theme and only when all of these modules are enabled:
+The replacement activates only for a configured theme that is, or inherits from, `Magento/blank` or `Magento/luma`, and only when all of these modules are enabled:
 
 | Module | Purpose |
 |--------|---------|
@@ -37,11 +37,25 @@ PayPal Express buttons redirect to PayPal. There is no in-context popup, PayPal 
 
 Link prefetching by `MageOS_ThemeOptimization` is disabled for links that change state: multishipping, PayPal, persistent "Not you?", currency switch and `___store` URLs.
 
+## Where the legacy Luma storefront is kept
+
+These cases are de-scoped: they are not replaced and keep the unmodified Luma JavaScript.
+
+| Case | What keeps legacy JavaScript |
+|------|------------------------------|
+| Payflow Express review page | `paypal_payflowexpress_*` routes. The Payflow Express buttons elsewhere are still replaced |
+| Payflow Link, Payflow Advanced, Payflow Pro and Hosted Pro form, return and iframe pages | `paypal_payflow_*`, `paypal_payflowadvanced_*`, `paypal_transparent_*` and `paypal_hostedpro_*` routes |
+| Multishipping billing with a payment method other than bank transfer, cash on delivery, check / money order, purchase order or zero total | That billing page only |
+| Braintree PayPal, Apple Pay or Google Pay is active | The whole store, because their buttons and messages appear on every page |
+| Braintree without those methods | `braintree_*` routes and the stored payment methods page |
+| A configured theme that does not inherit from `Magento/blank` or `Magento/luma` | The whole theme |
+
+Replaced pages mark the customer sections they change as stale, so that a following legacy page reloads them.
+
 ## Known limits
 
-- Multishipping payment methods that render their form with Knockout, such as most online gateways, do not work.
 - On the PayPal Express review page a changed shipping method is saved with the Update Shipping Method button; the page does not update totals without a reload. The review page shows no billing address, matching core.
-- Signing or using billing agreements in the checkout and Payflow Link, Payflow Advanced and Hosted Pro iframes are not covered.
+- Signing or using billing agreements in the checkout is not covered.
 - Gift wrapping options added by other modules to the multishipping gift message form are not shown.
 - The gallery has no hover magnifier, and upsell products are not shuffled.
 - Recently viewed and recently compared widgets have no Add to Cart button.

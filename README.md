@@ -26,6 +26,8 @@ bin/magento module:enable LokiTheme_LumaComponents
 
 Enable the required companion modules too, then select your theme under *Applied Themes*. The replacement stays inactive, and Luma keeps working unchanged, until these modules are all enabled: `Loki_Base`, `LokiCheckout_Core`, `LokiCheckout_Csp`, `LokiCheckout_Luma`, `Magento_Swatches`, `Yireo_CspUtilities` and `Yireo_PageCacheCspNonceRegenerator`. See [compatibility and verification requirements](COMPATIBILITY.md).
 
+Some features are not replaced and keep the legacy Luma JavaScript: the Payflow and Hosted Pro pages of PayPal, multishipping billing with a method that is not offline, Braintree, and themes not derived from `Magento/blank` or `Magento/luma`. See [where the legacy storefront is kept](COMPATIBILITY.md#where-the-legacy-luma-storefront-is-kept).
+
 ## What this is
 This module removes legacy Luma JavaScript (RequireJS, Knockout.js, jQuery, jQuery UI) and replaces it with custom JavaScript where needed. The following variations for this rewrite exist - taking in mind that this module tries to make as little template override as possible:
 

@@ -15,8 +15,9 @@ Result values:
 
 - `passed`: at least one test for the row passed. The last column names what that test does not verify.
 - `unmet`: no test covers the row. This says nothing about whether it works.
+- `de-scoped, legacy fallback`: not replaced on purpose; the named test proves that the legacy storefront is kept. These tests were added after the browser run above.
 
-Rows: 74 passed, 6 unmet.
+Rows: 74 passed, 1 unmet, 5 de-scoped.
 
 Spec names refer to `Test/Playwright/<name>.spec.ts`.
 
@@ -96,7 +97,7 @@ Spec names refer to `Test/Playwright/<name>.spec.ts`.
 | Guest order lookup | `review-findings`: by email; postcode field toggle | passed | Submitting by postcode |
 | Order tracking link, narrow screen | `review-findings`: shipped order, tracking popup | passed | Guest order view, shipment view |
 | Multishipping checkout with offline payment | `multishipping`: two addresses, regions, shipping, payment, order; gift messages | passed | Editing addresses, registration during checkout, virtual products, agreements |
-| Multishipping payment methods that render their form with Knockout | none | unmet | Not supported (see the multishipping ADR); only check/money order was run |
+| Multishipping payment methods that render their form with Knockout | `LegacyFallbackTest` (integration), `MultishippingPaymentConfigTest` | de-scoped, legacy fallback | Submitting a real gateway form; checked in a browser session only up to the legacy billing page with a test method |
 | reCAPTCHA | `recaptcha`: sign in (checkbox), contact (invisible), server rejection of sign in, contact and newsletter without a token | passed | Other forms, reCAPTCHA v3, checkout and PayPal; Google test keys only |
 | Image CAPTCHA | `store-features`, second store view | passed | Forms other than contact |
 | Date of birth and password widgets | `account-widgets` | passed | Non-default date formats |
@@ -109,11 +110,11 @@ Spec names refer to `Test/Playwright/<name>.spec.ts`.
 | PayPal Express buttons: classic, in-context setting on, Payflow Express | `paypal`: product page, cart and minicart request the PayPal start URL; cart hover starts nothing | passed | Dummy credentials, so arrival at PayPal is not checked; PayPal Credit link only by its `href`; Pay Later; configurable products |
 | PayPal Express return and review page | `paypal`: sandbox order from the cart with shipping method updates; sandbox cancel; review and cancel without a session | passed | Classic setting only; virtual products, declined payment, agreement checkboxes not confirmed to be present |
 | No prefetch of state-changing links | `multishipping`: address links and speculation rules; `paypal`: cart link hover | passed | Currency switch, `___store` and persistent "Not you?" links |
-| Payflow Express review page | none | unmet | Only the start of Payflow Express is covered |
+| Payflow Express review page | `LegacyFallbackTest`: route and merged layout keep the core template | de-scoped, legacy fallback | The review page with a PayPal token |
 | PayPal billing agreements | none | unmet | Signing or using them in checkout is not covered (see `COMPATIBILITY.md`) |
-| Payflow Link, Payflow Advanced and Hosted Pro iframes | none | unmet | Not covered (see `COMPATIBILITY.md`) |
-| Braintree | none | unmet | Not installed on the test shop |
-| Hyva or other non-Luma themes | none | unmet | Only a Luma child theme was tested |
+| Payflow Link, Payflow Advanced, Payflow Pro and Hosted Pro pages | `LegacyFallbackTest`, `LegacyFallbackConfigTest` | de-scoped, legacy fallback | A gateway round trip |
+| Braintree | `BraintreeConfigTest`, `LegacyFallbackConfigTest`, `ActivationConfigTest` (unit) | de-scoped, legacy fallback | Button behaviour with Braintree credentials |
+| Hyva or other non-Luma themes | `ThemeConfigTest` (unit), `ActivationConfigTest` (integration) | de-scoped, legacy fallback | A browser run on such a theme |
 
 ## Product failures
 
