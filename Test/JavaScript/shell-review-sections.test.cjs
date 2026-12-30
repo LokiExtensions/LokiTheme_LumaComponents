@@ -117,3 +117,25 @@ test('a full reset marks the private sections stale for pages that keep the lega
         ['cart', 'compare-products', 'customer', 'wishlist']
     );
 });
+
+test('a full reset also marks every private section the legacy scripts hold', () => {
+    const {window, store} = setup();
+    window.localStorage.setItem('mage-cache-storage', JSON.stringify({
+        'last-ordered-items': {}, 'paypal-billing-agreement': {}, cart: {}, messages: {}
+    }));
+    store.reset();
+    assert.deepEqual(
+        Object.keys(JSON.parse(window.localStorage.getItem('mage-cache-storage-section-invalidation'))).sort(),
+        ['cart', 'compare-products', 'customer', 'last-ordered-items', 'paypal-billing-agreement', 'wishlist']
+    );
+});
+
+test('unreadable legacy storage still marks the known sections stale', () => {
+    const {window, store} = setup();
+    window.localStorage.setItem('mage-cache-storage', '{');
+    store.reset();
+    assert.deepEqual(
+        Object.keys(JSON.parse(window.localStorage.getItem('mage-cache-storage-section-invalidation'))),
+        ['cart', 'compare-products', 'customer', 'wishlist']
+    );
+});

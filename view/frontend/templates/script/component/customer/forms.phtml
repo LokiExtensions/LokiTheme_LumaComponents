@@ -186,7 +186,14 @@ declare(strict_types=1);
                 const markLegacy = sections => {
                     const key = 'mage-cache-storage-section-invalidation';
                     const stale = JSON.parse(localStorage.getItem(key)) || {};
-                    (sections || ['cart', 'compare-products', 'customer', 'wishlist'])
+                    const all = () => {
+                        let held = [];
+                        try {
+                            held = Object.keys(JSON.parse(localStorage.getItem('mage-cache-storage')) || {});
+                        } catch {}
+                        return [...new Set(['cart', 'compare-products', 'customer', 'wishlist', ...held])];
+                    };
+                    (sections || all())
                         .filter(name => name !== 'messages')
                         .forEach(name => {stale[name] = true;});
                     localStorage.setItem(key, JSON.stringify(stale));
