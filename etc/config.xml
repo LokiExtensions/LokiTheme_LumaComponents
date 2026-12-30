@@ -3,7 +3,7 @@
     <default>
         <LokiTheme_LumaComponents>
             <general>
-                <themes>Loki/luma,Loki/base</themes>
+                <themes>Loki/luma</themes>
             </general>
         </LokiTheme_LumaComponents>
     </default>
