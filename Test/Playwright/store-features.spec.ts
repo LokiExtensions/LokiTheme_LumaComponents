@@ -1,5 +1,16 @@
 import type {Page} from '@playwright/test';
-import {addToCart, expect, expectReplaced, open, openCart, register, test, uniqueEmail} from './helpers/storefront';
+import {
+    addToCart,
+    expect,
+    expectReplaced,
+    fullPageCacheIgnoresVaryCookie,
+    ignoredVaryCookieReason,
+    open,
+    openCart,
+    register,
+    test,
+    uniqueEmail,
+} from './helpers/storefront';
 
 async function openSecondStore(page: Page, baseURL: string, path: string) {
     await page.context().addCookies([{name: 'store', value: 'luma_second', url: baseURL}]);
@@ -40,6 +51,7 @@ test.describe('Contact, CAPTCHA, cookie consent, password reset and gift message
     });
 
     test('remembers cookie consent', async ({page, baseURL}) => {
+        test.skip(fullPageCacheIgnoresVaryCookie, ignoredVaryCookieReason);
         await open(page, '');
         await page.locator('#switcher-language-trigger').first().click();
         await page.locator('.switcher-language a', {hasText: 'Luma Second'}).first().click();

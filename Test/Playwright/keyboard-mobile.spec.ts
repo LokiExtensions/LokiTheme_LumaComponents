@@ -1,5 +1,15 @@
 import type {Page} from '@playwright/test';
-import {cartRow, expect, open, openCart, register, submitAddToCart, test} from './helpers/storefront';
+import {
+    cartRow,
+    expect,
+    fullPageCacheIgnoresVaryCookie,
+    ignoredVaryCookieReason,
+    open,
+    openCart,
+    register,
+    submitAddToCart,
+    test,
+} from './helpers/storefront';
 
 const noOverflow = async (page: Page) => expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
@@ -23,6 +33,7 @@ test.describe('Keyboard', () => {
     });
 
     test('operates the account menu', async ({page}) => {
+        test.skip(fullPageCacheIgnoresVaryCookie, ignoredVaryCookieReason);
         await register(page);
         await open(page, '');
         const toggle = page.locator('.page-header .customer-welcome .action.switch');

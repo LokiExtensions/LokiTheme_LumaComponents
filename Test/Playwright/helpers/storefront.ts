@@ -1,3 +1,4 @@
+import {existsSync, readFileSync} from 'node:fs';
 import {test as base, expect, ExtendedPage} from '@loki/test';
 import type {Page} from '@playwright/test';
 
@@ -124,4 +125,26 @@ export async function chooseHoodieOptions(page: Page) {
     }
 
     return (await selects.locator('option:checked').allInnerTexts()).map(label => label.trim());
+}
+
+export const fullPageCacheIgnoresVaryCookie = detectIgnoredVaryCookie();
+export const ignoredVaryCookieReason = 'Magento 2.4.8 up to 2.4.8-p5 looks up built-in full page cache entries without '
+    + 'the X-Magento-Vary cookie (fixed in 2.4.9), so visitors get pages cached with default settings';
+
+function detectIgnoredVaryCookie(): boolean {
+    const root = process.env.MAGENTO_ROOT;
+    const pageCache = ['magento', 'mage-os']
+        .map(vendor => `${root}/vendor/${vendor}/module-page-cache`)
+        .find(path => existsSync(path));
+    if (!root || !pageCache) {
+        return false;
+    }
+
+    const read = (path: string) => readFileSync(path, 'utf8');
+
+    const preference = 'preference for="Magento\\Framework\\App\\PageCache\\IdentifierInterface"';
+
+    return read(`${pageCache}/etc/di.xml`).includes(preference)
+        && !read(`${pageCache}/Model/App/Request/Http/IdentifierForSave.php`).includes('COOKIE_VARY_STRING')
+        && /'full_page' => 1\b/.test(read(`${root}/app/etc/env.php`));
 }

@@ -1,4 +1,15 @@
-import {cartRow, expect, expectReplaced, open, openCart, register, test, uniqueEmail} from './helpers/storefront';
+import {
+    cartRow,
+    expect,
+    expectReplaced,
+    fullPageCacheIgnoresVaryCookie,
+    ignoredVaryCookieReason,
+    open,
+    openCart,
+    register,
+    test,
+    uniqueEmail,
+} from './helpers/storefront';
 
 test.describe('Wishlist, compare, reviews, newsletter and switchers', () => {
     test('sends a guest wishlist request to sign in', async ({page}) => {
@@ -93,6 +104,7 @@ test.describe('Wishlist, compare, reviews, newsletter and switchers', () => {
     });
 
     test('switches the display currency and back', async ({page}) => {
+        test.skip(fullPageCacheIgnoresVaryCookie, ignoredVaryCookieReason);
         await open(page, 'loki-sample-mjolnir.html');
         const price = page.locator('.product-info-main .price').first();
         const euro = await price.innerText();
@@ -108,6 +120,7 @@ test.describe('Wishlist, compare, reviews, newsletter and switchers', () => {
     });
 
     test('switches the store view', async ({page, context}) => {
+        test.skip(fullPageCacheIgnoresVaryCookie, ignoredVaryCookieReason);
         await open(page, '');
         await page.locator('#switcher-language-trigger').first().click();
         await page.locator('.switcher-language a', {hasText: 'Luma Second'}).first().click();

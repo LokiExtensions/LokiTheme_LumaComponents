@@ -1,7 +1,16 @@
 import type {Locator, Page} from '@playwright/test';
 import {placeOrder} from './helpers/checkout';
 import {
-    addToCart, expect, expectReplaced, open, register, signInShippedCustomer, test, uniqueEmail,
+    addToCart,
+    expect,
+    expectReplaced,
+    fullPageCacheIgnoresVaryCookie,
+    ignoredVaryCookieReason,
+    open,
+    register,
+    signInShippedCustomer,
+    test,
+    uniqueEmail,
 } from './helpers/storefront';
 
 const focusInside = (container: Locator) => container.evaluate(element => element.contains(document.activeElement));
@@ -91,6 +100,7 @@ test.describe('Mobile access', () => {
     });
 
     test('offers account and sign out links to customers', async ({page}) => {
+        test.skip(fullPageCacheIgnoresVaryCookie, ignoredVaryCookieReason);
         await register(page);
         await open(page, '');
         const drawer = await showAccountLinks(page);
