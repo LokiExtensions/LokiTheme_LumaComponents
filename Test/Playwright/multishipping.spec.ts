@@ -71,4 +71,48 @@ test.describe('Multishipping checkout', () => {
         await open(page, 'sales/order/history/');
         await expect(page.locator('#my-orders-table tbody tr')).toHaveCount(2);
     });
+
+    test('saves gift messages for the order and for an item', async ({page}) => {
+        await register(page);
+        await addToCart(page);
+        await page.goto('multishipping/checkout/');
+        await fillAddress(page, '1 First Street', 'Los Angeles', 'California', '90001');
+        await expect(page).toHaveURL(/multishipping\/checkout\/addresses/);
+        await page.getByRole('button', {name: 'Go to Shipping Information'}).click();
+        await expect(page).toHaveURL(/multishipping\/checkout\/shipping/);
+        await expectReplaced(page, {shell: false});
+
+        const titles = ['Add Gift Options for the Entire Order', 'Gift Message for Mjölnir Replica'];
+        const messages = ['Enjoy the whole order', 'This one is for the hammer'];
+        const gift = (index: number) => page.locator('.gift-message details').filter({hasText: titles[index]});
+        for (const [index, message] of messages.entries()) {
+            await gift(index).locator('summary').click();
+            await gift(index).getByLabel('From').fill('Ada');
+            await gift(index).getByLabel('To').fill('Grace');
+            await gift(index).getByLabel('Message').fill(message);
+        }
+
+        await page.locator('#shipping_method_form input[type="radio"][value="flatrate_flatrate"]').check();
+        await page.getByRole('button', {name: 'Continue to Billing Information'}).click();
+        await expect(page).toHaveURL(/multishipping\/checkout\/billing/);
+
+        await page.goto('multishipping/checkout/shipping/');
+        for (const [index, message] of messages.entries()) {
+            await expect(gift(index).getByLabel('From')).toHaveValue('Ada');
+            await expect(gift(index).getByLabel('To')).toHaveValue('Grace');
+            await expect(gift(index).getByLabel('Message')).toHaveValue(message);
+        }
+
+        await page.locator('#shipping_method_form input[type="radio"][value="flatrate_flatrate"]').check();
+        await page.getByRole('button', {name: 'Continue to Billing Information'}).click();
+        await page.getByRole('button', {name: 'Go to Review Your Order'}).click();
+        await page.getByRole('button', {name: 'Place Order'}).click();
+        await expect(page).toHaveURL(/multishipping\/checkout\/success/);
+
+        await open(page, 'sales/order/history/');
+        await page.getByRole('link', {name: 'View Order'}).first().click();
+        for (const message of messages) {
+            await expect(page.locator('#maincontent')).toContainText(message);
+        }
+    });
 });

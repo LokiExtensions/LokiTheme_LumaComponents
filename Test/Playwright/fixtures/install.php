@@ -355,6 +355,59 @@ foreach ($objectManager->get(\Magento\Indexer\Model\Indexer\CollectionFactory::c
     $indexer->reindexAll();
 }
 
+$shippedEmail = 'luma-e2e-shipped@example.com';
+$customers = $objectManager->get(\Magento\Customer\Api\CustomerRepositoryInterface::class);
+try {
+    $customer = $customers->get($shippedEmail, $websiteId);
+} catch (\Magento\Framework\Exception\NoSuchEntityException) {
+    $newCustomer = $objectManager->get(\Magento\Customer\Api\Data\CustomerInterfaceFactory::class)->create()
+        ->setWebsiteId($websiteId)
+        ->setStoreId((int)$defaultStore->getId())
+        ->setEmail($shippedEmail)
+        ->setFirstname('Ada')
+        ->setLastname('Lovelace');
+    $customer = $objectManager->get(\Magento\Customer\Api\AccountManagementInterface::class)
+        ->createAccount($newCustomer, 'Luma-E2E-Passw0rd!');
+}
+
+$orderSearch = $objectManager->get(\Magento\Framework\Api\SearchCriteriaBuilder::class)
+    ->addFilter('customer_id', $customer->getId())
+    ->create();
+if ($objectManager->get(\Magento\Sales\Api\OrderRepositoryInterface::class)->getList($orderSearch)->getTotalCount() === 0) {
+    $storeManager->setCurrentStore((int)$defaultStore->getId());
+    $carts = $objectManager->get(\Magento\Quote\Api\CartRepositoryInterface::class);
+    $cartManagement = $objectManager->get(\Magento\Quote\Api\CartManagementInterface::class);
+    $cartId = (int)$cartManagement->createEmptyCartForCustomer((int)$customer->getId());
+    $quote = $carts->get($cartId);
+    $quote->setStoreId((int)$defaultStore->getId());
+    $quote->addProduct($products->get('loki-sample-mjolnir', false, (int)$defaultStore->getId(), true), 1);
+    $address = [
+        'firstname' => 'Ada',
+        'lastname' => 'Lovelace',
+        'street' => 'Teststreet 1',
+        'city' => 'Amsterdam',
+        'postcode' => '1012 AB',
+        'country_id' => 'NL',
+        'telephone' => '0612345678',
+    ];
+    $quote->getBillingAddress()->addData($address);
+    $quote->getShippingAddress()->addData($address)
+        ->setCollectShippingRates(true)
+        ->setShippingMethod('flatrate_flatrate');
+    $quote->getPayment()->importData(['method' => 'checkmo']);
+    $quote->collectTotals();
+    $carts->save($quote);
+    $orderId = (int)$cartManagement->placeOrder($cartId);
+
+    $track = $objectManager->get(\Magento\Sales\Api\Data\ShipmentTrackCreationInterfaceFactory::class)->create()
+        ->setCarrierCode('custom')
+        ->setTitle('Luma E2E Carrier')
+        ->setTrackNumber('LUMA-E2E-TRACK');
+    $objectManager->get(\Magento\Sales\Api\ShipOrderInterface::class)
+        ->execute($orderId, [], false, false, null, [$track]);
+    $storeManager->setCurrentStore('admin');
+}
+
 $objectManager->get(\Magento\Framework\App\Cache\Manager::class)->setEnabled(['full_page'], true);
 $objectManager->get(\Magento\Framework\App\Cache\Manager::class)->flush(
     $objectManager->get(\Magento\Framework\App\Cache\Manager::class)->getAvailableTypes()
