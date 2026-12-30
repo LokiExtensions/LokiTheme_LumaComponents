@@ -6,7 +6,7 @@ const view = join(__dirname, '../../../view/frontend');
 const read = file => readFileSync(join(view, file), 'utf8');
 const exists = file => existsSync(join(view, file));
 
-function page(body, files, setup = () => {}) {
+function page(body, files, setup = () => {}, php = () => null) {
     const dom = new JSDOM('<!doctype html><body>' + body + '</body>', {
         url: 'https://shop.test/page',
         runScripts: 'outside-only'
@@ -24,7 +24,7 @@ function page(body, files, setup = () => {}) {
     setup(window);
     [].concat(files).forEach(file => window.eval(read('templates/' + file)
         .match(/<script>([\s\S]*?)<\/script>/)[1]
-        .replace(/<\?=[\s\S]*?\?>/g, 'translation')));
+        .replace(/<\?=[\s\S]*?\?>/g, expression => php(expression) ?? 'translation')));
     window.document.dispatchEvent(new window.Event('alpine:init'));
 
     return {window, document: window.document, factories, posted};

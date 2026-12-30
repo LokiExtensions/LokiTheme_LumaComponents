@@ -108,3 +108,24 @@ test('cancelling an order asks for a reason and calls the GraphQL mutation', asy
     click(window, dialog.querySelector('[data-role="close"]'));
     assert.equal(dialog.open, false);
 });
+
+test('cancelling an order sends the plain order id where Magento expects it', async () => {
+    const requests = [];
+    const {window, document} = page(
+        '<a href="#" class="cancel-order" id="cancel-order-12">Cancel Order</a>'
+        + '<div id="cancel-order-modal-12"><form><select name="reason"><option>Changed my mind</option></select></form></div>',
+        script,
+        w => {
+            w.HTMLDialogElement.prototype.showModal = function () {this.open = true;};
+            w.fetch = async (url, options) => {
+                requests.push(JSON.parse(options.body).variables);
+                return {ok: true, json: async () => ({data: {cancelOrder: {error: 'Too late'}}})};
+            };
+        },
+        expression => expression.includes('isCancelOrderIdEncoded') ? 'plain' : null
+    );
+    click(window, document.querySelector('.cancel-order'));
+    click(window, document.querySelector('[data-role="confirm"]'));
+    await tick();
+    assert.deepEqual(requests, [{order_id: '12', reason: 'Changed my mind'}]);
+});

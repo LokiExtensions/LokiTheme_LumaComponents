@@ -7,13 +7,17 @@ use Magento\Catalog\Helper\Product\Compare;
 use Magento\Checkout\Model\Session as CheckoutSession;
 use Magento\Directory\Helper\Data as DirectoryHelper;
 use Magento\Framework\Exception\NoSuchEntityException;
+use Magento\Framework\GraphQl\Query\Uid;
 use Magento\Framework\Pricing\PriceCurrencyInterface;
 use Magento\Framework\Serialize\Serializer\Json;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
+use Magento\OrderCancellationGraphQl\Model\Resolver\CancelOrder;
 use Magento\Quote\Model\Quote\Address;
 use Magento\Quote\Model\QuoteIdToMaskedQuoteIdInterface;
 use Magento\Store\Model\StoreManagerInterface;
 use Magento\Tax\Helper\Data as TaxHelper;
+use ReflectionClass;
+use ReflectionNamedType;
 
 class Storefront implements ArgumentInterface
 {
@@ -25,7 +29,8 @@ class Storefront implements ArgumentInterface
         private readonly DirectoryHelper $directoryHelper,
         private readonly CheckoutSession $checkoutSession,
         private readonly QuoteIdToMaskedQuoteIdInterface $maskedQuoteId,
-        private readonly StoreManagerInterface $storeManager
+        private readonly StoreManagerInterface $storeManager,
+        private readonly string $cancelOrderResolver = CancelOrder::class
     ) {
     }
 
@@ -48,6 +53,26 @@ class Storefront implements ArgumentInterface
     public function getStoreCode(): string
     {
         return (string)$this->storeManager->getStore()->getCode();
+    }
+
+    /**
+     * Magento 2.4.7 expects the plain entity ID in the cancelOrder mutation, later versions decode it
+     */
+    public function isCancelOrderIdEncoded(): bool
+    {
+        if (!class_exists($this->cancelOrderResolver)) {
+            return true;
+        }
+
+        $constructor = (new ReflectionClass($this->cancelOrderResolver))->getConstructor();
+        foreach ($constructor?->getParameters() ?? [] as $parameter) {
+            $type = $parameter->getType();
+            if ($type instanceof ReflectionNamedType && $type->getName() === Uid::class) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function getCartSubtotalDisplay(): string

@@ -171,6 +171,7 @@ $viewModel = $block->getData('viewModel');
             toggleTax(toggle);
         }));
 
+        const plainOrderId = '<?= $viewModel?->isCancelOrderIdEncoded() === false ? 'plain' : '' ?>' === 'plain';
         const cancelOrder = async (id, dialog) => {
             const status = dialog.querySelector('[role="alert"]');
             const failed = '<?= $escaper->escapeJs(__('The order could not be cancelled.')) ?>';
@@ -186,7 +187,10 @@ $viewModel = $block->getData('viewModel');
                     body: json({
                         query: 'mutation cancelOrder($order_id: ID!, $reason: String!) {'
                             + ' cancelOrder(input: {order_id: $order_id, reason: $reason}) { error } }',
-                        variables: {order_id: btoa(id), reason: dialog.querySelector('select').value}
+                        variables: {
+                            order_id: plainOrderId ? id : btoa(id),
+                            reason: dialog.querySelector('select').value
+                        }
                     })
                 });
                 const result = (await response.json()).data?.cancelOrder;

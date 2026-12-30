@@ -7,6 +7,7 @@ use LokiTheme\LumaComponents\ViewModel\Storefront;
 use Magento\Catalog\Helper\Product\Compare;
 use Magento\Checkout\Model\Session as CheckoutSession;
 use Magento\Directory\Helper\Data as DirectoryHelper;
+use Magento\Framework\GraphQl\Query\Uid;
 use Magento\Framework\Pricing\PriceCurrencyInterface;
 use Magento\Framework\Serialize\Serializer\Json;
 use Magento\Quote\Model\Quote\Address;
@@ -97,6 +98,33 @@ class StorefrontTest extends TestCase
         self::assertSame('second', $this->create(stores: $stores)->getStoreCode());
     }
 
+    public function testCancelOrderIdIsEncodedWhenTheResolverDecodesIt(): void
+    {
+        $resolver = new class (null) {
+            public function __construct(?Uid $idEncoder)
+            {
+            }
+        };
+
+        self::assertTrue($this->create(resolver: $resolver::class)->isCancelOrderIdEncoded());
+    }
+
+    public function testCancelOrderIdIsPlainWhenTheResolverTakesTheEntityId(): void
+    {
+        $resolver = new class (null) {
+            public function __construct(?Json $serializer)
+            {
+            }
+        };
+
+        self::assertFalse($this->create(resolver: $resolver::class)->isCancelOrderIdEncoded());
+    }
+
+    public function testCancelOrderIdIsEncodedWithoutTheResolver(): void
+    {
+        self::assertTrue($this->create(resolver: 'Vendor\\Missing')->isCancelOrderIdEncoded());
+    }
+
     private function create(
         ?TaxHelper $tax = null,
         ?PriceCurrencyInterface $currency = null,
@@ -104,8 +132,11 @@ class StorefrontTest extends TestCase
         ?DirectoryHelper $directory = null,
         ?CheckoutSession $session = null,
         ?QuoteIdToMaskedQuoteIdInterface $masked = null,
-        ?StoreManagerInterface $stores = null
+        ?StoreManagerInterface $stores = null,
+        ?string $resolver = null
     ): Storefront {
+        $optional = $resolver === null ? [] : [$resolver];
+
         return new Storefront(
             $tax ?? $this->createMock(TaxHelper::class),
             $currency ?? $this->createMock(PriceCurrencyInterface::class),
@@ -114,7 +145,8 @@ class StorefrontTest extends TestCase
             $directory ?? $this->createMock(DirectoryHelper::class),
             $session ?? $this->createMock(CheckoutSession::class),
             $masked ?? $this->createMock(QuoteIdToMaskedQuoteIdInterface::class),
-            $stores ?? $this->createMock(StoreManagerInterface::class)
+            $stores ?? $this->createMock(StoreManagerInterface::class),
+            ...$optional
         );
     }
 }
