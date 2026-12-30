@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
 
 class GalleryTest extends TestCase
 {
+    public int $galleryImageCalls = 0;
+
     public static function images(): array
     {
         $first = ['medium_image_url' => '/first.jpg', 'is_main' => false];
@@ -36,6 +38,13 @@ class GalleryTest extends TestCase
         $this->assertStringContainsString('src="' . $expected . '"', $html);
     }
 
+    public function testGalleryImagesAreBuiltOnce(): void
+    {
+        $this->render(null, [['medium_image_url' => '/first.jpg', 'is_main' => false]]);
+
+        $this->assertSame(1, $this->galleryImageCalls);
+    }
+
     private function render(?string $viewModelImage, array $images): string
     {
         $viewModel = $viewModelImage === null ? null : new class ($viewModelImage) {
@@ -56,10 +65,14 @@ class GalleryTest extends TestCase
         };
         $block = new class (
             ['view_model' => $viewModel, 'imageHelper' => $imageHelper],
-            array_map(static fn (array $image) => new DataObject($image), $images)
+            array_map(static fn (array $image) => new DataObject($image), $images),
+            $this
         ) {
-            public function __construct(private readonly array $data, private readonly array $images)
-            {
+            public function __construct(
+                private readonly array $data,
+                private readonly array $images,
+                private readonly GalleryTest $test
+            ) {
             }
 
             public function getData(string $key): ?object
@@ -74,6 +87,8 @@ class GalleryTest extends TestCase
 
             public function getGalleryImages(): object
             {
+                $this->test->galleryImageCalls++;
+
                 return new class ($this->images) {
                     public function __construct(private readonly array $images)
                     {
