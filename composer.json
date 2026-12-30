@@ -22,6 +22,7 @@
         "magento/module-tax": "^100.4",
         "magento/module-theme": "^101.1",
         "php": ">=8.2 <8.6",
+        "psr/log": "^1.1 || ^2.0 || ^3.0",
         "yireo/magento2-csp-utilities": "^1.0",
         "yireo/magento2-page-cache-csp-nonce-regenerator": "~0.0"
     },
