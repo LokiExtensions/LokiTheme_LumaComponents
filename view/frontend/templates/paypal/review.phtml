@@ -70,8 +70,7 @@ $fundingSource = $block->getData('PaypalFundingSourceDataProvider')->getPaypalFu
                     </div>
                     <?php if ($block->getCanEditShippingAddress()): ?>
                         <div class="box-actions">
-                            <a class="action edit shipping-address do-not-prerender" rel="nofollow"
-                               href="<?= $escaper->escapeUrl($editUrl) ?>">
+                            <a class="action edit shipping-address" href="<?= $escaper->escapeUrl($editUrl) ?>">
                                 <span><?= $escaper->escapeHtml(__('Edit')) ?></span>
                             </a>
                         </div>
@@ -88,8 +87,7 @@ $fundingSource = $block->getData('PaypalFundingSourceDataProvider')->getPaypalFu
                 </div>
                 <?php if ($editUrl !== ''): ?>
                     <div class="box-actions">
-                        <a class="action edit do-not-prerender" rel="nofollow"
-                           href="<?= $escaper->escapeUrl($editUrl) ?>">
+                        <a class="action edit" href="<?= $escaper->escapeUrl($editUrl) ?>">
                             <span><?= $escaper->escapeHtml(__('Edit Payment Information')) ?></span>
                         </a>
                     </div>

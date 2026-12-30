@@ -26,8 +26,7 @@ $link = (array)$block->getData('additional_link_image');
         <button type="submit" class="action loki-paypal-start" name="return_url"
                 value="<?= $escaper->escapeUrl($url) ?>">
     <?php else: ?>
-        <a class="action loki-paypal-start do-not-prerender" rel="nofollow"
-           href="<?= $escaper->escapeUrl($url) ?>">
+        <a class="action loki-paypal-start" href="<?= $escaper->escapeUrl($url) ?>">
     <?php endif; ?>
     <?php if ($image !== ''): ?>
         <img src="<?= $escaper->escapeUrl($image) ?>" alt="<?= $escaper->escapeHtmlAttr($label) ?>">

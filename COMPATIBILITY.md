@@ -35,6 +35,8 @@ Gift messages, minimum advertised price, reCAPTCHA and PayPal Express buttons ar
 
 PayPal Express buttons redirect to PayPal. There is no in-context popup, PayPal JavaScript SDK or Smart Button funding choice; button styling and Pay Later messages configured for Smart Buttons do not apply. On the product page the button adds the product to the cart first.
 
+Link prefetching by `MageOS_ThemeOptimization` is disabled for links that change state: multishipping, PayPal, persistent "Not you?", currency switch and `___store` URLs.
+
 ## Known limits
 
 - Multishipping payment methods that render their form with Knockout, such as most online gateways, do not work.

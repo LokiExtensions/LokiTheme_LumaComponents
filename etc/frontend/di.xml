@@ -45,4 +45,8 @@
                 type="LokiTheme\LumaComponents\Plugin\RemoveBodyBindings"
                 sortOrder="-10"/>
     </type>
+    <type name="MageOS\ThemeOptimization\ViewModel\SpeculationRules">
+        <plugin name="LokiTheme_LumaComponents::excludeStateChangingLinksFromPrefetch"
+                type="LokiTheme\LumaComponents\Plugin\ExcludeStateChangingLinksFromPrefetch"/>
+    </type>
 </config>

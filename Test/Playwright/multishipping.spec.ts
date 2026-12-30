@@ -15,6 +15,26 @@ async function fillAddress(page: Page, street: string, city: string, region: str
 }
 
 test.describe('Multishipping checkout', () => {
+    test('does not prefetch address links that change the quote', async ({page}) => {
+        await register(page);
+        await addToCart(page);
+        await page.goto('multishipping/checkout/');
+        await fillAddress(page, '1 First Street', 'Los Angeles', 'California', '90001');
+        await expect(page).toHaveURL(/multishipping\/checkout\/addresses/);
+        await page.goto('multishipping/checkout_address/selectBilling/');
+        await expectReplaced(page, {shell: false});
+        expect(await page.locator('script[type="speculationrules"]').textContent()).toContain('multishipping');
+        const requested: string[] = [];
+        page.on('request', request => {
+            if (request.url().includes('/setBilling/')) {
+                requested.push(request.url());
+            }
+        });
+        await page.getByRole('link', {name: 'Select Address'}).first().hover();
+        await page.waitForTimeout(1500);
+        expect(requested, 'hovering must not select the address').toEqual([]);
+    });
+
     test('ships two items to two addresses and places the order', async ({page}) => {
         await register(page);
         await addToCart(page, 'loki-sample-mjolnir', 2);

@@ -28,8 +28,7 @@ $columns = [
         <details class="billing-agreement-cancel">
             <summary><?= $escaper->escapeHtml(__('Cancel')) ?></summary>
             <p><?= $escaper->escapeHtml(__('Are you sure you want to do this?')) ?></p>
-            <a class="action cancel do-not-prerender" rel="nofollow"
-               href="<?= $escaper->escapeUrl($block->getCancelUrl()) ?>">
+            <a class="action cancel" href="<?= $escaper->escapeUrl($block->getCancelUrl()) ?>">
                 <span><?= $escaper->escapeHtml(__('Cancel Billing Agreement')) ?></span>
             </a>
         </details>
