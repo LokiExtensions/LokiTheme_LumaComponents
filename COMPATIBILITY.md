@@ -20,7 +20,27 @@ This list defines the acceptance scope, not a claim that every feature has passe
 
 Installing a package and enabling a Magento module are separate operations. A `<sequence>` entry controls load order; it does not ensure the dependency is enabled. Replacement behavior must not remove a working legacy component when its required replacement is unavailable.
 
-`Loki_Base` supplies the base Alpine, local-storage and messages fallback. Suggested packages are not installed automatically by Composer and must not be presented as guaranteed functionality.
+The replacement activates only for a configured theme and only when all of these modules are enabled:
+
+| Module | Purpose |
+|--------|---------|
+| `Loki_Base` | Alpine, local storage and messages |
+| `LokiCheckout_Core`, `LokiCheckout_Luma` | Checkout replacing the Knockout checkout |
+| `LokiCheckout_Csp` | CSP-compatible Alpine build on checkout. It enforces the strict checkout policy for every theme |
+| `Magento_Swatches` | Swatch rendering |
+| `Yireo_CspUtilities` | Script authorization |
+| `Yireo_PageCacheCspNonceRegenerator` | Valid script nonces on built-in full-page cache hits. Varnish is not covered |
+
+Gift messages, minimum advertised price and reCAPTCHA are optional and handled when their modules are enabled.
+
+## Known limits
+
+- Multishipping payment methods that render their form with Knockout, such as most online gateways, do not work.
+- Gift wrapping options added by other modules to the multishipping gift message form are not shown.
+- The gallery has no hover magnifier, and upsell products are not shuffled.
+- Recently viewed and recently compared widgets have no Add to Cart button.
+- Breadcrumbs show a category trail only when arriving from a category listed in the menu.
+- Accessibility has been reviewed statically and tested in part; full WCAG 2.1 AA conformance is not claimed.
 
 Theme-specific third-party extensions that depend on RequireJS, jQuery widgets, Knockout, `data-mage-init` or `text/x-magento-init` require a separate compatibility implementation and tests. Do not weaken CSP to make these integrations execute.
 
