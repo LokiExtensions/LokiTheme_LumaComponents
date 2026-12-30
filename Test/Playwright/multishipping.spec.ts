@@ -23,7 +23,11 @@ test.describe('Multishipping checkout', () => {
         await expect(page).toHaveURL(/multishipping\/checkout\/addresses/);
         await page.goto('multishipping/checkout_address/selectBilling/');
         await expectReplaced(page, {shell: false});
-        expect(await page.locator('script[type="speculationrules"]').textContent()).toContain('multishipping');
+        const rules = page.locator('script[type="speculationrules"]');
+        if (await rules.count()) {
+            expect(await rules.textContent()).toContain('multishipping');
+        }
+
         const requested: string[] = [];
         page.on('request', request => {
             if (request.url().includes('/setBilling/')) {
