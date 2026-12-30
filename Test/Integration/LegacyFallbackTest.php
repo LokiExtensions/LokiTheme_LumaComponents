@@ -20,6 +20,7 @@ use Magento\TestFramework\Fixture\Config;
 use Magento\TestFramework\Fixture\DataFixture;
 use Magento\TestFramework\Fixture\DataFixtureStorageManager;
 use Magento\TestFramework\Helper\Bootstrap;
+use Magento\TestFramework\ObjectManager;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -28,7 +29,8 @@ class LegacyFallbackTest extends TestCase
 {
     protected function setUp(): void
     {
-        Bootstrap::getObjectManager()->removeSharedInstance(LegacyFallbackConfig::class);
+        $this->objectManager()->removeSharedInstance(LegacyFallbackConfig::class);
+        $this->objectManager()->removeSharedInstance(CheckoutSession::class);
     }
 
     public static function legacyRoutes(): array
@@ -93,7 +95,7 @@ class LegacyFallbackTest extends TestCase
     #[Config('LokiTheme_LumaComponents/general/themes', 'Magento/luma', 'store', 'default')]
     public function testMultishippingBillingKeepsLegacyScriptsForAScriptedMethod(): void
     {
-        $objectManager = Bootstrap::getObjectManager();
+        $objectManager = $this->objectManager();
         $allowEveryMethod = $this->createStub(SpecificationInterface::class);
         $allowEveryMethod->method('isSatisfiedBy')->willReturn(true);
         $objectManager->addSharedInstance($allowEveryMethod, 'multishippingPaymentSpecification');
@@ -106,6 +108,14 @@ class LegacyFallbackTest extends TestCase
         } finally {
             $objectManager->removeSharedInstance('multishippingPaymentSpecification');
         }
+    }
+
+    private function objectManager(): ObjectManager
+    {
+        $objectManager = Bootstrap::getObjectManager();
+        self::assertInstanceOf(ObjectManager::class, $objectManager);
+
+        return $objectManager;
     }
 
     private function useCart(): void
