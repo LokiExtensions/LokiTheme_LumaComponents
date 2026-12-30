@@ -1,3 +1,4 @@
+import {existsSync} from 'node:fs';
 import type {Page} from '@playwright/test';
 import {addToCart, expect, expectReplaced, open, register, test} from './helpers/storefront';
 
@@ -12,6 +13,12 @@ async function fillAddress(page: Page, street: string, city: string, region: str
     await page.locator('#city').fill(city);
     await page.locator('#zip').fill(postcode);
     await page.getByRole('button', {name: 'Save Address'}).click();
+}
+
+function themeOptimizationIsAbsent() {
+    const root = process.env.MAGENTO_ROOT;
+
+    return Boolean(root) && !existsSync(`${root}/vendor/mage-os/module-theme-optimization`);
 }
 
 async function choosePayment(page: Page) {
@@ -33,7 +40,7 @@ test.describe('Multishipping checkout', () => {
         await page.goto('multishipping/checkout_address/selectBilling/');
         await expectReplaced(page, {shell: false});
         const rules = page.locator('script[type="speculationrules"]');
-        if (await rules.count()) {
+        if (!themeOptimizationIsAbsent()) {
             expect(await rules.textContent()).toContain('multishipping');
         }
 
