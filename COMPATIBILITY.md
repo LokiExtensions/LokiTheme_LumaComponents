@@ -77,16 +77,16 @@ Executed on 2026-12-30 in the `yireo/magento2installed` Docker images (the PHP v
 
 | Magento | PHP | PHPUnit | Unit | Eris | Integration | Browser (Playwright) |
 |---------|-----|---------|------|------|-------------|----------------------|
-| 2.4.7-p10 | 8.2.35 | 9.6.39 | OK (196 tests, 446 assertions) | OK (2 tests, 500 assertions), Eris 0.14.1 | NOT RUN | NOT RUN |
-| 2.4.8 | 8.2.35 | 10.5.67 | OK (188 tests, 429 assertions) | OK (2 tests, 500 assertions) | NOT RUN | NOT RUN |
+| 2.4.7-p10 | 8.2.35 | 9.6.39 | OK (196 tests, 446 assertions) | OK (2 tests, 500 assertions), Eris 0.14.1 | OK (12 tests, 37 assertions) | NOT RUN |
+| 2.4.8 | 8.2.35 | 10.5.67 | OK (196 tests, 446 assertions) | OK (2 tests, 500 assertions) | OK (12 tests, 37 assertions) | NOT RUN |
 | 2.4.8-p5 | 8.3.36 | 10.5.67 | OK (196 tests, 446 assertions) | OK (2 tests, 500 assertions) | OK (12 tests, 37 assertions) | **120 passed, 5 FAILED, 4 skipped** (129 tests, see below) |
-| 2.4.9 | 8.4.27 | 10.5.67 | OK (188 tests, 429 assertions); the Magento image's `phpunit.xml.dist` loads an Allure extension that is incompatible with PHPUnit 10 and adds one runner warning | OK (2 tests, 500 assertions); same runner warning | OK (12 tests, 37 assertions) | NOT RUN here |
+| 2.4.9 | 8.4.27 | 10.5.67 | OK (196 tests, 446 assertions); the Magento image's `phpunit.xml.dist` loads an Allure extension that is incompatible with PHPUnit 10 and adds one runner warning | OK (2 tests, 500 assertions); same runner warning | OK (12 tests, 37 assertions) | NOT RUN here |
 | MageOS 4.0.0 | 8.5.12 | 10.5.67 | OK (188 tests, 429 assertions) | OK (2 tests, 500 assertions) | NOT RUN on the revision of this row. An earlier run on an uncommitted working tree gave OK (12 tests, 36 assertions) | 128 passed, 1 failed (129 tests; see below) |
 
 Notes per row and result:
 
 - **2.4.7-p10 unit with PHPUnit 9.6.** The image bundles PHPUnit 9.6. Before the tests also carried `@dataProvider` docblocks, 18 data-provider tests received no arguments (`ArgumentCountError`) and the Eris tests failed in `seed()`. With the docblocks and with Eris 0.14.1, `Test/Unit` and `Test/Eris` pass on PHPUnit 9.6.39. PHPUnit 10 cannot be installed in that image without removing Magento's functional-testing framework, whose Allure dependency requires PHPUnit 9. The module therefore allows `phpunit/phpunit ^9.6 || ^10.5` and `giorgiosironi/eris ^0.14.1 || ^1.0` for development. Only the unit and Eris suites were run on 2.4.7-p10, and the Composer constraints of the module and of the Loki dependencies (`magento/framework ^103.0`, PHP `>=8.2 <8.6`) allow 2.4.7.
-- **2.4.7-p10 and 2.4.8 integration.** Not run: there was no capacity in the test environment to start another set of database, search and Magento containers. The workflow's PHPUnit 9 branch for these Magento versions has not been exercised.
+- **2.4.7-p10 and 2.4.8 integration.** Ran the `integration-tests` job locally with `act` and placeholder secrets: 12 tests and 37 assertions pass on both (PHPUnit 9.6.39 on 2.4.7-p10, 10.5.67 on 2.4.8). These images lack the test-framework fixes that newer images ship (MariaDB TLS requirement, BusyBox `ps`, the non-deterministic `esconfig.xsd`), so `.github/workflows/composer-2.4.7-p10.sh` and `composer-2.4.8.sh` apply them through the optional per-version hook of `composer-setup.sh`; they affect only these test images. These runs have not been done in GitHub Actions.
 - **PHP 8.5 integration.** No `magento2installed` image exists for PHP 8.5.
 - **Which run the browser results come from.**
   - The coverage matrix header (123 tests, 123 passed) comes from the first full run on MageOS 4.0.0 with PHP 8.5.12. It predates the later rows.
