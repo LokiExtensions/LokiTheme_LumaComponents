@@ -371,7 +371,9 @@ $collection = $objectManager->get(ProductCollectionFactory::class)->create()
 foreach ($collection as $product) {
     $objectManager->get(CategoryLinkManagementInterface::class)->assignProductToCategories(
         $product->getSku(),
-        array_unique(array_merge($products->get($product->getSku())->getCategoryIds(), [$category->getId()]))
+        $product->getSku() === 'luma-e2e-fee'
+            ? []
+            : array_unique(array_merge($products->get($product->getSku())->getCategoryIds(), [$category->getId()]))
     );
 }
 
