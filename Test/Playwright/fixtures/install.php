@@ -271,6 +271,11 @@ if (!$exists('luma-e2e-swatch')) {
     );
     $product->getExtensionAttributes()->setConfigurableProductLinks($children);
     $products->save($product);
+
+    $stockRegistry = $objectManager->get(StockRegistryInterface::class);
+    $stockItem = $stockRegistry->getStockItemBySku('luma-e2e-swatch');
+    $stockItem->setIsInStock(true);
+    $stockRegistry->updateStockItemBySku('luma-e2e-swatch', $stockItem);
 }
 
 if (!$exists('luma-e2e-limited')) {
