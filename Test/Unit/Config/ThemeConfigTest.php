@@ -23,10 +23,15 @@ class ThemeConfigTest extends TestCase
 
     public function testThemeChangesDoNotLeakBetweenStoreEmulations(): void
     {
-        $theme = $this->createMock(ThemeInterface::class);
-        $theme->method('getThemePath')->willReturnOnConsecutiveCalls('Magento/luma', 'Magento/luma', 'Magento/blank');
+        $luma = $this->createMock(ThemeInterface::class);
+        $luma->method('getThemePath')->willReturn('Magento/luma');
+        $blank = $this->createMock(ThemeInterface::class);
+        $blank->method('getThemePath')->willReturn('Magento/blank');
         $design = $this->createMock(DesignInterface::class);
-        $design->method('getDesignTheme')->willReturn($theme);
+        $current = $luma;
+        $design->method('getDesignTheme')->willReturnCallback(static function () use (&$current) {
+            return $current;
+        });
         $scopeConfig = $this->createMock(ScopeConfigInterface::class);
         $scopeConfig->method('getValue')
             ->with('LokiTheme_LumaComponents/general/themes', ScopeInterface::SCOPE_STORE)
@@ -34,6 +39,7 @@ class ThemeConfigTest extends TestCase
         $config = new ThemeConfig($design, $scopeConfig);
 
         self::assertTrue($config->modifyCurrentTheme());
+        $current = $blank;
         self::assertFalse($config->modifyCurrentTheme());
     }
 
