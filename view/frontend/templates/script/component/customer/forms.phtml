@@ -5,7 +5,6 @@ declare(strict_types=1);
 <script>
     document.addEventListener('alpine:init', () => {
         Alpine.data('LumaNativeForms', () => ({
-            held: new Map(),
             init() {
                 document.querySelectorAll('form').forEach(form => this.enhance(form));
                 this.wishlistActions(document);
@@ -118,7 +117,7 @@ declare(strict_types=1);
                 }
                 if (form.method.toLowerCase() !== 'post') return;
                 const action = new URL(form.action, location.href);
-                if (action.origin !== location.origin || this.hold(event)) return;
+                if (action.origin !== location.origin) return;
                 let key = form.querySelector('input[name="form_key"]');
                 if (!key) {
                     key = document.createElement('input');
@@ -129,24 +128,6 @@ declare(strict_types=1);
                 key.value = window.LOKI_FORM_KEY;
                 const target = form.action;
                 setTimeout(() => this.invalidate(target));
-            },
-            hold(event) {
-                const form = event.target;
-                const state = this.held.get(form);
-                if (state === 'released') return false;
-                const waiting = state || Alpine.store?.('LocalStorage')?.settled?.();
-                if (!waiting) return false;
-                event.preventDefault();
-                event.stopImmediatePropagation();
-                if (state) return true;
-                const submitter = event.submitter;
-                const timeout = new Promise(resolve => setTimeout(resolve, 5000));
-                this.held.set(form, Promise.race([waiting, timeout]).then(() => {
-                    this.held.set(form, 'released');
-                    form.requestSubmit(submitter);
-                    this.held.delete(form);
-                }));
-                return true;
             },
             invalidate(action = '') {
                 const store = Alpine.store('LocalStorage');
@@ -167,7 +148,6 @@ declare(strict_types=1);
                 store.data = {};
                 let generation = 0;
                 const pending = new Map();
-                const inFlight = new Set();
                 let batch;
                 const endpoint = '<?= $escaper->escapeJs($block->getUrl('customer/section/load')) ?>';
                 const cacheKey = 'luma-private:' + endpoint;
@@ -276,9 +256,6 @@ declare(strict_types=1);
                         if (!batch) {
                             const queued = {names: [], force: false};
                             queued.promise = Promise.resolve().then(() => send(queued));
-                            const done = () => inFlight.delete(queued.promise);
-                            inFlight.add(queued.promise);
-                            queued.promise.then(done, done);
                             batch = queued;
                         }
                         batch.names.push(name);
@@ -287,10 +264,6 @@ declare(strict_types=1);
                     });
 
                     return Promise.all(new Set(names.map(name => pending.get(name))));
-                };
-                store.settled = () => {
-                    const running = [...inFlight, ...Object.values(store.refreshPromises || {})];
-                    return running.length ? Promise.allSettled(running) : null;
                 };
                 window.addEventListener('storage', event => {
                     if (event.key !== 'mage-cache-storage' && event.key !== 'luma-private-invalidation') return;

@@ -7,6 +7,13 @@
         />
     </event>
 
+    <event name="controller_front_send_response_before">
+        <observer
+            name="LokiTheme_LumaComponents::moveRedirectMessagesToCookie"
+            instance="LokiTheme\LumaComponents\Observer\MoveRedirectMessagesToCookie"
+        />
+    </event>
+
     <event name="view_block_abstract_to_html_before">
         <observer
             name="LokiTheme_LumaComponents::replaceCoreTemplates"
