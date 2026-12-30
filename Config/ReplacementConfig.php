@@ -14,6 +14,7 @@ class ReplacementConfig
         'LokiCheckout_Luma',
         'Magento_Swatches',
         'Yireo_CspUtilities',
+        'Yireo_PageCacheCspNonceRegenerator',
     ];
 
     public function __construct(

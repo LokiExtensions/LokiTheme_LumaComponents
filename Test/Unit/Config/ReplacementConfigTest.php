@@ -29,6 +29,7 @@ class ReplacementConfigTest extends TestCase
                 'LokiCheckout_Luma',
                 'Magento_Swatches',
                 'Yireo_CspUtilities',
+                'Yireo_PageCacheCspNonceRegenerator',
             ],
             ReplacementConfig::REQUIRED_MODULES
         );
