@@ -5,10 +5,13 @@ namespace LokiTheme\LumaComponents\Config;
 
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\View\DesignInterface;
+use Magento\Framework\View\Design\ThemeInterface;
 use Magento\Store\Model\ScopeInterface;
 
 class ThemeConfig
 {
+    private const BASE_THEMES = ['Magento/blank', 'Magento/luma'];
+
     public function __construct(
         private readonly DesignInterface $design,
         private readonly ScopeConfigInterface $scopeConfig,
@@ -30,6 +33,19 @@ class ThemeConfig
 
     public function modifyCurrentTheme(): bool
     {
-        return in_array($this->design->getDesignTheme()->getThemePath(), $this->getThemes(), true);
+        $theme = $this->design->getDesignTheme();
+
+        return in_array($theme->getThemePath(), $this->getThemes(), true) && $this->derivesFromLuma($theme);
+    }
+
+    private function derivesFromLuma(ThemeInterface $theme): bool
+    {
+        for (; $theme !== null; $theme = $theme->getParentTheme()) {
+            if (in_array($theme->getThemePath(), self::BASE_THEMES, true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

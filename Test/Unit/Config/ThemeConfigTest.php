@@ -8,6 +8,7 @@ use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\View\DesignInterface;
 use Magento\Framework\View\Design\ThemeInterface;
 use Magento\Store\Model\ScopeInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class ThemeConfigTest extends TestCase
@@ -23,13 +24,13 @@ class ThemeConfigTest extends TestCase
     public function testThemeChangesDoNotLeakBetweenStoreEmulations(): void
     {
         $theme = $this->createMock(ThemeInterface::class);
-        $theme->method('getThemePath')->willReturnOnConsecutiveCalls('Loki/luma', 'Magento/luma');
+        $theme->method('getThemePath')->willReturnOnConsecutiveCalls('Magento/luma', 'Magento/luma', 'Magento/blank');
         $design = $this->createMock(DesignInterface::class);
         $design->method('getDesignTheme')->willReturn($theme);
         $scopeConfig = $this->createMock(ScopeConfigInterface::class);
         $scopeConfig->method('getValue')
             ->with('LokiTheme_LumaComponents/general/themes', ScopeInterface::SCOPE_STORE)
-            ->willReturn('Loki/luma');
+            ->willReturn('Magento/luma');
         $config = new ThemeConfig($design, $scopeConfig);
 
         self::assertTrue($config->modifyCurrentTheme());
@@ -43,5 +44,36 @@ class ThemeConfigTest extends TestCase
         $scopeConfig->method('getValue')->willReturn(', Loki/luma, , Loki/base , ,');
 
         self::assertSame(['Loki/luma', 'Loki/base'], (new ThemeConfig($design, $scopeConfig))->getThemes());
+    }
+
+    public static function ancestries(): array
+    {
+        return [
+            'Luma itself' => [['Magento/luma'], true],
+            'blank itself' => [['Magento/blank'], true],
+            'child of Luma' => [['Loki/luma', 'Magento/luma', 'Magento/blank'], true],
+            'child of blank' => [['Loki/tailwind', 'Magento/blank'], true],
+            'no parent' => [['Loki/fylgja'], false],
+            'Hyva child' => [['Loki/hyva-dev', 'Hyva/default-csp', 'Hyva/reset'], false],
+        ];
+    }
+
+    #[DataProvider('ancestries')]
+    public function testOnlyThemesDerivedFromBlankOrLumaAreModified(array $paths, bool $expected): void
+    {
+        $theme = null;
+        foreach (array_reverse($paths) as $path) {
+            $child = $this->createMock(ThemeInterface::class);
+            $child->method('getThemePath')->willReturn($path);
+            $child->method('getParentTheme')->willReturn($theme);
+            $theme = $child;
+        }
+
+        $design = $this->createMock(DesignInterface::class);
+        $design->method('getDesignTheme')->willReturn($theme);
+        $scopeConfig = $this->createMock(ScopeConfigInterface::class);
+        $scopeConfig->method('getValue')->willReturn($paths[0]);
+
+        self::assertSame($expected, (new ThemeConfig($design, $scopeConfig))->modifyCurrentTheme());
     }
 }
