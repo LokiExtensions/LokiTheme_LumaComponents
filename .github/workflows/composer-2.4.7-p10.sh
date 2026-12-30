@@ -1,6 +1,9 @@
 #!/bin/bash
 # The 2.4.7-p10 image lacks the integration test framework patches that newer images ship:
-# MariaDB 11 clients require TLS by default and BusyBox ps cannot report memory usage.
+# MariaDB 11 clients require TLS by default, BusyBox ps cannot report memory usage and libxml 2.13
+# rejects the non-deterministic core esconfig.xsd.
+sed -i '/name="default"/d' vendor/magento/module-elasticsearch/etc/esconfig.xsd
+
 if ! ps --pid $$ --format rss --no-headers >/dev/null 2>&1; then
   apk add --no-cache procps
 fi
