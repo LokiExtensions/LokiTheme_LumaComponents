@@ -31,6 +31,9 @@
         "PayPal_Braintree",
         "paypal/module-braintree-core",
         "MageOS_ThemeOptimization",
-        "mage-os/module-theme-optimization"
+        "mage-os/module-theme-optimization",
+        "Magento_OrderCancellationGraphQl",
+        "magento/module-order-cancellation-graph-ql",
+        "mage-os/module-order-cancellation-graph-ql"
     ]
 }

@@ -41,7 +41,8 @@
         "mage-os/module-theme-optimization": "Its link prefetching is restricted so that links which change state are never prefetched",
         "magento/module-msrp": "Keep minimum advertised price working without legacy JavaScript",
         "magento/module-re-captcha-ui": "Keep reCAPTCHA working without legacy JavaScript",
-        "magento/module-checkout-agreements": "Keep terms and conditions working in multishipping and on the PayPal review page"
+        "magento/module-checkout-agreements": "Keep terms and conditions working in multishipping and on the PayPal review page",
+        "magento/module-order-cancellation-graph-ql": "Keep order cancellation from the customer account working without legacy JavaScript"
     },
     "license": "OSL-3.0",
     "autoload": {
