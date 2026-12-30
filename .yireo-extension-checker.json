@@ -17,6 +17,14 @@
         "yireo/magento2-page-cache-csp-nonce-regenerator",
         "Magento_ReCaptchaUi",
         "magento/module-re-captcha-ui",
-        "mage-os/module-re-captcha-ui"
+        "mage-os/module-re-captcha-ui",
+        "Magento_GiftMessage",
+        "magento/module-gift-message",
+        "mage-os/module-gift-message",
+        "Magento_CheckoutAgreements",
+        "magento/module-checkout-agreements",
+        "mage-os/module-checkout-agreements",
+        "MageOS_ThemeOptimization",
+        "mage-os/module-theme-optimization"
     ]
 }

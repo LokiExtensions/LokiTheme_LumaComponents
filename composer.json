@@ -26,6 +26,7 @@
         "yireo/magento2-page-cache-csp-nonce-regenerator": "~0.0"
     },
     "require-dev": {
+        "ext-json": "*",
         "giorgiosironi/eris": "^1.0",
         "phpunit/phpunit": "^10.5"
     },
@@ -34,7 +35,8 @@
         "magento/module-paypal": "Keep PayPal Express checkout buttons working without legacy JavaScript",
         "mage-os/module-theme-optimization": "Its link prefetching is restricted so that links which change state are never prefetched",
         "magento/module-msrp": "Keep minimum advertised price working without legacy JavaScript",
-        "magento/module-re-captcha-ui": "Keep reCAPTCHA working without legacy JavaScript"
+        "magento/module-re-captcha-ui": "Keep reCAPTCHA working without legacy JavaScript",
+        "magento/module-checkout-agreements": "Keep terms and conditions working in multishipping and on the PayPal review page"
     },
     "license": "OSL-3.0",
     "autoload": {
