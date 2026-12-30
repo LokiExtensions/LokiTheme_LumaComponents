@@ -1,6 +1,8 @@
 import type {Locator, Page} from '@playwright/test';
 import {placeOrder} from './helpers/checkout';
-import {addToCart, expect, expectReplaced, open, password, register, test, uniqueEmail} from './helpers/storefront';
+import {
+    addToCart, expect, expectReplaced, open, register, signInShippedCustomer, test, uniqueEmail,
+} from './helpers/storefront';
 
 const focusInside = (container: Locator) => container.evaluate(element => element.contains(document.activeElement));
 
@@ -125,11 +127,7 @@ test.describe('Order tracking', () => {
     test.use({viewport: {width: 375, height: 812}, hasTouch: true});
 
     test('links to the tracking page from a shipped order on a narrow screen', async ({page}) => {
-        await open(page, 'customer/account/login/');
-        await page.locator('#email').fill('luma-e2e-shipped@example.com');
-        await page.locator('input[name="login[password]"]').fill(password);
-        await page.getByRole('button', {name: 'Sign In'}).click();
-        await expect(page.locator('.box-information')).toBeVisible();
+        await signInShippedCustomer(page);
         await open(page, 'sales/order/history/');
         await page.getByRole('link', {name: 'View Order'}).first().click();
         const link = page.getByRole('link', {name: 'Track your order'});

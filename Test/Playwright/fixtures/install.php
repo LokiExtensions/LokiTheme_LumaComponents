@@ -264,6 +264,93 @@ if (!$exists('luma-e2e-swatch')) {
     $products->save($product);
 }
 
+if (!$exists('luma-e2e-limited')) {
+    $product = $createProduct('luma-e2e-limited', 'Luma E2E Limited Text', 'simple', 10.0);
+    $product->setHasOptions(true)->setRequiredOptions(true);
+    $product->setOptions([
+        $objectManager->get(ProductCustomOptionInterfaceFactory::class)->create(['data' => [
+            'product_sku' => 'luma-e2e-limited',
+            'title' => 'Initials',
+            'type' => 'field',
+            'is_require' => true,
+            'max_characters' => 5,
+            'price' => 0.0,
+            'price_type' => 'fixed',
+            'sort_order' => 1,
+        ]]),
+    ]);
+    $products->save($product);
+}
+
+if (!$exists('luma-e2e-video')) {
+    $product = $createProduct('luma-e2e-video', 'Luma E2E Video', 'simple', 10.0);
+    $entries = [];
+    foreach (['image' => 'Still', 'external-video' => 'Trailer'] as $mediaType => $label) {
+        $image = imagecreatetruecolor(600, 600);
+        imagefill($image, 0, 0, imagecolorallocate($image, 30, count($entries) * 200, 30));
+        ob_start();
+        imagepng($image);
+        $content = $objectManager->get(ImageContentInterfaceFactory::class)->create();
+        $content->setBase64EncodedData(base64_encode((string)ob_get_clean()))
+            ->setType('image/png')
+            ->setName('luma-e2e-video-' . count($entries) . '.png');
+        $entry = $objectManager->get(ProductAttributeMediaGalleryEntryInterfaceFactory::class)->create();
+        $entry->setMediaType($mediaType)
+            ->setLabel($label)
+            ->setPosition(count($entries) + 1)
+            ->setDisabled(false)
+            ->setTypes($entries === [] ? ['image', 'small_image', 'thumbnail'] : [])
+            ->setContent($content);
+        if ($mediaType === 'external-video') {
+            $video = $objectManager->get(\Magento\Framework\Api\Data\VideoContentInterfaceFactory::class)->create();
+            $video->setMediaType($mediaType)
+                ->setVideoProvider('youtube')
+                ->setVideoUrl('https://www.youtube.com/watch?v=aqz-KE-bpKQ')
+                ->setVideoTitle($label)
+                ->setVideoDescription($label)
+                ->setVideoMetadata('');
+            $extension = $objectManager
+                ->get(\Magento\Catalog\Api\Data\ProductAttributeMediaGalleryEntryExtensionFactory::class)
+                ->create();
+            $extension->setVideoContent($video);
+            $entry->setExtensionAttributes($extension);
+        }
+
+        $entries[] = $entry;
+    }
+
+    $product->setMediaGalleryEntries($entries);
+    $products->save($product);
+}
+
+$taxAttribute = 'luma_e2e_fpt';
+if (!$objectManager->get(\Magento\Eav\Model\Config::class)->getAttribute('catalog_product', $taxAttribute)->getId()) {
+    $setup = $objectManager->create(\Magento\Eav\Setup\EavSetup::class);
+    $setup->addAttribute('catalog_product', $taxAttribute, [
+        'type' => 'static',
+        'input' => 'weee',
+        'backend' => \Magento\Weee\Model\Attribute\Backend\Weee\Tax::class,
+        'label' => 'Luma recycling fee',
+        'required' => false,
+        'user_defined' => true,
+        'global' => 2,
+        'used_in_product_listing' => true,
+    ]);
+    $setup->addAttributeToSet(
+        'catalog_product',
+        4,
+        $setup->getDefaultAttributeGroupId('catalog_product', 4),
+        $taxAttribute
+    );
+    $objectManager->get(\Magento\Eav\Model\Config::class)->clear();
+}
+
+if (!$exists('luma-e2e-fee')) {
+    $product = $createProduct('luma-e2e-fee', 'Luma E2E Recycling Fee', 'simple', 10.0);
+    $product->setData($taxAttribute, [['website_id' => 0, 'country' => 'US', 'state' => 0, 'value' => '2.00']]);
+    $product->save();
+}
+
 $categories = $objectManager->get(CollectionFactory::class)->create()
     ->addAttributeToFilter('url_key', 'luma-e2e-category');
 if ($categories->getSize() === 0) {
@@ -328,6 +415,9 @@ $writer->save('sales/msrp/enabled', 1);
 $writer->save('sales/gift_options/allow_order', 1);
 $writer->save('sales/gift_options/allow_items', 1);
 $writer->save('system/smtp/disable', 1);
+$writer->save('sales/cancellation/enabled', 1);
+$writer->save('tax/weee/enable', 1);
+$writer->save('tax/weee/display', 1);
 $config = $objectManager->create(\Magento\Config\Model\Config::class);
 $config->setDataByPath('customer/address/dob_show', 'opt');
 $config->save();
@@ -341,6 +431,28 @@ $writer->save('catalog/review/allow_guest', 1);
 $writer->save('newsletter/subscription/allow_guest_subscribe', 1);
 $writer->save('newsletter/subscription/confirm', 0);
 $objectManager->get(CurrencyFactory::class)->create()->saveRates(['EUR' => ['EUR' => 1, 'USD' => 2]]);
+
+$pages = $objectManager->get(\Magento\Cms\Api\PageRepositoryInterface::class);
+$page = $objectManager->get(\Magento\Cms\Model\PageFactory::class)->create()->load('luma-e2e-widgets', 'identifier');
+$condition = '^[`type`:`Magento||CatalogWidget||Model||Rule||Condition||Combine`,'
+    . '`aggregator`:`all`,`value`:`1`,`new_child`:``^]';
+$swatchOnly = '^[`type`:`Magento||CatalogWidget||Model||Rule||Condition||Product`,'
+    . '`attribute`:`sku`,`operator`:`==`,`value`:`luma-e2e-swatch`^]';
+$page->addData([
+    'identifier' => 'luma-e2e-widgets',
+    'title' => 'Luma E2E Widgets',
+    'page_layout' => '1column',
+    'is_active' => 1,
+    'store_id' => [0],
+    'content' => '{{widget type="Magento\Catalog\Block\Widget\RecentlyViewed" uiComponent="widget_recently_viewed"'
+        . ' page_size="5" show_attributes="name,image,price" template="product/widget/viewed/grid.phtml"}}'
+        . '{{widget type="Magento\Catalog\Block\Widget\RecentlyCompared" uiComponent="widget_recently_compared"'
+        . ' page_size="5" show_attributes="name,image,price" template="product/widget/compared/grid.phtml"}}'
+        . '{{widget type="Magento\CatalogWidget\Block\Product\ProductsList" show_pager="0" products_count="1"'
+        . ' template="Magento_CatalogWidget::product/widget/content/grid.phtml"'
+        . ' conditions_encoded="^[`1`:' . $condition . ',`1--1`:' . $swatchOnly . '^]"}}',
+]);
+$pages->save($page);
 
 $ratings = $objectManager->get(\Magento\Review\Model\ResourceModel\Rating\CollectionFactory::class)->create()
     ->addFieldToFilter('rating_code', 'Quality');

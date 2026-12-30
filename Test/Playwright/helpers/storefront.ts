@@ -105,3 +105,23 @@ export const cartRow = (page: Page, name: string) =>
 export async function openCart(page: Page) {
     await open(page, 'checkout/cart/');
 }
+
+export async function signInShippedCustomer(page: Page) {
+    await open(page, 'customer/account/login/');
+    await page.locator('#email').fill('luma-e2e-shipped@example.com');
+    await page.locator('input[name="login[password]"]').fill(password);
+    await page.getByRole('button', {name: 'Sign In'}).click();
+    await expect(page.locator('.box-information')).toBeVisible();
+}
+
+export async function chooseHoodieOptions(page: Page) {
+    await open(page, 'loki-sample-spider-man-hoodie.html');
+    const selects = page.locator('#product_addtocart_form select.super-attribute-select');
+    await expect(selects).toHaveCount(2);
+    for (const select of await selects.all()) {
+        await expect(select).toBeEnabled();
+        await select.selectOption({index: 1});
+    }
+
+    return (await selects.locator('option:checked').allInnerTexts()).map(label => label.trim());
+}
