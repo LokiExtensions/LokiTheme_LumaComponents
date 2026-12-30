@@ -85,6 +85,12 @@ export async function register(page: Page, firstname = 'Ada') {
     return {email, firstname, lastname: 'Lovelace'};
 }
 
+// Leaving the page first cancels pending requests, whose late responses would restore the session cookie
+export async function forgetSession(page: Page) {
+    await page.goto('about:blank');
+    await page.context().clearCookies();
+}
+
 export async function submitAddToCart(page: Page) {
     const added = page.waitForResponse(
         response => response.url().includes('/checkout/cart/add/') && response.request().method() === 'POST'

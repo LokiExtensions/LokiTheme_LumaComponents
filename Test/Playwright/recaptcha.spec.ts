@@ -1,6 +1,6 @@
 import {bootstrapFormKey, postAction} from '@loki/helper/request';
 import type {APIRequestContext, Page} from '@playwright/test';
-import {expect, expectReplaced, open, password, register, test, uniqueEmail} from './helpers/storefront';
+import {expect, expectReplaced, forgetSession, open, password, register, test, uniqueEmail} from './helpers/storefront';
 
 const siteKey = '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI';
 const secretKey = '6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe';
@@ -72,7 +72,7 @@ test.describe('reCAPTCHA', () => {
 
     test('requires the checkbox before signing in', async ({page}) => {
         const customer = await register(page);
-        await page.context().clearCookies();
+        await forgetSession(page);
         await fillLogin(page, customer.email);
         const widget = page.frameLocator('form.form-login iframe[title="reCAPTCHA"]');
         const anchor = widget.locator('#recaptcha-anchor');
@@ -104,7 +104,7 @@ test.describe('reCAPTCHA', () => {
 
     test('rejects a sign in without a token on the server', async ({page}) => {
         const customer = await register(page);
-        await page.context().clearCookies();
+        await forgetSession(page);
         await open(page, 'customer/account/login/');
         await postWithoutToken(page, 'customer/account/loginPost/', {
             'login[username]': customer.email,

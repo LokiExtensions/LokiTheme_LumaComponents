@@ -7,6 +7,7 @@ import {
     ignoredVaryCookieReason,
     open,
     openCart,
+    forgetSession,
     register,
     test,
     uniqueEmail,
@@ -66,7 +67,7 @@ test.describe('Contact, CAPTCHA, cookie consent, password reset and gift message
 
     test('requests a password reset', async ({page}) => {
         const customer = await register(page);
-        await page.context().clearCookies();
+        await forgetSession(page);
         await open(page, 'customer/account/forgotpassword/');
         await page.getByRole('button', {name: 'Reset My Password'}).click();
         await expect(page.locator('#email_address:invalid')).toHaveCount(1);
