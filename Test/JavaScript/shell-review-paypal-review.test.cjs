@@ -43,10 +43,9 @@ test('a PayPal order cannot be submitted twice', async () => {
     assert.equal(document.getElementById('review-please-wait').hidden, false);
 });
 
-test('both review routes and the billing agreement page use native replacements', () => {
-    for (const route of ['paypal_express_review', 'paypal_payflowexpress_review']) {
-        assert.match(read(`layout/loki_theme_${route}.xml`), /<update handle="loki_theme_luma_paypal_review"\/>/);
-    }
+test('the Express review route and the billing agreement page use native replacements', () => {
+    assert.match(read('layout/loki_theme_paypal_express_review.xml'), /<update handle="loki_theme_luma_paypal_review"\/>/);
+    assert.equal(exists('layout/loki_theme_paypal_payflowexpress_review.xml'), false);
 
     const layout = read('layout/loki_theme_luma_paypal_review.xml');
     for (const template of ['paypal/review.phtml', 'cart/coupon.phtml', 'multishipping/agreements.phtml',
