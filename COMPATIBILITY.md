@@ -70,6 +70,26 @@ The repository's compile workflow currently lists Magento `2.4.7-p10`, `2.4.8-p5
 
 A configured CI matrix is not execution evidence. Test results must identify the Magento, PHP and PHPUnit versions actually run; other combinations remain unverified until their jobs succeed. The historical README badge also includes Magento `2.4.6`, which is not part of the current compile matrix.
 
+## Tested versions
+
+Executed on 2026-12-30 against a clean clone of commit `6cdbcde`, in the `yireo/magento2installed` images (the PHP version is fixed by the image) and, for PHP 8.5, in the Hersir environment (MageOS 4.0.0, framework 103.0.9). "Unit" is `Test/Unit` plus `Test/Eris`; "Integration" is `Test/Integration` in the layout of `integration-tests.yml`.
+
+| Magento | PHP | PHPUnit | Unit | Eris | Integration | Browser (Playwright) |
+|---------|-----|---------|------|------|-------------|----------------------|
+| 2.4.7-p10 | 8.2.35 | 9.6.39 | **Fails**: 93 tests run, 18 errors | **Fails**: 2 tests, 2 errors | NOT RUN | NOT RUN |
+| 2.4.8 | 8.2.35 | 10.5.67 | OK (188 tests, 429 assertions) | OK (2 tests, 500 assertions) | NOT RUN | NOT RUN |
+| 2.4.8-p5 | 8.3.36 | 10.5.67 | OK (188 tests, 429 assertions) | OK (2 tests, 500 assertions) | OK (12 tests, 37 assertions) | NOT RUN here |
+| 2.4.9 | 8.4.27 | 10.5.67 | OK (188 tests, 429 assertions); the Magento image's `phpunit.xml.dist` loads an Allure extension that is incompatible with PHPUnit 10 and adds one runner warning | OK (2 tests, 500 assertions); same runner warning | OK (12 tests, 37 assertions) | NOT RUN here |
+| MageOS 4.0.0 | 8.5.12 | 10.5.67 | OK (188 tests, 429 assertions) | OK (2 tests, 500 assertions) | NOT RUN on this commit. An earlier run on the Hersir working tree, not on this commit, gave OK (12 tests, 36 assertions) | NOT RUN here (see below) |
+
+Why the other cells are not run or fail:
+
+- **2.4.7-p10 unit failures.** The image bundles PHPUnit 9.6, while the tests use the PHPUnit 10 `#[DataProvider]` attribute and the module requires `phpunit/phpunit ^10.5`. PHPUnit 9 ignores the attribute, so the 18 data-provider tests receive no arguments (`ArgumentCountError`) and the Eris tests fail in `seed()`. The 75 other tests pass. Upgrading PHPUnit inside the 2.4.7-p10 image is not possible without removing Magento's functional-testing framework, whose Allure dependency requires PHPUnit 9. These failures concern the test suite, not the shipped code; the Composer constraints of the module and of the Loki dependencies (`magento/framework ^103.0`, PHP `>=8.2 <8.6`) do allow 2.4.7.
+- **2.4.7-p10 and 2.4.8 integration.** Not run: the Docker partition (`/data/docker`) had about 5 GB free, below the 12 GB needed to start another set of database, search and Magento containers; the 2.4.8 image had also been removed to free space. The workflow's PHPUnit 9 branch for these Magento versions has not been exercised.
+- **PHP 8.5 integration.** No `magento2installed` image exists for PHP 8.5; the Hersir environment was in use for browser tests during this run.
+- **Browser tests.** The matrix above ran no Playwright suite. The only browser-tested combination is the Hersir environment on PHP 8.5 with MageOS 4.0.0 (see the coverage matrix); no other Magento or PHP version has been tested in a browser by this matrix run.
+- Each passing result applies to the one Magento and PHP pair of its row. Other patch levels, such as 2.4.8-p1 to p4, and other pairings are unverified.
+
 ## Acceptance checks
 
 Use fresh guest contexts and distinct customer sessions to detect full-page-cache or browser-storage leakage. Exercise login and logout without relying on a manually refreshed page to correct private state. Repeat store/currency changes with store codes in URLs and check request targets and displayed state.
