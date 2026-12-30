@@ -1,103 +1,129 @@
 # Feature coverage matrix
 
+Written from one full browser run on an unchanged, clean revision: **96 tests, 96 passed, 0 failed, 0 skipped**, no retries.
+
+| | |
+|---|---|
+| Revision | `1db23521972ad6c97101356259ab0abe69271203` |
+| Platform | Mage-OS 4.0.0 (Magento 2.4.9 base), PHP 8.5.12 |
+| Theme | `Hersir/luma`, developer mode, full page cache on |
+| Browser | Chromium, one worker |
+
 Result values:
 
-- `passed`: the test passed in a browser against the activated replacement. See the caveats in [Execution evidence](#execution-evidence).
-- `failed`: the test ran and failed because of the [product failure](#open-product-failures) named by its number.
-- `partial`: some tests for the row passed and some failed.
-- `unmet`: no test covers it.
+- `passed`: at least one test for the row passed. The last column names what that test does not verify.
+- `unmet`: no test covers the row. This says nothing about whether it works.
 
-Spec paths are relative to `Test/Playwright/`. Specs assert that replacement mode is active (no RequireJS, `data-mage-init` below `<body>`, `x-magento-init`, `data-bind`, jQuery or Knockout globals, plus the replacement minicart). They fail on uncaught page errors, ignoring Chromium's aborted view transition message, and on CSP violations. Outside `activation-csp.spec.ts`, inline script violations are ignored because of failure 1.
+Rows: 58 passed, 14 unmet.
+
+Spec names refer to `Test/Playwright/<name>.spec.ts`.
 
 ## Shell story (`shell-storefront.md`)
 
-| Scenario | Test | Result | Gaps |
+| Scenario | Test | Result | Not verified |
 |---|---|---|---|
-| when-opening-navigation | `keyboard-mobile.spec.ts`: submenu, off-canvas navigation | passed | Nested levels beyond one |
-| when-posting-storefront-actions | `engagement.spec.ts`: guest wishlist, wishlist, compare, currency, store | passed | Foreign-origin `data-post` rejection and single form key |
-| when-managing-an-account | `account.spec.ts`: registration, login, account edit, address; `store-features.spec.ts`: password reset request, invalid reset link | passed | Completing a password reset from the emailed link |
-| when-managing-cart | `cart.spec.ts`: cart page, coupon, estimate, quantity limit; minicart | partial (3) | Product names with markup rendering as text |
-| when-private-state-changes | `privacy.spec.ts`: cached pages, cross-tab logout, delayed response | passed | Expired session, account switch, store switch during a request, BFCache |
-| when-subscribing-or-reviewing | `engagement.spec.ts`: review, newsletter | passed |  |
+| when-opening-navigation | `keyboard-mobile`: submenu, off-canvas navigation | passed | Nested levels beyond one |
+| when-posting-storefront-actions | `engagement`: wishlist, compare, currency, store | passed | Foreign-origin `data-post` rejection, single form key |
+| when-managing-an-account | `account`: registration, sign in, account edit, address | passed | Server-side ownership checks |
+| when-managing-cart | `cart` | passed | Product names with markup rendering as text |
+| when-private-state-changes | `privacy` | passed |  |
+| when-subscribing-or-reviewing | `engagement`: review, newsletter | passed |  |
+| when-required-input-is-invalid | `account`: invalid registration | passed | Login and address forms |
+| when-captcha-is-reloaded | `store-features`: CAPTCHA reload | passed |  |
+| when-address-is-deleted | none | unmet |  |
+| when-session-changes-in-another-tab | `privacy`: logout in another tab, delayed response | passed | Login and store switch in another tab |
+| when-contact-form-is-submitted | `store-features`: contact form | passed |  |
+| when-minicart-is-opened | `cart`: minicart update, removal, Escape | passed | Product names with markup |
+| when-coupon-is-submitted | `cart`: coupons | passed |  |
+| when-shipping-is-estimated | `cart`: estimate | passed |  |
+| when-proceeding-to-checkout | none | unmet | Specs open `/checkout/` directly |
+| when-gift-message-is-saved | `store-features`: order message; `multishipping`: order and item message | passed | Item message in the single-address cart, logged-in cart |
+| when-compare-list-changes | `engagement`: remove a compared product | passed | Clear all, sidebar |
+| when-compared-product-is-bought | none | unmet |  |
+| when-comparison-is-printed | none | unmet |  |
+| when-submenu-is-toggled | `keyboard-mobile`: submenu | passed |  |
+| when-mobile-navigation-is-closed | `keyboard-mobile`: off-canvas navigation | passed |  |
+| when-email-is-invalid | `engagement`: newsletter | passed |  |
+| when-subscription-is-submitted | `engagement`: newsletter | passed |  |
+| when-reviews-become-visible | `engagement`: review tab | passed | Review pager |
+| when-review-link-is-used | none | unmet |  |
+| when-rating-is-missing | `engagement`: review | passed | Missing nickname, summary or text |
+| when-currency-is-switched | `engagement`: currency | passed | Private sections in the new currency |
+| when-store-is-switched | `engagement`: store view | passed | Equivalent page, data of the previous store |
+| when-product-is-added | none | unmet | The wishlist specs add a product without options |
+| when-item-is-removed | `engagement`: remove wishlist item | passed | Sidebar |
+| when-items-are-moved-to-cart | `engagement`: add all to cart | passed | Single item, edited quantities |
+| when-wishlist-is-shared | `engagement`: share | passed | Mail delivery is disabled |
 
 ## Catalog stories (`catalog-browsing-and-search.md`, `catalog-product-page.md`)
 
-| Scenario | Test | Result | Gaps |
+| Scenario | Test | Result | Not verified |
 |---|---|---|---|
-| when-browsing-a-category | `browsing.spec.ts`: pagination, sorting, list mode, page size | passed | Keeping active filters while sorting |
-| when-filtering-with-layered-navigation | `browsing.spec.ts`: filter and clear, Enter and Space | passed | Swatch filters |
-| when-typing-a-search-term | `browsing.spec.ts`: suggestions, empty result, short query | passed | Results per store view, advanced search |
-| when-opening-a-cached-search-result | `browsing.spec.ts`: search term counted once | passed |  |
-| when-adding-from-a-listing | `browsing.spec.ts`: add from listing | passed | Redirect for products with required options |
-| when-choosing-listing-swatches | `browsing.spec.ts`: listing swatches | passed | Tile image; colour and image swatches |
-| when-opening-a-product-from-a-category | `browsing.spec.ts`: category trail | passed |  |
-| when-viewing-the-gallery | `product-types.spec.ts`: switch images | passed | Arrow keys, full size link, video |
-| when-switching-tabs | `keyboard-mobile.spec.ts`: arrow keys | passed | Reviews link |
-| when-adding-a-simple-or-virtual-product | `product-types.spec.ts`; `cart.spec.ts`: maximum quantity | passed | Minimum quantity and increments |
-| when-adding-a-configurable-product | `product-types.spec.ts`: dropdowns, text swatch and price | passed | Impossible combinations, tier prices, images |
-| when-adding-a-grouped-product | `product-types.spec.ts`: quantities | passed | All quantities zero |
-| when-adding-a-bundle-product | `product-types.spec.ts`: selections | passed | Bundle quantities |
-| when-adding-a-downloadable-product | `product-types.spec.ts`: purchased links | passed | Select all, samples |
-| when-using-custom-options | `product-types.spec.ts`: text, select, file, date, time | passed | Radio, checkbox, multiselect, area |
-| when-reconfiguring-a-cart-item | none | unmet |  |
-| when-adding-related-products | none | unmet | No fixture |
-| when-the-price-is-hidden-by-minimum-advertised-price | `product-types.spec.ts`: price dialog | passed |  |
+| when-browsing-a-category | `browsing`: pagination, sorting, list mode, page size | passed | Keeping filters while sorting |
+| when-filtering-with-layered-navigation | `browsing`: filter, clear, Enter and Space | passed | Swatch filters |
+| when-typing-a-search-term | `browsing`: suggestions, empty result, short query | passed | Results per store view, advanced search |
+| when-opening-a-cached-search-result | `browsing`: search term counted once | passed |  |
+| when-adding-from-a-listing | `browsing`: add from listing | passed |  |
+| when-choosing-listing-swatches | `browsing`: listing swatches | passed | Colour and image swatches, tile image |
+| when-opening-a-product-from-a-category | `browsing`: category trail | passed |  |
+| when-returning-to-recently-viewed-or-compared-products | none | unmet |  |
+| when-choosing-swatches-in-a-product-widget | none | unmet |  |
+| when-filtering-on-a-small-screen | `review-findings`: Shop By and Escape | passed | Expanding and removing applied filters |
+| when-viewing-the-gallery | `product-types`: switch images | passed | Arrow keys, full size link, fullscreen viewer |
+| when-switching-tabs | `keyboard-mobile`: arrow keys | passed | Reviews link |
+| when-adding-a-simple-or-virtual-product | `product-types`; `cart`: maximum quantity | passed | Minimum quantity, increments |
+| when-adding-a-configurable-product | `product-types`: dropdowns, text swatch, price | passed | Impossible combinations, tier prices, images |
+| when-adding-a-grouped-product | `product-types`: quantities | passed | All quantities zero |
+| when-adding-a-bundle-product | `product-types`: selections | passed | Changed bundle quantities |
+| when-adding-a-downloadable-product | `product-types`: purchased links | passed | Select all, samples |
+| when-using-custom-options | `product-types`: text, select, file, date, time | passed | Radio, checkbox, multiselect, area |
+| when-reconfiguring-a-cart-item | `cart`: edit configured item | passed |  |
+| when-adding-related-products | `product-types`: related products | passed |  |
+| when-the-price-is-hidden-by-minimum-advertised-price | `product-types`: price dialog | passed | Closing with Escape |
+| when-typing-a-limited-text-option | none | unmet |  |
+| when-editing-a-configured-cart-item | `cart`: edit configured item | passed |  |
+| when-playing-a-product-video | none | unmet |  |
 
-## Feature surface (`COMPATIBILITY.md`)
+## Feature surface
 
-| Feature | Test | Result | Gaps |
+| Feature | Test | Result | Not verified |
 |---|---|---|---|
-| Enforced CSP | `activation-csp.spec.ts` | failed (1, 2, 6) |  |
-| Loki Checkout | `account.spec.ts`: guest and customer order; `activation-csp.spec.ts` | failed (2) | Saved addresses, payment redirects |
-| Order history and reorder | `account.spec.ts` | failed (2) | Not reached: the order cannot be placed |
-| Contact form | `store-features.spec.ts` | passed | Mail delivery is disabled |
-| CAPTCHA (image) | `store-features.spec.ts`, second store view | passed | Other forms |
-| reCAPTCHA | none | unmet |  |
-| Cookie restriction notice | `store-features.spec.ts`, second store view | failed (4) |  |
-| Gift messages | `store-features.spec.ts` | failed (5) | Item-level messages, logged-in customers |
-| Narrow viewport and touch | `keyboard-mobile.spec.ts` | passed | See the overflow caveat; mobile checkout; axe and screen reader checks |
-| Newer account widgets (date of birth, password strength) | none | unmet |  |
+| Enforced CSP without inline or eval | `activation-csp`; every spec fails on a violation | passed | Varnish |
+| Loki Checkout | `account`, `activation-csp`, `review-findings`: guest and customer order with check/money order | passed | Saved addresses, other payment methods, redirects |
+| Order history and reorder | `account` | passed |  |
+| Guest order lookup | `review-findings`: by email; postcode field toggle | passed | Submitting by postcode |
+| Order tracking link, narrow screen | `review-findings`: shipped order, tracking popup | passed | Guest order view, shipment view |
+| Multishipping checkout with offline payment | `multishipping`: two addresses, regions, shipping, payment, order; gift messages | passed | Editing addresses, registration during checkout, virtual products, agreements |
+| Multishipping payment methods that render their form with Knockout | none | unmet | Not supported (see the multishipping ADR); only check/money order was run |
+| reCAPTCHA | `recaptcha`: sign in (checkbox), contact (invisible), server rejection of sign in, contact and newsletter without a token | passed | Other forms, reCAPTCHA v3, checkout and PayPal; Google test keys only |
+| Image CAPTCHA | `store-features`, second store view | passed | Forms other than contact |
+| Date of birth and password widgets | `account-widgets` | passed | Non-default date formats |
+| Password reset | `store-features`: request, invalid link | passed | Completing a reset from the emailed link |
+| Cookie restriction notice | `store-features`, second store view | passed |  |
+| Keyboard focus and mobile access | `review-findings`, `keyboard-mobile` | passed | Screen readers, axe, contrast, zoom, mobile checkout |
+| Order cancellation, tax details, pager size | none | unmet |  |
+| Payment buttons such as PayPal and Braintree | none | unmet |  |
+| Hyva or other non-Luma themes | none | unmet | Only `Hersir/luma` was tested |
 
-## Open product failures
+## Product failures
 
-| No. | Owner | Failure | Reproduce |
-|---|---|---|---|
-| 1 | backend | With full page cache on and CSP enforced, three inline scripts of Magento and theme core (`cookiesConfig`, `authenticationPopup`, in-app browser detection) carry a stale nonce and are blocked. Whether the module can fix this is undetermined. | Load a product page twice and compare each inline script nonce and hash with the CSP header. |
-| 6 | backend or shell | `<body>` keeps `data-mage-init`. | View the source of any page. |
-| 2 | backend | Loki Checkout evaluates strings as JavaScript, which CSP blocks without `unsafe-eval`; no `LokiCheckout_Csp` module is installed. No order can be placed. | Add a product to the cart and open `/checkout/`. |
-| 3 | shell | The minicart panel stays `display: none` after the toggle reports `aria-expanded="true"`, so Escape from inside it is impossible too. | Add a product and click the minicart toggle. |
-| 4 | shell | The cookie notice shows again after consent and a reload: the template has no hidden initial state. | Enable cookie restriction, allow cookies, reload. |
-| 5 | shell | Saving a guest gift message posts to `rest/default/V1/guest-carts//gift-message` (empty cart ID) and returns 404. | Enable gift messages, open the cart as a guest, save an order message. |
+None in this run.
 
-## Fixtures
+## Limits of the evidence
 
-`Test/Playwright/fixtures/install.php` runs after `bin/magento loki-checkout:sample-data:install` and changes store configuration, so use it only on a disposable shop:
+- Specs assert that replacement mode is active: no RequireJS, `data-mage-init`, `x-magento-init`, `data-bind`, jQuery or Knockout globals, and the replacement minicart on pages that have a header minicart.
+- They fail on CSP violations and uncaught page errors. Chromium's aborted view transition message is ignored, and so are violations inside Google's own reCAPTCHA frame documents.
+- Mail delivery and password reset throttling are disabled on the test shop.
+- No other Magento or PHP version has been tested in a browser.
+
+## Running the specs
+
+`Test/Playwright/fixtures/install.php` runs after `bin/magento loki-checkout:sample-data:install`. It changes store configuration and places a shipped test order, so use it only on a disposable shop:
 
 ```bash
-php Test/Playwright/fixtures/install.php <magento-root>
+LUMA_E2E_FIXTURES=1 MAGENTO_ROOT=<magento-root> php Test/Playwright/fixtures/install.php
 ```
 
-It creates the test products (options, gallery, downloadable links, swatches, dates, minimum advertised price), a category with a subcategory, a second store view and a EUR/USD rate. It enables the replacement for the default store's theme, enforces CSP, turns full page cache on, disables mail delivery and password reset throttling, and enables image CAPTCHA and cookie restriction on the second store view only.
+Run the suite with one worker. The reCAPTCHA spec changes settings for the whole shop and fails otherwise. It leaves reCAPTCHA off, and it assumes reCAPTCHA is off before the run.
 
-It does not turn reCAPTCHA off. The specs assume it is off.
-
-`Test/Playwright/prepare-ci.sh` installs the sample data and runs the fixtures through the CI workflow's hook. It has never been executed.
-
-## Execution evidence
-
-Environment: Mage-OS 4.0.0 (Magento 2.4.9 base), PHP 8.5.12, isolated shop, Chromium.
-
-The harness ran inside the playwright container with a private `MAGENTO_ROOT` pointing at the module checkout. `hersir playwright` could not be used: it resolves the module to the main checkout, which has no specs.
-
-| Run | Result |
-|---|---|
-| Full suite | 54 passed, 19 failed |
-| Full suite after spec fixes | 41 passed, 32 failed; reCAPTCHA was enabled on all forms during the run, so its account and form failures are not evidence |
-| Single search term test after its fix | 1 passed |
-| Fixture script | Completed; PHPStan level 5 passed |
-
-Combined, 61 of 73 tests have passed and 12 fail on the failures above. This is not one clean run, and module code changed between runs, so passes need confirming on a final revision.
-
-Caveat: in the second full run, five narrow viewport tests reported 61px horizontal overflow. They passed in the first run. The cause (module change or reCAPTCHA badge) has not been determined.
-
-No other Magento or PHP version has been tested.
+This run used a private harness root inside the Playwright container, because `hersir playwright` resolves the module to the main checkout rather than a git worktree. `Test/Playwright/prepare-ci.sh`, the CI hook, has never been executed.
