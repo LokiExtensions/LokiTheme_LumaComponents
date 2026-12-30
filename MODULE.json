@@ -1,9 +1,9 @@
 {
     "sequence": [
+        "Loki_Base",
         "LokiCheckout_Core",
         "LokiCheckout_Csp",
         "LokiCheckout_Luma",
-        "Loki_Base",
         "Magento_Backend",
         "Magento_Catalog",
         "Magento_Checkout",
