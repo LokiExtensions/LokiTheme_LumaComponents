@@ -1,6 +1,6 @@
 # Feature coverage matrix
 
-Written from one full browser run on an unchanged, clean revision: **123 tests, 123 passed, 0 failed, 0 skipped**, no retries.
+The rows below were written from one full browser run on an unchanged, clean revision: **123 tests, 123 passed, 0 failed, 0 skipped**, no retries. That run predates the later rows and the later runs listed under "Runs after the header run".
 
 | | |
 |---|---|
@@ -9,7 +9,12 @@ Written from one full browser run on an unchanged, clean revision: **123 tests, 
 | Theme | A Luma child theme, developer mode, full page cache on |
 | Browser | Chromium, one worker |
 
-A later full run on revision `b0ae8ab`, after fixes to redirect messages and the PayPal review page, ran the same 123 tests: 122 passed and one (the narrow-screen order tracking link) passed only on retry. The table below is not regenerated from that run.
+### Runs after the header run
+
+- A later full run on the same platform, after fixes to redirect messages and the PayPal review page, ran the same 123 tests: 122 passed and one (the narrow-screen order tracking link) passed only on retry. The table is not regenerated from that run.
+- The PayPal billing agreement rows (signing, account list, view, cancel, and the account page form) come from a later run on the same platform, after the `paypal-billing-agreement` spec and the PayPal sandbox cases were added: 129 tests, 128 passed, 1 failed (the multishipping gift message test, fixed afterwards by choosing a payment method and waiting for hydration; the test was repeated, the whole suite was not rerun for this table).
+- The rows marked `de-scoped, legacy fallback` were added after the header run. They are covered by unit and integration tests, plus the routes named in each row, not by that browser run.
+- A run of the CI `playwright` job's steps on Magento 2.4.8-p5, PHP 8.3 (Docker containers, PHP built-in server, Playwright runner image v1.56.1): 129 tests, 120 passed, **5 failed**, 4 skipped. See "Product failures".
 
 Result values:
 
@@ -18,7 +23,7 @@ Result values:
 - `de-scoped, legacy fallback`: not replaced on purpose; the named test proves that the legacy storefront is kept. These tests were added after the browser run above.
 - `de-scoped`: not covered on purpose and not fixable by keeping legacy JavaScript; the last column says why.
 
-Rows: 75 passed, 7 de-scoped.
+Rows: 82 in total: 75 passed, 2 de-scoped, 5 de-scoped with legacy fallback.
 
 Spec names refer to `Test/Playwright/<name>.spec.ts`.
 
@@ -113,22 +118,23 @@ Spec names refer to `Test/Playwright/<name>.spec.ts`.
 | No prefetch of state-changing links | `multishipping`: address links and speculation rules; `paypal`: cart link hover | passed | Currency switch, `___store` and persistent "Not you?" links |
 | Payflow Express review page | `LegacyFallbackTest`: route and merged layout keep the core template | de-scoped, legacy fallback | The review page with a PayPal token |
 | PayPal billing agreements: signing with Express Checkout, account list, view and cancel | `paypal-billing-agreement`: question on cart and product page, sandbox order, view, list, cancel | passed | Agreements in admin, guest order with later registration |
-| Creating a billing agreement from the account page | `paypal-billing-agreement`: the form reaches PayPal | de-scoped | Completing it: sandbox error 10001 on return, and the Magento 2.4.9 NVP cURL bug |
-| Paying with a billing agreement in the checkout | none | de-scoped | Owned by `LokiCheckout_Paypal`; orders fail with the Magento 2.4.9 NVP cURL bug |
+| Creating a billing agreement from the account page | `paypal-billing-agreement`: the form reaches PayPal | de-scoped | Completing it: the sandbox answered with error 10001 on return; the cause is not established |
+| Paying with a billing agreement in the checkout | none | de-scoped | Owned by `LokiCheckout_Paypal`; not tested here |
 | Payflow Link, Payflow Advanced, Payflow Pro and Hosted Pro pages | `LegacyFallbackTest`, `LegacyFallbackConfigTest` | de-scoped, legacy fallback | A gateway round trip |
 | Braintree | `BraintreeConfigTest`, `LegacyFallbackConfigTest`, `ActivationConfigTest` (unit) | de-scoped, legacy fallback | Button behaviour with Braintree credentials |
 | Hyva or other non-Luma themes | `ThemeConfigTest` (unit), `ActivationConfigTest` (integration) | de-scoped, legacy fallback | A browser run on such a theme |
 
 ## Product failures
 
-None in this run.
+- On the platform of the header run: none.
+- On Magento 2.4.8-p5, PHP 8.3, with the full-page cache on (see `COMPATIBILITY.md`, "Tested versions"), these 5 tests **fail**: currency switch (`engagement`), store view switch (`engagement`), account menu, mobile account links and cookie consent. They pass with the full-page cache disabled. The cause is not confirmed: a request with an arbitrary `X-Magento-Vary` cookie was still served as a cache hit under `php -S`, and no control run without this module was made, so a defect in the replacement is not excluded. The rows for these scenarios above describe the header run on another platform, not this environment.
 
 ## Limits of the evidence
 
 - Specs assert that replacement mode is active: no RequireJS, `data-mage-init`, `x-magento-init`, `data-bind`, jQuery or Knockout globals, and the replacement minicart on pages that have a header minicart.
 - They fail on CSP violations and uncaught page errors. Chromium's aborted view transition message is ignored, and so are violations inside Google's own reCAPTCHA frame documents.
 - Mail delivery and password reset throttling are disabled on the test shop.
-- No other Magento or PHP version has been tested in a browser.
+- Only two browser environments have been used: Mage-OS 4.0.0 on PHP 8.5.12 (all rows), and Magento 2.4.8-p5 on PHP 8.3 in a run that follows the CI `playwright` job (120 of 129 tests passed, 5 failed, 4 skipped). No other Magento or PHP version has been tested in a browser.
 
 ## Running the specs
 
@@ -144,10 +150,10 @@ The specs also need, on the shop under test:
 - the sample data of `loki-checkout/magento2-sample-data`;
 - a Luma-derived theme as the default store theme before the fixtures run;
 - network access to `google.com` for reCAPTCHA; YouTube requests are stubbed;
-- for the four PayPal sandbox cases (two in `paypal`, two in `paypal-billing-agreement`), `PAYPAL_NVI_API_USERNAME`, `_PASSWORD` and `_SIGNATURE`, `PAYPAL_BUYER_EMAIL` and `_PASSWORD` in the test environment, and network access to the PayPal sandbox. The account page case needs no buyer login. Without the credentials these cases are skipped and the other billing agreement cases (question on the cart page and product page, guest) still run. All four ran here.
+- for the four PayPal sandbox cases (two in `paypal`, two in `paypal-billing-agreement`), `PAYPAL_NVI_API_USERNAME`, `_PASSWORD` and `_SIGNATURE`, `PAYPAL_BUYER_EMAIL` and `_PASSWORD` in the test environment, and network access to the PayPal sandbox. The account page case needs no buyer login. Without the credentials these cases are skipped and the other billing agreement cases (question on the cart page and product page, guest) still run. All four ran in the billing agreement run, on Mage-OS 4.0.0; they were skipped in the 2.4.8-p5 run.
 
 The fixtures set enforced CSP without `unsafe-inline` and `unsafe-eval`, and turn full page cache on. The suite cannot run the fixtures itself: the test harness cannot create most of them.
 
 Run the suite with one worker. The reCAPTCHA spec changes settings for the whole shop and fails otherwise. It leaves reCAPTCHA off, and it assumes reCAPTCHA is off before the run. The PayPal spec does the same with PayPal, Payflow and free shipping, and leaves their rows in `core_config_data`.
 
-`Test/Playwright/prepare-ci.sh`, the CI hook, has never been executed.
+`Test/Playwright/prepare-ci.sh`, the CI hook, was executed in the 2.4.8-p5 run with placeholder values for the CI secrets and ran to completion (it installs the sample data and the functional-test harness, then runs the fixtures). It has not run in GitHub Actions. It installs the harness from `dev-main`, which is not pinned, so CI results depend on the harness `main` of that day.
