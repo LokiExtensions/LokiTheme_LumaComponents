@@ -1,0 +1,29 @@
+<?php
+declare(strict_types=1);
+?>
+<script>
+    (() => {
+        const form = document.getElementById('order-review-form');
+        if (!form) return;
+        const button = document.getElementById('review-button');
+        const wait = document.getElementById('review-please-wait');
+        const hint = document.getElementById('paypal-method-changed');
+        const select = document.getElementById('shipping-method');
+        const blocked = button.disabled;
+        const update = () => {
+            const changed = Boolean(select) && !select.options[select.selectedIndex].defaultSelected;
+            hint.hidden = !changed;
+            button.disabled = blocked || changed;
+            wait.hidden = true;
+        };
+        select?.addEventListener('change', update);
+        form.addEventListener('submit', event => setTimeout(() => {
+            if (event.defaultPrevented) return;
+            button.disabled = true;
+            wait.hidden = false;
+        }));
+        window.addEventListener('pageshow', event => {
+            if (event.persisted) update();
+        });
+    })();
+</script>

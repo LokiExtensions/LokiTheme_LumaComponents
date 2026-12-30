@@ -1,0 +1,46 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {page, fire, tick, read, exists} = require('./support/dom.cjs');
+
+const body = '<select id="shipping-method"><option value="a" selected>A</option><option value="b">B</option></select>'
+    + '<form id="order-review-form"><p id="paypal-method-changed" hidden>update</p>'
+    + '<button type="submit" id="review-button">Place Order</button>'
+    + '<span id="review-please-wait" hidden>wait</span></form>';
+
+test('an unsaved shipping method blocks placing the order', () => {
+    const {window, document} = page(body, 'script/component/paypal-review.phtml');
+    const select = document.querySelector('select');
+    const button = document.getElementById('review-button');
+    const hint = document.getElementById('paypal-method-changed');
+    select.value = 'b';
+    fire(window, select, 'change');
+    assert.equal(button.disabled, true);
+    assert.equal(hint.hidden, false);
+    select.value = 'a';
+    fire(window, select, 'change');
+    assert.equal(button.disabled, false);
+    assert.equal(hint.hidden, true);
+});
+
+test('a PayPal order cannot be submitted twice', async () => {
+    const {window, document} = page(body, 'script/component/paypal-review.phtml');
+    fire(window, document.querySelector('form'), 'submit');
+    await tick();
+    assert.equal(document.getElementById('review-button').disabled, true);
+    assert.equal(document.getElementById('review-please-wait').hidden, false);
+});
+
+test('both review routes and the billing agreement page use native replacements', () => {
+    for (const route of ['paypal_express_review', 'paypal_payflowexpress_review']) {
+        assert.match(read(`layout/loki_theme_${route}.xml`), /<update handle="loki_theme_luma_paypal_review"\/>/);
+    }
+
+    const layout = read('layout/loki_theme_luma_paypal_review.xml');
+    for (const template of ['paypal/review.phtml', 'cart/coupon.phtml', 'multishipping/agreements.phtml',
+        'script/component/paypal-review.phtml']) {
+        assert.ok(layout.includes('LokiTheme_LumaComponents::' + template), template);
+        assert.ok(exists('templates/' + template), template);
+    }
+
+    assert.match(read('layout/loki_theme_paypal_billing_agreement_view.xml'), /paypal\/billing-agreement\.phtml/);
+});

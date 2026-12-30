@@ -1,0 +1,112 @@
+<?php
+declare(strict_types=1);
+
+$relatedOrders = $block->getRelatedOrders();
+$details = [
+    'id' => [__('Reference ID:'), $block->getReferenceId()],
+    'status' => [__('Status:'), $block->getAgreementStatus()],
+    'created' => [__('Created:'), $block->getAgreementCreatedAt()],
+    'updated' => [__('Updated:'), $block->getAgreementUpdatedAt()],
+    'payment' => [__('Payment Method:'), $block->getPaymentMethodTitle()],
+];
+$columns = [
+    'id' => [__('Order #'), 'order_increment_id'],
+    'date' => [__('Date'), 'created_at'],
+    'shipto' => [__('Ship To'), 'shipping_address'],
+    'total' => [__('Order Total'), 'order_total'],
+    'status' => [__('Order Status'), 'status_label'],
+];
+?>
+<div class="block block-billing-agreements-view">
+    <div class="block-title">
+        <strong>
+            <?= $escaper->escapeHtml(__('Billing Agreement # ')) ?>
+            <?= $escaper->escapeHtml($block->getReferenceId()) ?>
+        </strong>
+    </div>
+    <?php if ($block->getCanCancel()): ?>
+        <details class="billing-agreement-cancel">
+            <summary><?= $escaper->escapeHtml(__('Cancel')) ?></summary>
+            <p><?= $escaper->escapeHtml(__('Are you sure you want to do this?')) ?></p>
+            <a class="action cancel do-not-prerender" rel="nofollow"
+               href="<?= $escaper->escapeUrl($block->getCancelUrl()) ?>">
+                <span><?= $escaper->escapeHtml(__('Cancel Billing Agreement')) ?></span>
+            </a>
+        </details>
+    <?php endif; ?>
+    <div class="block-content">
+        <div class="table-wrapper billing-agreements-view">
+            <table class="data table table-billing-agreements-view">
+                <caption class="table-caption"><?= $escaper->escapeHtml(__('Agreement Information')) ?></caption>
+                <tbody>
+                    <?php foreach ($details as $class => [$label, $value]): ?>
+                        <?php if ($value): ?>
+                            <tr>
+                                <th scope="row" class="col <?= $escaper->escapeHtmlAttr($class) ?>">
+                                    <?= $escaper->escapeHtml($label) ?>
+                                </th>
+                                <td class="col <?= $escaper->escapeHtmlAttr($class) ?>">
+                                    <?= $escaper->escapeHtml($value) ?>
+                                </td>
+                            </tr>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<?php if (count($relatedOrders) > 0): ?>
+    <div class="block block-billing-orders-view">
+        <?= $block->getChildHtml('pager') ?>
+        <div class="block-title">
+            <span><?= $escaper->escapeHtml(__('Related Orders')) ?></span>
+        </div>
+        <div class="block-content">
+            <div class="table-wrapper billing-agreements-related">
+                <table class="data table table-billing-agreements-related" id="related-orders-table">
+                    <caption class="table-caption"><?= $escaper->escapeHtml(__('Related Orders')) ?></caption>
+                    <thead>
+                        <tr>
+                            <?php foreach ($columns as $class => [$label]): ?>
+                                <th scope="col" class="col <?= $escaper->escapeHtmlAttr($class) ?>">
+                                    <?= $escaper->escapeHtml($label) ?>
+                                </th>
+                            <?php endforeach; ?>
+                            <th scope="col" class="col actions"><?= $escaper->escapeHtml(__('Action')) ?></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($relatedOrders as $order): ?>
+                            <tr>
+                                <?php foreach ($columns as $class => [$label, $key]): ?>
+                                    <td data-th="<?= $escaper->escapeHtmlAttr($label) ?>"
+                                        class="col <?= $escaper->escapeHtmlAttr($class) ?>">
+                                        <?php if ($key === 'order_total'): ?>
+                                            <?= /* @noEscape */ $block->getOrderItemValue($order, $key) ?>
+                                        <?php else: ?>
+                                            <?= $escaper->escapeHtml($block->getOrderItemValue($order, $key)) ?>
+                                        <?php endif; ?>
+                                    </td>
+                                <?php endforeach; ?>
+                                <td class="col actions">
+                                    <?php $viewUrl = $block->getOrderItemValue($order, 'view_url'); ?>
+                                    <a class="action view" href="<?= $escaper->escapeUrl($viewUrl) ?>">
+                                        <span><?= $escaper->escapeHtml(__('View Order')) ?></span>
+                                    </a>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+<?php endif; ?>
+<div class="actions-toolbar">
+    <div class="secondary">
+        <a href="<?= $escaper->escapeUrl($block->getBackUrl()) ?>" class="action back">
+            <?= $escaper->escapeHtml(__('Back to Billing Agreements')) ?>
+        </a>
+    </div>
+</div>

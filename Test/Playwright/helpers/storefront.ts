@@ -11,7 +11,7 @@ export const test = base.extend<{cspViolations: string[], pageErrors: string[]}>
         const errors: string[] = [];
         page.setCatchErrors(false);
         const watch = (opened: Page) => opened.on('pageerror', error => {
-            if (!browserTransitionNoise.test(error.message)) {
+            if (!browserTransitionNoise.test(error.message) && !opened.url().includes('.paypal.com/')) {
                 errors.push(`${new URL(opened.url()).pathname}: ${error.message.slice(0, 300)}`);
             }
         });
@@ -27,7 +27,7 @@ export const test = base.extend<{cspViolations: string[], pageErrors: string[]}>
             violations.push(violation);
         });
         await context.addInitScript(() => {
-            if (/(^|\.)(google\.com|recaptcha\.net)$/.test(location.hostname)) {
+            if (/(^|\.)(google\.com|recaptcha\.net|paypal\.com)$/.test(location.hostname)) {
                 return;
             }
 

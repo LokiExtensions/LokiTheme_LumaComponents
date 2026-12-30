@@ -1,0 +1,135 @@
+<?php
+declare(strict_types=1);
+
+$shippingAddress = $block->getShippingAddress();
+$currentRate = $shippingAddress ? $block->getCurrentShippingRate() : null;
+$rateMissing = $block->getShippingRateRequired() && !$currentRate;
+$editUrl = (string)$block->getEditUrl();
+$fundingSource = $block->getData('PaypalFundingSourceDataProvider')->getPaypalFundingSource();
+?>
+<div class="paypal-review view">
+    <div class="block block-order-details-view">
+        <div class="block-content">
+            <?php if ($shippingAddress): ?>
+                <div class="box box-order-shipping-method">
+                    <strong class="box-title">
+                        <span><?= $escaper->escapeHtml(__('Shipping Method')) ?></span>
+                    </strong>
+                    <div class="box-content">
+                        <form method="post" id="shipping-method-form" class="form"
+                              action="<?= $escaper->escapeUrl($block->getShippingMethodSubmitUrl()) ?>">
+                            <?= $block->getBlockHtml('formkey') ?>
+                            <?php if (!$block->canEditShippingMethod()): ?>
+                                <p><?= /* @noEscape */ $block->renderShippingRateOption($currentRate) ?></p>
+                            <?php elseif ($groups = $block->getShippingRateGroups()): ?>
+                                <div class="field shipping required">
+                                    <label class="label" for="shipping-method">
+                                        <span><?= $escaper->escapeHtml(__('Shipping Method')) ?></span>
+                                    </label>
+                                    <select name="shipping_method" id="shipping-method" class="select" required>
+                                        <?php if (!$currentRate): ?>
+                                            <option value="">
+                                                <?= $escaper->escapeHtml(__('Please select a shipping method...')) ?>
+                                            </option>
+                                        <?php endif; ?>
+                                        <?php foreach ($groups as $code => $rates): ?>
+                                            <?php $carrier = $block->getCarrierName($code); ?>
+                                            <optgroup label="<?= $escaper->escapeHtmlAttr($carrier) ?>">
+                                                <?php foreach ($rates as $rate): ?>
+                                                    <?php $value = $block->renderShippingRateValue($rate); ?>
+                                                    <option value="<?= $escaper->escapeHtmlAttr($value) ?>"
+                                                        <?= $currentRate === $rate ? 'selected' : '' ?>>
+                                                        <?= /* @noEscape */ $block->renderShippingRateOption($rate) ?>
+                                                    </option>
+                                                <?php endforeach; ?>
+                                            </optgroup>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                                <button type="submit" class="action secondary">
+                                    <span><?= $escaper->escapeHtml(__('Update Shipping Method')) ?></span>
+                                </button>
+                            <?php else: ?>
+                                <p>
+                                    <?= $escaper->escapeHtml(
+                                        __('Sorry, no quotes are available for this order right now.')
+                                    ) ?>
+                                </p>
+                            <?php endif; ?>
+                        </form>
+                    </div>
+                </div>
+                <div class="box box-order-shipping-address">
+                    <strong class="box-title">
+                        <span><?= $escaper->escapeHtml(__('Shipping Address')) ?></span>
+                    </strong>
+                    <div class="box-content">
+                        <address>
+                            <?= $escaper->escapeHtml($block->renderAddress($shippingAddress), ['br']) ?>
+                        </address>
+                    </div>
+                    <?php if ($block->getCanEditShippingAddress()): ?>
+                        <div class="box-actions">
+                            <a class="action edit shipping-address do-not-prerender" rel="nofollow"
+                               href="<?= $escaper->escapeUrl($editUrl) ?>">
+                                <span><?= $escaper->escapeHtml(__('Edit')) ?></span>
+                            </a>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+            <div class="box box-order-billing-address">
+                <strong class="box-title"><span><?= $escaper->escapeHtml(__('Payment Method')) ?></span></strong>
+                <div class="box-content">
+                    <?= $escaper->escapeHtml($fundingSource ?? $block->getPaymentMethodTitle()) ?><br>
+                    <?= $escaper->escapeHtml($block->getEmail()) ?><br>
+                    <img src="https://www.paypalobjects.com/webstatic/en_US/i/buttons/pp-acceptance-medium.png"
+                         alt="<?= $escaper->escapeHtmlAttr(__('Buy now with PayPal')) ?>">
+                </div>
+                <?php if ($editUrl !== ''): ?>
+                    <div class="box-actions">
+                        <a class="action edit do-not-prerender" rel="nofollow"
+                           href="<?= $escaper->escapeUrl($editUrl) ?>">
+                            <span><?= $escaper->escapeHtml(__('Edit Payment Information')) ?></span>
+                        </a>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+
+    <div class="paypal-review-discount">
+        <?= $block->getChildHtml('paypal.additional.actions') ?>
+    </div>
+
+    <div class="paypal-review-items">
+        <div class="paypal-review-title">
+            <strong><?= $escaper->escapeHtml(__('Items in Your Shopping Cart')) ?></strong>
+            <a href="<?= $escaper->escapeUrl($block->getUrl('checkout/cart')) ?>" class="action edit">
+                <span><?= $escaper->escapeHtml(__('Edit Shopping Cart')) ?></span>
+            </a>
+        </div>
+
+        <?= $block->getChildHtml('details') ?>
+
+        <form method="post" id="order-review-form" class="form order-review-form"
+              action="<?= $escaper->escapeUrl($block->getPlaceOrderUrl()) ?>">
+            <?= $block->getBlockHtml('formkey') ?>
+            <?= $block->getChildHtml('agreements') ?>
+            <p class="message notice" id="paypal-method-changed" role="status" hidden>
+                <?= $escaper->escapeHtml(__('Update the shipping method before placing the order.')) ?>
+            </p>
+            <div class="actions-toolbar" id="review-buttons-container">
+                <div class="primary">
+                    <button type="submit" class="action checkout primary" id="review-button"
+                        <?= $rateMissing ? 'disabled' : '' ?>>
+                        <span><?= $escaper->escapeHtml(__('Place Order')) ?></span>
+                    </button>
+                </div>
+                <span class="please-wait" id="review-please-wait" role="status" hidden>
+                    <?= $escaper->escapeHtml(__('Submitting order information...')) ?>
+                </span>
+            </div>
+        </form>
+    </div>
+</div>

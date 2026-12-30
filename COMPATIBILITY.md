@@ -38,7 +38,8 @@ PayPal Express buttons redirect to PayPal. There is no in-context popup, PayPal 
 ## Known limits
 
 - Multishipping payment methods that render their form with Knockout, such as most online gateways, do not work.
-- The PayPal Express review page, shown after returning from PayPal, still relies on legacy JavaScript. Its Place Order button does not work, so such an order cannot yet be completed.
+- On the PayPal Express review page a changed shipping method is saved with the Update Shipping Method button; the page does not update totals without a reload. The review page shows no billing address, matching core.
+- Signing or using billing agreements in the checkout and Payflow Link, Payflow Advanced and Hosted Pro iframes are not covered.
 - Gift wrapping options added by other modules to the multishipping gift message form are not shown.
 - The gallery has no hover magnifier, and upsell products are not shuffled.
 - Recently viewed and recently compared widgets have no Add to Cart button.

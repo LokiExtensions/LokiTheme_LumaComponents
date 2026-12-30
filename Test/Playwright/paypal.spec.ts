@@ -21,6 +21,13 @@ const payflow = {
 };
 const payflowCredentials = ['partner', 'vendor', 'user', 'pwd'].map(field => `payment/payflowpro/${field}`);
 
+const sandbox = {
+    api: ['PAYPAL_NVI_API_USERNAME', 'PAYPAL_NVI_API_PASSWORD', 'PAYPAL_NVI_API_SIGNATURE']
+        .map(name => process.env[name] || ''),
+    email: process.env.PAYPAL_BUYER_EMAIL || '',
+    password: process.env.PAYPAL_BUYER_PASSWORD || '',
+};
+
 const variants = [
     {
         title: 'classic Express buttons',
@@ -59,6 +66,7 @@ const restored = {
     'payment/paypal_express/in_context': 0,
     'payment/payflowpro/active': 0,
     'payment/payflow_express/active': 0,
+    'carriers/freeshipping/active': 0,
 };
 
 async function currentTheme(request: APIRequestContext) {
@@ -66,6 +74,25 @@ async function currentTheme(request: APIRequestContext) {
     const theme = html.match(/\/static\/(?:version\d+\/)?frontend\/([^/]+\/[^/]+)\//)?.[1];
     expect(theme, 'active storefront theme').toBeTruthy();
     return theme!;
+}
+
+async function payAsBuyer(page: Page) {
+    await page.waitForURL(/sandbox\.paypal\.com\/.*token=EC-/, {timeout: 60000});
+    await page.locator('#email').fill(sandbox.email);
+    const next = page.locator('#btnNext');
+    const password = page.locator('#password');
+    await expect(next.or(password).first()).toBeVisible({timeout: 30000});
+    if (await next.isVisible()) {
+        await next.click();
+    }
+
+    await password.waitFor({state: 'visible', timeout: 30000});
+    await password.fill(sandbox.password);
+    await page.locator('#btnLogin').click();
+    const pay = page.locator('[data-id="payment-submit-btn"]').first();
+    await pay.waitFor({state: 'visible', timeout: 90000});
+    await pay.click();
+    await page.waitForURL(url => !url.hostname.endsWith('paypal.com'), {timeout: 90000});
 }
 
 async function expectStart(page: Page, control: Locator, start: string) {
@@ -127,11 +154,17 @@ test.describe('PayPal Express shortcuts', () => {
                         .toHaveAttribute('href', /\/paypal\/bml\/start\/button\/1/);
                 }
 
-                await expectStart(
-                    page,
-                    main.getByRole('link', {name: 'Checkout with PayPal', exact: true}),
-                    variant.start
-                );
+                const link = main.getByRole('link', {name: 'Checkout with PayPal', exact: true});
+                const prefetched: string[] = [];
+                page.on('request', request => {
+                    if (request.url().includes('/start/button/1')) {
+                        prefetched.push(request.url());
+                    }
+                });
+                await link.hover();
+                await page.waitForTimeout(1500);
+                expect(prefetched, 'hovering must not start a PayPal session').toEqual([]);
+                await expectStart(page, link, variant.start);
             });
 
             test('continues to PayPal from the minicart', async ({page}) => {
@@ -144,4 +177,82 @@ test.describe('PayPal Express shortcuts', () => {
             });
         });
     }
+
+    test.describe('returning from PayPal', () => {
+        test.beforeAll(async () => {
+            await postAction(harness, 'configure', {
+                theme,
+                config: {...express, 'payment/paypal_express/in_context': 0, 'carriers/freeshipping/active': 1},
+                secure_config: Object.fromEntries(credentials.map(
+                    (path, index) => [path, sandbox.api[index] || 'dummy']
+                )),
+            }, formKey);
+        });
+
+        test('returns to the cart when the review page is opened without a PayPal session', async ({page}) => {
+            await addToCart(page);
+            await page.goto('paypal/express/review/');
+            await expect(page).toHaveURL(/checkout\/cart/);
+            await expect(page.locator('.page.messages .message-error')).toBeVisible();
+            await expectReplaced(page);
+        });
+
+        test('rejects canceling without a PayPal session', async ({page}) => {
+            await addToCart(page);
+            await page.goto('paypal/express/cancel/');
+            await expect(page).toHaveURL(/checkout\/cart/);
+            await expect(page.locator('.page.messages'))
+                .toContainText('PayPal Express Checkout Token does not exist.');
+            await expectReplaced(page);
+        });
+
+        test('returns to the cart after canceling at the PayPal sandbox', async ({page}) => {
+            test.skip(!sandbox.api.every(Boolean), 'PAYPAL_NVI_API_* sandbox credentials are required');
+            test.setTimeout(180000);
+            await addToCart(page);
+            await open(page, 'checkout/cart/');
+            await page.locator('#maincontent').getByRole('link', {name: 'Checkout with PayPal', exact: true}).click();
+            await page.waitForURL(/sandbox\.paypal\.com\/.*token=EC-/, {timeout: 60000});
+            await page.goto(`${process.env.TEST_URL!.replace(/\/?$/, '/')}paypal/express/cancel/`);
+            await expect(page).toHaveURL(/checkout\/cart/);
+            await expect(page.locator('.page.messages')).toContainText('Express Checkout has been canceled.');
+            await expectReplaced(page);
+        });
+
+        test('selects a shipping method and places a sandbox order', async ({page}) => {
+            test.skip(!sandbox.api.every(Boolean), 'PAYPAL_NVI_API_* sandbox credentials are required');
+            test.skip(!sandbox.email || !sandbox.password, 'PAYPAL_BUYER_EMAIL and _PASSWORD are required');
+            test.setTimeout(300000);
+            await addToCart(page);
+            await open(page, 'checkout/cart/');
+            await page.locator('#maincontent').getByRole('link', {name: 'Checkout with PayPal', exact: true}).click();
+            await payAsBuyer(page);
+
+            await expect(page).toHaveURL(/paypal\/express\/review/);
+            await expectReplaced(page);
+            await expect(page.locator('.box-order-shipping-address address')).not.toBeEmpty();
+            const method = page.getByLabel('Shipping Method');
+            const place = page.getByRole('button', {name: 'Place Order'});
+            const update = page.getByRole('button', {name: 'Update Shipping Method'});
+            for (const value of ['freeshipping_freeshipping', 'flatrate_flatrate']) {
+                await method.selectOption(value);
+                await expect(place).toBeDisabled();
+                await update.click();
+                await expect(page).toHaveURL(/paypal\/express\/review/);
+                await expect(method).toHaveValue(value);
+                await expect(place).toBeEnabled();
+            }
+
+            await expect(page.locator('#details-table tfoot')).toContainText('Grand Total');
+            for (const agreement of await page.locator('#order-review-form input[type="checkbox"]').all()) {
+                await place.click();
+                await expect(page).toHaveURL(/paypal\/express\/review/);
+                await agreement.check();
+            }
+
+            await place.click();
+            await expect(page).toHaveURL(/checkout\/onepage\/success/, {timeout: 90000});
+            await expectReplaced(page);
+        });
+    });
 });

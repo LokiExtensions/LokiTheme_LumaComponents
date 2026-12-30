@@ -183,3 +183,7 @@ summary:focus-visible,
     color: #111;
     font-weight: 600;
 }
+.billing-agreement-cancel summary {
+    display: list-item;
+    cursor: pointer;
+}

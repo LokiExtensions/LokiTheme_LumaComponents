@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="paypal.express.review" template="LokiTheme_LumaComponents::paypal/review.phtml"/>
+        <referenceBlock name="paypal.cart.coupon" template="LokiTheme_LumaComponents::cart/coupon.phtml"/>
+        <referenceBlock name="paypal.express.review.details.agreements"
+                        template="LokiTheme_LumaComponents::multishipping/agreements.phtml"/>
+        <referenceBlock name="loki.script.component">
+            <block name="loki.script.component.paypal-review"
+                   template="LokiTheme_LumaComponents::script/component/paypal-review.phtml"/>
+        </referenceBlock>
+    </body>
+</page>

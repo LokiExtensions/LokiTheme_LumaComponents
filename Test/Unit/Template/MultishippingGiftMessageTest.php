@@ -24,7 +24,10 @@ class MultishippingGiftMessageTest extends TestCase
             $html
         );
         $this->assertSame(2, substr_count($html, '<details'));
-        $this->assertDoesNotMatchRegularExpression('/<button|<script|data-mage-init|x-magento-init|class="[^"]*hidden/', $html);
+        $this->assertDoesNotMatchRegularExpression(
+            '/<button|<script|data-mage-init|x-magento-init|class="[^"]*hidden/',
+            $html
+        );
         $this->assertStringNotContainsString('<details open', $html);
     }
 
