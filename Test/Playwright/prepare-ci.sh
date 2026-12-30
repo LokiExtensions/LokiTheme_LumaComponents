@@ -18,7 +18,7 @@ cd "$MAGENTO_ROOT"
 composer show loki-checkout/magento2-sample-data >/dev/null 2>&1 \
     || composer require -n --prefer-dist loki-checkout/magento2-sample-data
 composer show loki-checkout/magento2-functional-tests >/dev/null 2>&1 \
-    || composer require -n --prefer-dist loki-checkout/magento2-functional-tests:dev-main
+    || composer require -n --prefer-dist loki-checkout/magento2-functional-tests:2.1.5
 bin/magento module:enable LokiCheckout_SampleData LokiCheckout_FunctionalTests
 bin/magento setup:upgrade
 bin/magento loki-checkout:sample-data:install
