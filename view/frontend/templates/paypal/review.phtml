@@ -26,7 +26,8 @@ $fundingSource = $block->getData('PaypalFundingSourceDataProvider')->getPaypalFu
                                     <label class="label" for="shipping-method">
                                         <span><?= $escaper->escapeHtml(__('Shipping Method')) ?></span>
                                     </label>
-                                    <select name="shipping_method" id="shipping-method" class="select" autocomplete="off" required>
+                                    <select name="shipping_method" id="shipping-method" class="select"
+                                            autocomplete="off" required>
                                         <?php if (!$currentRate): ?>
                                             <option value="">
                                                 <?= $escaper->escapeHtml(__('Please select a shipping method...')) ?>
