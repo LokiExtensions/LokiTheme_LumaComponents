@@ -48,6 +48,7 @@ test.describe('Cart and minicart', () => {
         await toggle.focus();
         await page.keyboard.press('Enter');
         await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await expect(page.locator('#luma-minicart-content')).toBeVisible();
         await page.keyboard.press('Tab');
         await page.keyboard.press('Escape');
         await expect(toggle).toHaveAttribute('aria-expanded', 'false');
