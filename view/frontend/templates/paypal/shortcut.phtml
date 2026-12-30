@@ -1,0 +1,44 @@
+<?php
+declare(strict_types=1);
+
+$isProduct = (bool)$block->getData('is_in_catalog_product');
+$url = (string)$block->getData('checkout_url');
+if ($url === '') {
+    if ($isProduct) {
+        $params = (array)json_decode($block->getJsInitParams(), true);
+        $config = (array)reset($params);
+        if (empty($config['clientConfig']['isVisibleOnProductPage'])) {
+            return;
+        }
+    }
+
+    $url = $block->getUrl('paypal/express/start/button/1');
+}
+
+$label = str_contains((string)$block->getAlias(), 'bml')
+    ? __('Checkout with PayPal Credit')
+    : __('Checkout with PayPal');
+$image = (string)$block->getData('image_url');
+$link = (array)$block->getData('additional_link_image');
+?>
+<div class="paypal checkout paypal-logo loki-paypal" data-label="<?= $escaper->escapeHtmlAttr(__('or')) ?>">
+    <?php if ($isProduct): ?>
+        <button type="submit" class="action loki-paypal-start" name="return_url"
+                value="<?= $escaper->escapeUrl($url) ?>">
+    <?php else: ?>
+        <a class="action loki-paypal-start" href="<?= $escaper->escapeUrl($url) ?>">
+    <?php endif; ?>
+    <?php if ($image !== ''): ?>
+        <img src="<?= $escaper->escapeUrl($image) ?>" alt="<?= $escaper->escapeHtmlAttr($label) ?>">
+    <?php else: ?>
+        <span><?= $escaper->escapeHtml($label) ?></span>
+    <?php endif; ?>
+    <?= $isProduct ? '</button>' : '</a>' ?>
+
+    <?php if ($link): ?>
+        <a href="<?= $escaper->escapeUrl($link['href']) ?>">
+            <img src="<?= $escaper->escapeUrl($link['src']) ?>"
+                 alt="<?= $escaper->escapeHtmlAttr(__('PayPal Credit terms')) ?>">
+        </a>
+    <?php endif; ?>
+</div>

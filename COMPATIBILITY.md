@@ -31,11 +31,14 @@ The replacement activates only for a configured theme and only when all of these
 | `Yireo_CspUtilities` | Script authorization |
 | `Yireo_PageCacheCspNonceRegenerator` | Valid script nonces on built-in full-page cache hits. Varnish is not covered |
 
-Gift messages, minimum advertised price and reCAPTCHA are optional and handled when their modules are enabled.
+Gift messages, minimum advertised price, reCAPTCHA and PayPal Express buttons are optional and handled when their modules are enabled.
+
+PayPal Express buttons redirect to PayPal. There is no in-context popup, PayPal JavaScript SDK or Smart Button funding choice; button styling and Pay Later messages configured for Smart Buttons do not apply. On the product page the button adds the product to the cart first.
 
 ## Known limits
 
 - Multishipping payment methods that render their form with Knockout, such as most online gateways, do not work.
+- The PayPal Express review page, shown after returning from PayPal, still relies on legacy JavaScript. Its Place Order button does not work, so such an order cannot yet be completed.
 - Gift wrapping options added by other modules to the multishipping gift message form are not shown.
 - The gallery has no hover magnifier, and upsell products are not shuffled.
 - Recently viewed and recently compared widgets have no Add to Cart button.

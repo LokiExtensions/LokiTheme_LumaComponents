@@ -124,5 +124,6 @@ declare(strict_types=1);
         <a href="<?= $escaper->escapeUrl($block->getUrl('checkout')) ?>">
             <?= $escaper->escapeHtml(__('Proceed to Checkout')) ?>
         </a>
+        <div class="minicart-addons" x-show="!empty" x-effect="renderActions"></div>
     </div>
 </div>

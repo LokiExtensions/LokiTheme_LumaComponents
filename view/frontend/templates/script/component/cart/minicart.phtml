@@ -50,6 +50,9 @@ declare(strict_types=1);
             renderPrice() {
                 this.$el.replaceChildren(...LokiSafeNodes(this.item.product_price || ''));
             },
+            renderActions() {
+                this.$el.replaceChildren(...LokiSafeNodes(this.cart.extra_actions || ''));
+            },
             renderSubtotal() {
                 this.$el.replaceChildren(...LokiSafeNodes(this.subtotal.html));
             },

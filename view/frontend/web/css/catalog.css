@@ -169,3 +169,17 @@ summary:focus-visible,
     display: list-item;
     cursor: pointer;
 }
+.loki-paypal button.loki-paypal-start {
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.loki-paypal .loki-paypal-start span {
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: 3px;
+    background: #ffc439;
+    color: #111;
+    font-weight: 600;
+}

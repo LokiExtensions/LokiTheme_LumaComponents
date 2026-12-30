@@ -34,6 +34,9 @@ class ReplacementInventoryTest extends TestCase
             'templates/multishipping/agreements.phtml',
             'templates/multishipping/gift-message.phtml',
         ],
+        'paypal' => [
+            'templates/paypal/shortcut.phtml',
+        ],
         'checkout' => [
             'templates/cart/checkout-link.phtml',
             'templates/checkout/registration.phtml',

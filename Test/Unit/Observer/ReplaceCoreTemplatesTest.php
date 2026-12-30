@@ -89,6 +89,32 @@ class ReplaceCoreTemplatesTest extends TestCase
         ];
     }
 
+    #[DataProvider('payPalShortcuts')]
+    public function testPayPalShortcutTemplatesAreReplaced(string $module, string $template, int $replaced): void
+    {
+        $block = $this->getMockBuilder(Template::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['getTemplate', 'setTemplate', 'getModuleName'])
+            ->getMock();
+        $block->method('getTemplate')->willReturn($template);
+        $block->method('getModuleName')->willReturn($module);
+        $block->expects($this->exactly($replaced))->method('setTemplate')
+            ->with('LokiTheme_LumaComponents::paypal/shortcut.phtml');
+
+        $this->execute($block, true);
+    }
+
+    public static function payPalShortcuts(): array
+    {
+        return [
+            ['Magento_Paypal', 'express/shortcut.phtml', 1],
+            ['Magento_Paypal', 'express/shortcut_button.phtml', 1],
+            ['Magento_Paypal', 'Magento_Paypal::express/in-context/shortcut/button.phtml', 1],
+            ['Vendor_Module', 'express/shortcut.phtml', 0],
+            ['Magento_Paypal', 'Vendor_Theme::express/shortcut.phtml', 0],
+        ];
+    }
+
     /**
      * @return Template&MockObject
      */

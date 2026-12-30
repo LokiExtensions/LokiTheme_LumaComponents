@@ -31,6 +31,7 @@
     },
     "suggest": {
         "magento/module-gift-message": "Keep gift messages working in multishipping without legacy JavaScript",
+        "magento/module-paypal": "Keep PayPal Express checkout buttons working without legacy JavaScript",
         "magento/module-msrp": "Keep minimum advertised price working without legacy JavaScript",
         "magento/module-re-captcha-ui": "Keep reCAPTCHA working without legacy JavaScript"
     },

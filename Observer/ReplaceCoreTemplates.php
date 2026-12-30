@@ -19,6 +19,9 @@ class ReplaceCoreTemplates implements ObserverInterface
         'Magento_ReCaptchaFrontendUi::recaptcha.phtml' => 'recaptcha/widget.phtml',
         'Magento_ReCaptchaNewsletter::recaptcha_newsletter.phtml' => 'recaptcha/widget.phtml',
         'Magento_Swatches::product/listing/renderer.phtml' => 'catalog/listing-swatches.phtml',
+        'Magento_Paypal::express/shortcut.phtml' => 'paypal/shortcut.phtml',
+        'Magento_Paypal::express/shortcut_button.phtml' => 'paypal/shortcut.phtml',
+        'Magento_Paypal::express/in-context/shortcut/button.phtml' => 'paypal/shortcut.phtml',
     ];
 
     private const HISTORY_WIDGET = '~^(?:Magento_Catalog::)?product/widget/(viewed|compared)/'
@@ -38,7 +41,8 @@ class ReplaceCoreTemplates implements ObserverInterface
         }
 
         $template = (string)$block->getTemplate();
-        $replacement = self::REPLACEMENTS[$template] ?? null;
+        $key = str_starts_with($template, 'express/') ? $block->getModuleName() . '::' . $template : $template;
+        $replacement = self::REPLACEMENTS[$key] ?? null;
         if ($block instanceof Inline && $block->getCheckoutType() === 'multishipping_address') {
             $replacement = 'multishipping/gift-message.phtml';
         }
