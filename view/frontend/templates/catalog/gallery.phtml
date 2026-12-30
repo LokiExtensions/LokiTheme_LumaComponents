@@ -2,7 +2,17 @@
 declare(strict_types=1);
 
 $images = $block->getGalleryImagesJson();
-$mainImage = $block->getViewModel()->getMainProductImage();
+$viewModel = $block->getData('view_model');
+if ($viewModel) {
+    $mainImage = $viewModel->getMainProductImage();
+} else {
+    $items = $block->getGalleryImages()->getItems();
+    $main = current(array_filter($items, static fn ($image) => $block->isMainImage($image)))
+        ?: $block->getGalleryImages()->getFirstItem();
+    $mainImage = $main && $main->getData('medium_image_url')
+        ? $main->getData('medium_image_url')
+        : $block->getData('imageHelper')?->getDefaultPlaceholderUrl('image');
+}
 ?>
 <div class="loki-gallery" data-loki-gallery="<?= $escaper->escapeHtmlAttr($images) ?>"
      data-viewer-text="<?= $escaper->escapeHtmlAttr(__('Product image viewer')) ?>"
