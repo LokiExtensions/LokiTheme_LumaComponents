@@ -17,7 +17,7 @@ Result values:
 - `unmet`: no test covers the row. This says nothing about whether it works.
 - `de-scoped, legacy fallback`: not replaced on purpose; the named test proves that the legacy storefront is kept. These tests were added after the browser run above.
 
-Rows: 74 passed, 1 unmet, 5 de-scoped.
+Rows: 75 passed, 7 de-scoped.
 
 Spec names refer to `Test/Playwright/<name>.spec.ts`.
 
@@ -111,7 +111,9 @@ Spec names refer to `Test/Playwright/<name>.spec.ts`.
 | PayPal Express return and review page | `paypal`: sandbox order from the cart with shipping method updates; sandbox cancel; review and cancel without a session | passed | Classic setting only; virtual products, declined payment, agreement checkboxes not confirmed to be present |
 | No prefetch of state-changing links | `multishipping`: address links and speculation rules; `paypal`: cart link hover | passed | Currency switch, `___store` and persistent "Not you?" links |
 | Payflow Express review page | `LegacyFallbackTest`: route and merged layout keep the core template | de-scoped, legacy fallback | The review page with a PayPal token |
-| PayPal billing agreements | none | unmet | Signing or using them in checkout is not covered (see `COMPATIBILITY.md`) |
+| PayPal billing agreements: signing with Express Checkout, account list, view and cancel | `paypal-billing-agreement`: question on cart and product page, sandbox order, view, list, cancel | passed | Agreements in admin, guest order with later registration |
+| Creating a billing agreement from the account page | `paypal-billing-agreement`: the form reaches PayPal | de-scoped | Completing it: sandbox error 10001 on return, and the Magento 2.4.9 NVP cURL bug |
+| Paying with a billing agreement in the checkout | none | de-scoped | Owned by `LokiCheckout_Paypal`; orders fail with the Magento 2.4.9 NVP cURL bug |
 | Payflow Link, Payflow Advanced, Payflow Pro and Hosted Pro pages | `LegacyFallbackTest`, `LegacyFallbackConfigTest` | de-scoped, legacy fallback | A gateway round trip |
 | Braintree | `BraintreeConfigTest`, `LegacyFallbackConfigTest`, `ActivationConfigTest` (unit) | de-scoped, legacy fallback | Button behaviour with Braintree credentials |
 | Hyva or other non-Luma themes | `ThemeConfigTest` (unit), `ActivationConfigTest` (integration) | de-scoped, legacy fallback | A browser run on such a theme |

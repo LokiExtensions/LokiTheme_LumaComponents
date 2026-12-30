@@ -33,7 +33,7 @@ The replacement activates only for a configured theme that is, or inherits from,
 
 Gift messages, minimum advertised price, reCAPTCHA and PayPal Express buttons are optional and handled when their modules are enabled.
 
-PayPal Express buttons redirect to PayPal. There is no in-context popup, PayPal JavaScript SDK or Smart Button funding choice; button styling and Pay Later messages configured for Smart Buttons do not apply. On the product page the button adds the product to the cart first. With `allow_ba_signup` set to *Ask Customer*, the question about signing a billing agreement is skipped.
+PayPal Express buttons redirect to PayPal. There is no in-context popup, PayPal JavaScript SDK or Smart Button funding choice; button styling and Pay Later messages configured for Smart Buttons do not apply. On the product page the button adds the product to the cart first. With `allow_ba_signup` set to *Ask Customer*, a signed-in customer without a billing agreement is asked in a browser dialog before continuing; declining or closing it continues without an agreement.
 
 Link prefetching by `MageOS_ThemeOptimization` is disabled for links that change state: multishipping, PayPal, persistent "Not you?", currency switch and `___store` URLs.
 
@@ -55,7 +55,8 @@ Replaced pages mark the customer sections they change as stale, so that a follow
 ## Known limits
 
 - On the PayPal Express review page a changed shipping method is saved with the Update Shipping Method button; the page does not update totals without a reload. The review page shows no billing address, matching core.
-- Signing or using billing agreements in the checkout is not covered.
+- Billing agreements: signing one during PayPal Express Checkout, and listing, viewing and canceling it in the account are verified in the PayPal sandbox. Creating one from the account page is de-scoped: the form reaches PayPal, but on return the sandbox answers `GetBillingAgreementCustomerDetails` with error 10001, and Magento 2.4.9 reuses a closed cURL handle for the following NVP call. Both happen on the server, so keeping the legacy page would not help.
+- Paying with a billing agreement in the checkout belongs to the checkout module (`LokiCheckout_Paypal`) and is not covered here; the same Magento 2.4.9 cURL bug makes these orders fail.
 - Gift wrapping options added by other modules to the multishipping gift message form are not shown.
 - The gallery has no hover magnifier, and upsell products are not shuffled.
 - Recently viewed and recently compared widgets have no Add to Cart button.

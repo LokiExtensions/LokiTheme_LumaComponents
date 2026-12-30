@@ -1,5 +1,6 @@
 import {bootstrapFormKey, postAction} from '@loki/helper/request';
 import type {APIRequestContext, Locator, Page} from '@playwright/test';
+import {credentials, currentTheme, payAsBuyer, sandbox} from './helpers/paypal';
 import {addToCart, expect, expectReplaced, open, test} from './helpers/storefront';
 
 const express = {
@@ -12,7 +13,6 @@ const express = {
     'paypal/wpp/api_authentication': 0,
     'paypal/wpp/sandbox_flag': 1,
 };
-const credentials = ['api_username', 'api_password', 'api_signature'].map(field => `paypal/wpp/${field}`);
 const payflow = {
     'payment/payflowpro/active': 1,
     'payment/payflow_express/active': 1,
@@ -20,13 +20,6 @@ const payflow = {
     'payment/payflow_express/visible_on_product': 1,
 };
 const payflowCredentials = ['partner', 'vendor', 'user', 'pwd'].map(field => `payment/payflowpro/${field}`);
-
-const sandbox = {
-    api: ['PAYPAL_NVI_API_USERNAME', 'PAYPAL_NVI_API_PASSWORD', 'PAYPAL_NVI_API_SIGNATURE']
-        .map(name => process.env[name] || ''),
-    email: process.env.PAYPAL_BUYER_EMAIL || '',
-    password: process.env.PAYPAL_BUYER_PASSWORD || '',
-};
 
 const variants = [
     {
@@ -68,32 +61,6 @@ const restored = {
     'payment/payflow_express/active': 0,
     'carriers/freeshipping/active': 0,
 };
-
-async function currentTheme(request: APIRequestContext) {
-    const html = await (await request.get(process.env.TEST_URL!)).text();
-    const theme = html.match(/\/static\/(?:version\d+\/)?frontend\/([^/]+\/[^/]+)\//)?.[1];
-    expect(theme, 'active storefront theme').toBeTruthy();
-    return theme!;
-}
-
-async function payAsBuyer(page: Page) {
-    await page.waitForURL(/sandbox\.paypal\.com\/.*token=EC-/, {timeout: 60000});
-    await page.locator('#email').fill(sandbox.email);
-    const next = page.locator('#btnNext');
-    const password = page.locator('#password');
-    await expect(next.or(password).first()).toBeVisible({timeout: 30000});
-    if (await next.isVisible()) {
-        await next.click();
-    }
-
-    await password.waitFor({state: 'visible', timeout: 30000});
-    await password.fill(sandbox.password);
-    await page.locator('#btnLogin').click();
-    const pay = page.locator('[data-id="payment-submit-btn"]').first();
-    await pay.waitFor({state: 'visible', timeout: 90000});
-    await pay.click();
-    await page.waitForURL(url => !url.hostname.endsWith('paypal.com'), {timeout: 90000});
-}
 
 async function expectStart(page: Page, control: Locator, start: string) {
     const requested = page.waitForRequest(request => request.url().includes(`/paypal/${start}/start/button/1`));
