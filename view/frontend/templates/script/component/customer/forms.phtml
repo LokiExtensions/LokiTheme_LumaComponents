@@ -183,11 +183,20 @@ declare(strict_types=1);
                         sessionStorage.setItem(cacheKey, JSON.stringify({signature: context, data: store.data}));
                     } catch {}
                 };
+                const markLegacy = sections => {
+                    const key = 'mage-cache-storage-section-invalidation';
+                    const stale = JSON.parse(localStorage.getItem(key)) || {};
+                    (sections || ['cart', 'compare-products', 'customer', 'wishlist'])
+                        .filter(name => name !== 'messages')
+                        .forEach(name => {stale[name] = true;});
+                    localStorage.setItem(key, JSON.stringify(stale));
+                };
                 const notify = sections => {
                     if (typeof localStorage === 'undefined') return;
                     try {
                         const value = JSON.stringify({at: Date.now() + ':' + Math.random(), sections});
                         localStorage.setItem('luma-private-invalidation', value);
+                        markLegacy(sections);
                     } catch {}
                 };
                 store.revalidate = () => {

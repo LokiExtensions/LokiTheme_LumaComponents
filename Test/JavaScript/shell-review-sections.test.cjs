@@ -100,3 +100,20 @@ test('a named invalidation clears everything when the session cookies changed me
     await tick();
     assert.deepEqual(requests, ['customer,cart,wishlist,messages']);
 });
+
+test('an invalidation also marks the sections stale for pages that keep the legacy scripts', () => {
+    const {window, store} = setup();
+    const key = 'mage-cache-storage-section-invalidation';
+    window.localStorage.setItem(key, JSON.stringify({'last-ordered-items': true}));
+    store.invalidateSections(['cart', 'messages']);
+    assert.deepEqual(JSON.parse(window.localStorage.getItem(key)), {'last-ordered-items': true, cart: true});
+});
+
+test('a full reset marks the private sections stale for pages that keep the legacy scripts', () => {
+    const {window, store} = setup();
+    store.reset();
+    assert.deepEqual(
+        Object.keys(JSON.parse(window.localStorage.getItem('mage-cache-storage-section-invalidation'))),
+        ['cart', 'compare-products', 'customer', 'wishlist']
+    );
+});
