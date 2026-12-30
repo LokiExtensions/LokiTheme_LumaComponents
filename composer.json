@@ -24,7 +24,7 @@
         "php": ">=8.2 <8.6",
         "psr/log": "^1.1 || ^2.0 || ^3.0",
         "yireo/magento2-csp-utilities": "^1.0",
-        "yireo/magento2-page-cache-csp-nonce-regenerator": "~0.0"
+        "yireo/magento2-page-cache-csp-nonce-regenerator": "~0.0.4"
     },
     "require-dev": {
         "ext-json": "*",
