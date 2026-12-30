@@ -1,10 +1,10 @@
 # Feature coverage matrix
 
-Written from one full browser run on an unchanged, clean revision: **96 tests, 96 passed, 0 failed, 0 skipped**, no retries.
+Written from one full browser run on an unchanged, clean revision: **109 tests, 109 passed, 0 failed, 0 skipped**, no retries.
 
 | | |
 |---|---|
-| Revision | `1db23521972ad6c97101356259ab0abe69271203` |
+| Revision | `79469b6b47d72eaed2de6b6a52bb654b9a85b53a` |
 | Platform | Mage-OS 4.0.0 (Magento 2.4.9 base), PHP 8.5.12 |
 | Theme | `Hersir/luma`, developer mode, full page cache on |
 | Browser | Chromium, one worker |
@@ -14,7 +14,7 @@ Result values:
 - `passed`: at least one test for the row passed. The last column names what that test does not verify.
 - `unmet`: no test covers the row. This says nothing about whether it works.
 
-Rows: 58 passed, 14 unmet.
+Rows: 71 passed, 3 unmet.
 
 Spec names refer to `Test/Playwright/<name>.spec.ts`.
 
@@ -30,27 +30,27 @@ Spec names refer to `Test/Playwright/<name>.spec.ts`.
 | when-subscribing-or-reviewing | `engagement`: review, newsletter | passed |  |
 | when-required-input-is-invalid | `account`: invalid registration | passed | Login and address forms |
 | when-captcha-is-reloaded | `store-features`: CAPTCHA reload | passed |  |
-| when-address-is-deleted | none | unmet |  |
+| when-address-is-deleted | `account-features`: cancel and confirm | passed |  |
 | when-session-changes-in-another-tab | `privacy`: logout in another tab, delayed response | passed | Login and store switch in another tab |
 | when-contact-form-is-submitted | `store-features`: contact form | passed |  |
 | when-minicart-is-opened | `cart`: minicart update, removal, Escape | passed | Product names with markup |
 | when-coupon-is-submitted | `cart`: coupons | passed |  |
 | when-shipping-is-estimated | `cart`: estimate | passed |  |
-| when-proceeding-to-checkout | none | unmet | Specs open `/checkout/` directly |
+| when-proceeding-to-checkout | `storefront-features`: cart page and minicart | passed |  |
 | when-gift-message-is-saved | `store-features`: order message; `multishipping`: order and item message | passed | Item message in the single-address cart, logged-in cart |
 | when-compare-list-changes | `engagement`: remove a compared product | passed | Clear all, sidebar |
-| when-compared-product-is-bought | none | unmet |  |
-| when-comparison-is-printed | none | unmet |  |
+| when-compared-product-is-bought | `storefront-features`: add to cart from compare | passed | Product with required options |
+| when-comparison-is-printed | `storefront-features`: print link calls `window.print` (stubbed) | passed | Print layout |
 | when-submenu-is-toggled | `keyboard-mobile`: submenu | passed |  |
 | when-mobile-navigation-is-closed | `keyboard-mobile`: off-canvas navigation | passed |  |
 | when-email-is-invalid | `engagement`: newsletter | passed |  |
 | when-subscription-is-submitted | `engagement`: newsletter | passed |  |
 | when-reviews-become-visible | `engagement`: review tab | passed | Review pager |
-| when-review-link-is-used | none | unmet |  |
+| when-review-link-is-used | `storefront-features`: add-review link | passed | Review count link of a reviewed product |
 | when-rating-is-missing | `engagement`: review | passed | Missing nickname, summary or text |
 | when-currency-is-switched | `engagement`: currency | passed | Private sections in the new currency |
 | when-store-is-switched | `engagement`: store view | passed | Equivalent page, data of the previous store |
-| when-product-is-added | none | unmet | The wishlist specs add a product without options |
+| when-product-is-added | `account-features`: configurable product with quantity, then to cart | passed | Bundle and custom options |
 | when-item-is-removed | `engagement`: remove wishlist item | passed | Sidebar |
 | when-items-are-moved-to-cart | `engagement`: add all to cart | passed | Single item, edited quantities |
 | when-wishlist-is-shared | `engagement`: share | passed | Mail delivery is disabled |
@@ -66,8 +66,8 @@ Spec names refer to `Test/Playwright/<name>.spec.ts`.
 | when-adding-from-a-listing | `browsing`: add from listing | passed |  |
 | when-choosing-listing-swatches | `browsing`: listing swatches | passed | Colour and image swatches, tile image |
 | when-opening-a-product-from-a-category | `browsing`: category trail | passed |  |
-| when-returning-to-recently-viewed-or-compared-products | none | unmet |  |
-| when-choosing-swatches-in-a-product-widget | none | unmet |  |
+| when-returning-to-recently-viewed-or-compared-products | `storefront-features`: CMS page widgets, order and empty state | passed | Sidebar layouts, other currency |
+| when-choosing-swatches-in-a-product-widget | `storefront-features`: products widget | passed | Colour and image swatches |
 | when-filtering-on-a-small-screen | `review-findings`: Shop By and Escape | passed | Expanding and removing applied filters |
 | when-viewing-the-gallery | `product-types`: switch images | passed | Arrow keys, full size link, fullscreen viewer |
 | when-switching-tabs | `keyboard-mobile`: arrow keys | passed | Reviews link |
@@ -80,9 +80,9 @@ Spec names refer to `Test/Playwright/<name>.spec.ts`.
 | when-reconfiguring-a-cart-item | `cart`: edit configured item | passed |  |
 | when-adding-related-products | `product-types`: related products | passed |  |
 | when-the-price-is-hidden-by-minimum-advertised-price | `product-types`: price dialog | passed | Closing with Escape |
-| when-typing-a-limited-text-option | none | unmet |  |
+| when-typing-a-limited-text-option | `storefront-features`: counter and limit | passed | Text area option |
 | when-editing-a-configured-cart-item | `cart`: edit configured item | passed |  |
-| when-playing-a-product-video | none | unmet |  |
+| when-playing-a-product-video | `storefront-features`: YouTube viewer, requests stubbed | passed | Real playback, Vimeo |
 
 ## Feature surface
 
@@ -101,13 +101,24 @@ Spec names refer to `Test/Playwright/<name>.spec.ts`.
 | Password reset | `store-features`: request, invalid link | passed | Completing a reset from the emailed link |
 | Cookie restriction notice | `store-features`, second store view | passed |  |
 | Keyboard focus and mobile access | `review-findings`, `keyboard-mobile` | passed | Screen readers, axe, contrast, zoom, mobile checkout |
-| Order cancellation, tax details, pager size | none | unmet |  |
-| Payment buttons such as PayPal and Braintree | none | unmet |  |
+| Order cancellation | `account-features`: pending order | passed | Guest orders, rejected cancellation |
+| Fixed product tax details | `storefront-features`: cart toggle by click and keyboard | passed | Order view, tax summary |
+| Pager page size | `account-features`: order history | passed | Reviews and wish list pagers; more than one page |
+| Payment buttons such as PayPal and Braintree | none | unmet | PayPal Express shortcuts do not work (see [Product failures](#product-failures)); Braintree is not installed |
 | Hyva or other non-Luma themes | none | unmet | Only `Hersir/luma` was tested |
 
 ## Product failures
 
-None in this run.
+None in the run. A separate manual browser check found one gap that no spec covers.
+
+PayPal Express shortcut buttons with replacement active (PayPal settings enabled temporarily with dummy credentials, no PayPal account):
+
+| Variant | Product page | Cart page | Minicart |
+|---|---|---|---|
+| Classic buttons (in-context off) | Image buttons render. Clicking only adds the product to the cart; PayPal is not started | Image buttons render. Clicking does nothing | Nothing renders |
+| In-context Smart Buttons | Empty `#paypal-smart-button` | Empty container | Nothing renders |
+
+The PayPal credit buttons render in the classic variant and were not clicked. Pay Later banners were not checked.
 
 ## Limits of the evidence
 
@@ -123,6 +134,15 @@ None in this run.
 ```bash
 LUMA_E2E_FIXTURES=1 MAGENTO_ROOT=<magento-root> php Test/Playwright/fixtures/install.php
 ```
+
+The specs also need, on the shop under test:
+
+- developer mode (they have never run in production mode, which `hersir playwright` uses by default);
+- the sample data of `loki-checkout/magento2-sample-data`;
+- `Hersir/luma` (or another listed Luma theme) as the default store theme before the fixtures run;
+- network access to `google.com` for reCAPTCHA; YouTube requests are stubbed.
+
+The fixtures set enforced CSP without `unsafe-inline` and `unsafe-eval`, and turn full page cache on. The suite cannot run the fixtures itself: the test harness cannot create most of them.
 
 Run the suite with one worker. The reCAPTCHA spec changes settings for the whole shop and fails otherwise. It leaves reCAPTCHA off, and it assumes reCAPTCHA is off before the run.
 
