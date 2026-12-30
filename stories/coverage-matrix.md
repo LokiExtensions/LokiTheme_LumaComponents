@@ -16,6 +16,7 @@ Result values:
 - `passed`: at least one test for the row passed. The last column names what that test does not verify.
 - `unmet`: no test covers the row. This says nothing about whether it works.
 - `de-scoped, legacy fallback`: not replaced on purpose; the named test proves that the legacy storefront is kept. These tests were added after the browser run above.
+- `de-scoped`: not covered on purpose and not fixable by keeping legacy JavaScript; the last column says why.
 
 Rows: 75 passed, 7 de-scoped.
 
@@ -143,7 +144,7 @@ The specs also need, on the shop under test:
 - the sample data of `loki-checkout/magento2-sample-data`;
 - a Luma-derived theme as the default store theme before the fixtures run;
 - network access to `google.com` for reCAPTCHA; YouTube requests are stubbed;
-- for the two PayPal sandbox cases, `PAYPAL_NVI_API_USERNAME`, `_PASSWORD` and `_SIGNATURE`, `PAYPAL_BUYER_EMAIL` and `_PASSWORD` in the test environment, and network access to the PayPal sandbox. Without them these cases are skipped. Both ran here.
+- for the four PayPal sandbox cases (two in `paypal`, two in `paypal-billing-agreement`), `PAYPAL_NVI_API_USERNAME`, `_PASSWORD` and `_SIGNATURE`, `PAYPAL_BUYER_EMAIL` and `_PASSWORD` in the test environment, and network access to the PayPal sandbox. The account page case needs no buyer login. Without the credentials these cases are skipped and the other billing agreement cases (question on the cart page and product page, guest) still run. All four ran here.
 
 The fixtures set enforced CSP without `unsafe-inline` and `unsafe-eval`, and turn full page cache on. The suite cannot run the fixtures itself: the test harness cannot create most of them.
 
