@@ -22,6 +22,19 @@ test('an unsaved shipping method blocks placing the order', () => {
     assert.equal(hint.hidden, true);
 });
 
+test('a restored unsaved shipping method blocks placing the order on load and on every page show', () => {
+    const {window, document} = page(body.replace('<option value="b">', '<option value="b" data-restored>'),
+        'script/component/paypal-review.phtml', window => {
+            window.document.getElementById('shipping-method').value = 'b';
+        });
+    const button = document.getElementById('review-button');
+    assert.equal(button.disabled, true);
+
+    document.querySelector('select').value = 'a';
+    fire(window, window, 'pageshow');
+    assert.equal(button.disabled, false);
+});
+
 test('a PayPal order cannot be submitted twice', async () => {
     const {window, document} = page(body, 'script/component/paypal-review.phtml');
     fire(window, document.querySelector('form'), 'submit');
