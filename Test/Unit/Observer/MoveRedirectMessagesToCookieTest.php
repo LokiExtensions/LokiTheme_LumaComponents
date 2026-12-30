@@ -16,6 +16,7 @@ use Magento\Framework\Message\ManagerInterface;
 use Magento\Theme\Controller\Result\MessagePlugin;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 class MoveRedirectMessagesToCookieTest extends TestCase
 {
@@ -49,7 +50,31 @@ class MoveRedirectMessagesToCookieTest extends TestCase
         $response = $this->createMock(Http::class);
         $response->method('isRedirect')->willReturn($isRedirect);
 
-        (new MoveRedirectMessagesToCookie($activation, $messageManager, $messagePlugin, $redirectFactory))
+        $logger = $this->createMock(LoggerInterface::class);
+
+        (new MoveRedirectMessagesToCookie($activation, $messageManager, $messagePlugin, $redirectFactory, $logger))
+            ->execute(new Observer(['event' => new Event(['response' => $response])]));
+    }
+
+    public function testAFailingCookieWriteIsLoggedAndKeepsTheRedirect(): void
+    {
+        $activation = $this->createMock(ActivationConfig::class);
+        $activation->method('isActive')->willReturn(true);
+        $messages = $this->createMock(Collection::class);
+        $messages->method('getCount')->willReturn(1);
+        $messageManager = $this->createMock(ManagerInterface::class);
+        $messageManager->method('getMessages')->willReturn($messages);
+        $redirectFactory = $this->createMock(RedirectFactory::class);
+        $redirectFactory->method('create')->willReturn($this->createMock(Redirect::class));
+        $failure = new \RuntimeException('Cookie too large');
+        $messagePlugin = $this->createMock(MessagePlugin::class);
+        $messagePlugin->method('afterRenderResult')->willThrowException($failure);
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('error')->with('Cookie too large', ['exception' => $failure]);
+        $response = $this->createMock(Http::class);
+        $response->method('isRedirect')->willReturn(true);
+
+        (new MoveRedirectMessagesToCookie($activation, $messageManager, $messagePlugin, $redirectFactory, $logger))
             ->execute(new Observer(['event' => new Event(['response' => $response])]));
     }
 

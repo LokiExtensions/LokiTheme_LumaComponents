@@ -11,6 +11,8 @@ use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
 use Magento\Framework\Message\ManagerInterface;
 use Magento\Theme\Controller\Result\MessagePlugin;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
 class MoveRedirectMessagesToCookie implements ObserverInterface
 {
@@ -18,7 +20,8 @@ class MoveRedirectMessagesToCookie implements ObserverInterface
         private readonly ActivationConfig $activationConfig,
         private readonly ManagerInterface $messageManager,
         private readonly MessagePlugin $messagePlugin,
-        private readonly RedirectFactory $redirectFactory
+        private readonly RedirectFactory $redirectFactory,
+        private readonly LoggerInterface $logger
     ) {
     }
 
@@ -34,6 +37,10 @@ class MoveRedirectMessagesToCookie implements ObserverInterface
         }
 
         $redirect = $this->redirectFactory->create();
-        $this->messagePlugin->afterRenderResult($redirect, $redirect);
+        try {
+            $this->messagePlugin->afterRenderResult($redirect, $redirect);
+        } catch (Throwable $exception) {
+            $this->logger->error($exception->getMessage(), ['exception' => $exception]);
+        }
     }
 }

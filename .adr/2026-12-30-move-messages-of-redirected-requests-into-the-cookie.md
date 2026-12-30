@@ -13,3 +13,6 @@ Holding form submissions in the browser until section requests finished was reje
 
 ## Consequences
 Messages survive redirects regardless of which script loads sections. The observer relies on the public `afterRenderResult` method of a core plugin.
+
+## Failure handling
+When the cookie cannot be written, for example because the messages are too large for it, the error is logged and the redirect is still sent. The affected messages are lost.
