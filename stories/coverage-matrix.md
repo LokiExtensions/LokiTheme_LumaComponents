@@ -14,7 +14,7 @@ The rows below were written from one full browser run on an unchanged, clean rev
 - A later full run on the same platform, after fixes to redirect messages and the PayPal review page, ran the same 123 tests: 122 passed and one (the narrow-screen order tracking link) passed only on retry. The table is not regenerated from that run.
 - The PayPal billing agreement rows (signing, account list, view, cancel, and the account page form) come from a later run on the same platform, after the `paypal-billing-agreement` spec and the PayPal sandbox cases were added: 129 tests, 128 passed, 1 failed (the multishipping gift message test, fixed afterwards by choosing a payment method and waiting for hydration; the whole suite was then rerun on the final functional revision: 129 tests, 129 passed, 0 skipped, no retries; this table was not regenerated from that run).
 - The rows marked `de-scoped, legacy fallback` were added after the header run. They are covered by unit and integration tests, plus the routes named in each row, not by that browser run.
-- A run of the CI `playwright` job's steps on Magento 2.4.8-p5, PHP 8.3 (Docker containers, PHP built-in server, Playwright runner image v1.56.1): 129 tests, 120 passed, **5 failed**, 4 skipped. See "Product failures".
+- A run of the CI `playwright` job's steps on Magento 2.4.8-p5, PHP 8.3 (Docker containers, PHP built-in server, Playwright runner image v1.56.1): 129 tests, 120 passed, 0 failed, 9 skipped (4 PayPal sandbox, 5 because of a core full-page cache defect, see `COMPATIBILITY.md`). The same steps on 2.4.7-p10, PHP 8.2: 125 passed, 0 failed, 4 skipped.
 
 Result values:
 
@@ -127,14 +127,14 @@ Spec names refer to `Test/Playwright/<name>.spec.ts`.
 ## Product failures
 
 - On the platform of the header run: none.
-- On Magento 2.4.8-p5, PHP 8.3, with the full-page cache on (see `COMPATIBILITY.md`, "Tested versions"), these 5 tests **fail**: currency switch (`engagement`), store view switch (`engagement`), account menu, mobile account links and cookie consent. They pass with the full-page cache disabled. The cause is not confirmed: a request with an arbitrary `X-Magento-Vary` cookie was still served as a cache hit under `php -S`, and no control run without this module was made, so a defect in the replacement is not excluded. The rows for these scenarios above describe the header run on another platform, not this environment.
+- None known in this module. On Magento 2.4.8-p5 the core full-page cache ignores the vary cookie, so 5 tests (currency switch, store view switch, account menu, mobile account links, cookie consent) are skipped there; see `COMPATIBILITY.md`.
 
 ## Limits of the evidence
 
 - Specs assert that replacement mode is active: no RequireJS, `data-mage-init`, `x-magento-init`, `data-bind`, jQuery or Knockout globals, and the replacement minicart on pages that have a header minicart.
 - They fail on CSP violations and uncaught page errors. Chromium's aborted view transition message is ignored, and so are violations inside Google's own reCAPTCHA frame documents.
 - Mail delivery and password reset throttling are disabled on the test shop.
-- Only two browser environments have been used: Mage-OS 4.0.0 on PHP 8.5.12 (all rows), and Magento 2.4.8-p5 on PHP 8.3 in a run that follows the CI `playwright` job (120 of 129 tests passed, 5 failed, 4 skipped). No other Magento or PHP version has been tested in a browser.
+- Three browser environments have been used: Mage-OS 4.0.0 on PHP 8.5.12 (all rows), and Magento 2.4.7-p10 on PHP 8.2 and 2.4.8-p5 on PHP 8.3 in runs that follow the CI `playwright` job. No other Magento or PHP version has been tested in a browser.
 
 ## Running the specs
 

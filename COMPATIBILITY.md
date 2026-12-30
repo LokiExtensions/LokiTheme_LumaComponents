@@ -73,31 +73,44 @@ A configured CI matrix is not execution evidence. Test results must identify the
 
 ## Tested versions
 
-Executed on 2026-12-30 in the `yireo/magento2installed` Docker images (the PHP version is fixed by the image) and, for PHP 8.5, in a local Magento test environment (MageOS 4.0.0, framework 103.0.9). Each run used a clean clone of the module branch as it was at that time. The rows were run at different revisions, which is why the unit test counts differ (188 tests on the earlier revision, 196 on the later one). "Unit" is `Test/Unit` plus `Test/Eris`; "Integration" is `Test/Integration` in the layout of `integration-tests.yml`.
+Executed on 2026-12-30 in the `yireo/magento2installed` Docker images (the PHP version is fixed by the image) and, for PHP 8.5, in a local Magento test environment (MageOS 4.0.0, framework 103.0.9). Each run used a clean clone of the module branch as it was at that time. The rows were run at different revisions, which is why the unit test counts differ (188 tests on the earliest revision, 196 and 199 on later ones). "Unit" is `Test/Unit` plus `Test/Eris`; "Integration" is `Test/Integration` in the layout of `integration-tests.yml`.
 
 | Magento | PHP | PHPUnit | Unit | Eris | Integration | Browser (Playwright) |
 |---------|-----|---------|------|------|-------------|----------------------|
-| 2.4.7-p10 | 8.2.35 | 9.6.39 | OK (196 tests, 446 assertions) | OK (2 tests, 500 assertions), Eris 0.14.1 | OK (12 tests, 37 assertions) | NOT RUN |
+| 2.4.7-p10 | 8.2.35 | 9.6.39 | OK (199 tests, 449 assertions) | OK (2 tests, 500 assertions), Eris 0.14.1 | OK (12 tests, 37 assertions) | 125 passed, 0 failed, 4 skipped (129 tests; see below) |
 | 2.4.8 | 8.2.35 | 10.5.67 | OK (196 tests, 446 assertions) | OK (2 tests, 500 assertions) | OK (12 tests, 37 assertions) | NOT RUN |
-| 2.4.8-p5 | 8.3.36 | 10.5.67 | OK (196 tests, 446 assertions) | OK (2 tests, 500 assertions) | OK (12 tests, 37 assertions) | **120 passed, 5 FAILED, 4 skipped** (129 tests, see below) |
+| 2.4.8-p5 | 8.3.36 | 10.5.67 | OK (199 tests, 449 assertions) | OK (2 tests, 500 assertions) | OK (12 tests, 37 assertions) | 120 passed, 0 failed, 9 skipped (129 tests); 5 of the skips are a core full-page cache defect, see below |
 | 2.4.9 | 8.4.27 | 10.5.67 | OK (196 tests, 446 assertions); the Magento image's `phpunit.xml.dist` loads an Allure extension that is incompatible with PHPUnit 10 and adds one runner warning | OK (2 tests, 500 assertions); same runner warning | OK (12 tests, 37 assertions) | NOT RUN here |
 | MageOS 4.0.0 | 8.5.12 | 10.5.67 | OK (196 tests, 446 assertions) | OK (2 tests, 500 assertions) | OK (12 tests, 37 assertions) | 129 passed, 0 failed, 0 skipped (129 tests, `--retries=0`; see below) |
 
 Notes per row and result:
 
-- **2.4.7-p10 unit with PHPUnit 9.6.** The image bundles PHPUnit 9.6. Before the tests also carried `@dataProvider` docblocks, 18 data-provider tests received no arguments (`ArgumentCountError`) and the Eris tests failed in `seed()`. With the docblocks and with Eris 0.14.1, `Test/Unit` and `Test/Eris` pass on PHPUnit 9.6.39. PHPUnit 10 cannot be installed in that image without removing Magento's functional-testing framework, whose Allure dependency requires PHPUnit 9. The module therefore allows `phpunit/phpunit ^9.6 || ^10.5` and `giorgiosironi/eris ^0.14.1 || ^1.0` for development. Only the unit and Eris suites were run on 2.4.7-p10, and the Composer constraints of the module and of the Loki dependencies (`magento/framework ^103.0`, PHP `>=8.2 <8.6`) allow 2.4.7.
+- **2.4.7-p10 unit with PHPUnit 9.6.** The image bundles PHPUnit 9.6. Before the tests also carried `@dataProvider` docblocks, 18 data-provider tests received no arguments (`ArgumentCountError`) and the Eris tests failed in `seed()`. With the docblocks and with Eris 0.14.1, `Test/Unit` and `Test/Eris` pass on PHPUnit 9.6.39. PHPUnit 10 cannot be installed in that image without removing Magento's functional-testing framework, whose Allure dependency requires PHPUnit 9. The module therefore allows `phpunit/phpunit ^9.6 || ^10.5` and `giorgiosironi/eris ^0.14.1 || ^1.0` for development. `setup:di:compile` with all modules enabled also succeeds on 2.4.7-p10. The Composer constraints of the module and of the Loki dependencies (`magento/framework ^103.0`, PHP `>=8.2 <8.6`) allow 2.4.7.
 - **2.4.7-p10 and 2.4.8 integration.** Ran the `integration-tests` job locally with `act` and placeholder secrets: 12 tests and 37 assertions pass on both (PHPUnit 9.6.39 on 2.4.7-p10, 10.5.67 on 2.4.8). These images lack the test-framework fixes that newer images ship (MariaDB TLS requirement, BusyBox `ps`, the non-deterministic `esconfig.xsd`), so `.github/workflows/composer-2.4.7-p10.sh` and `composer-2.4.8.sh` apply them through the optional per-version hook of `composer-setup.sh`; they affect only these test images. These runs have not been done in GitHub Actions.
+- **2.4.7-p10 browser run.** Same method as the 2.4.8-p5 run below. The image also lacks `socat` (added by the same hook). In that image, `composer require --dev magento/module-payment` through the private package mirror leaves the module without its files, so the run used a copy of the module without its `require-dev` entries; the `playwright` job itself is expected to fail there unchanged. The default `playwright` job does not use 2.4.7-p10. The run found one incompatibility, now fixed: `cancelOrder` on 2.4.7 expects the plain order ID.
 - **PHP 8.5 integration.** No `magento2installed` image exists for PHP 8.5.
 - **Which run the browser results come from.**
   - The coverage matrix header (123 tests, 123 passed) comes from the first full run on MageOS 4.0.0 with PHP 8.5.12. It predates the later rows.
   - A later run on that environment, after the PayPal billing agreement spec was added, ran 129 tests: 128 passed and 1 failed (the multishipping gift message test). That test was fixed afterwards (a payment method was never chosen and the page was clicked before hydration). The whole suite was then rerun on the final functional revision (`f0486fc`, later commits changed only documentation, a unit test, `require-dev` and CI hook scripts): 129 tests, 129 passed, 0 failed, 0 skipped, no retries; the unit, Eris and integration figures of this row come from that revision as well. The PayPal sandbox tests ran in these runs.
-  - The 2.4.8-p5 run is described below. It is the only run that follows the steps of the `playwright` CI job.
+  - The 2.4.7-p10 and 2.4.8-p5 runs are the ones that follow the steps of the `playwright` CI job.
   - No browser tests were run on the other rows.
-- **2.4.8-p5 browser run.** The steps of the `playwright` job (developer mode, Luma, built-in full-page cache, the Loki functional-test harness at its `main`) were reproduced with Docker containers, the PHP built-in server (`php -S`) and the `mcr.microsoft.com/playwright:v1.56.1-noble` runner, not on GitHub Actions. The 4 skipped tests need PayPal sandbox credentials. `Test/Playwright/prepare-ci.sh` was executed in this run with placeholder values for the CI secrets, so its steps ran to completion; it has not run in GitHub Actions.
-- **The 5 browser tests that FAIL on 2.4.8-p5** are the currency switch, store view switch, account menu, mobile account links and cookie consent tests. This is an open failure in that environment, not a pass. The cause is not confirmed:
-  - They pass with the full-page cache disabled.
-  - In this setup a request carrying an arbitrary `X-Magento-Vary` cookie was still answered as a cache hit, so the vary cookie appears to be ignored by the cache lookup under `php -S`. Whether this is core behavior or a defect of the replacement was not established.
-  - No control run without this module (or with the theme unreplaced) was made on 2.4.8-p5, so a fault in the replacement is not excluded. The failing flows are the ones that depend on the vary cookie and private content.
+- **2.4.8-p5 browser run.** The steps of the `playwright` job (developer mode, Luma, built-in full-page cache, the Loki functional-test harness at its `main`) were reproduced with Docker containers, the PHP built-in server (`php -S`) and the `mcr.microsoft.com/playwright:v1.56.1-noble` runner, not on GitHub Actions. 4 skipped tests need PayPal sandbox credentials. `Test/Playwright/prepare-ci.sh` was executed in this run with placeholder values for the CI secrets, so its steps ran to completion; it has not run in GitHub Actions.
+
+### Magento 2.4.8 to 2.4.8-p5: the built-in full-page cache ignores the vary cookie
+
+This is a core defect, independent of this module. `Magento_PageCache/etc/di.xml` makes `IdentifierForSave` the global preference for `IdentifierInterface`, so cache entries are also *looked up* with it, and it only reads the HTTP context, not the `X-Magento-Vary` cookie. The context is not filled yet at lookup time. Once a page is cached with default settings, visitors with another currency or store view, and signed-in customers, receive that page. Magento 2.4.7 does not have the preference and 2.4.9 reads the cookie. Varnish is not affected by this code. The source of the 2.4.8, 2.4.8-p4, 2.4.8-p5 and 2.4.9 tags was compared; behavior was executed on 2.4.8-p5.
+
+On 2.4.8-p5 a product page was cached by a visitor with the default currency and then requested by a visitor who had switched to USD:
+
+| Configuration | USD visitor received | With the core preference removed |
+|---------------|----------------------|----------------------------------|
+| Replacement active | cached EUR page | USD page |
+| Module enabled, replacement inactive | cached EUR page | not run |
+| Module disabled, companion modules enabled | cached EUR page | not run |
+| Every Loki and Yireo module disabled | cached EUR page | USD page |
+
+The five browser tests that depend on this (currency switch, store view switch, account menu, mobile account links, cookie consent) passed with the preference removed and the replacement active; four failed with it in place in a single run, the fifth when a guest page had been cached first. They are skipped, with this reason, only when the installed core code has the defect and the full-page cache is enabled. The module does not patch core.
+
 - Each passing result applies to the one Magento and PHP pair of its row. Other patch levels, such as 2.4.8-p1 to p4, and other pairings are unverified.
 
 ## Acceptance checks
