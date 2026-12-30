@@ -1,0 +1,17 @@
+#!/bin/bash
+# The 2.4.7-p10 image lacks the integration test framework patches that newer images ship:
+# MariaDB 11 clients require TLS by default and BusyBox ps cannot report memory usage.
+if ! ps --pid $$ --format rss --no-headers >/dev/null 2>&1; then
+  apk add --no-cache procps
+fi
+
+for BINARY in mariadb mariadb-dump; do
+  cat > "/usr/local/bin/$BINARY" <<EOF
+#!/bin/sh
+case "\$1" in
+  --defaults-*) DEFAULTS="\$1"; shift; exec /usr/bin/$BINARY "\$DEFAULTS" --skip-ssl "\$@" ;;
+  *) exec /usr/bin/$BINARY --skip-ssl "\$@" ;;
+esac
+EOF
+  chmod +x "/usr/local/bin/$BINARY"
+done
