@@ -2,10 +2,10 @@
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Module/etc/module.xsd">
     <module name="LokiTheme_LumaComponents">
         <sequence>
-            <module name="Loki_Base"/>
             <module name="LokiCheckout_Core"/>
             <module name="LokiCheckout_Csp"/>
             <module name="LokiCheckout_Luma"/>
+            <module name="Loki_Base"/>
             <module name="Magento_Backend"/>
             <module name="Magento_Catalog"/>
             <module name="Magento_Checkout"/>
