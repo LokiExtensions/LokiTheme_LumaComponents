@@ -6,6 +6,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 31 December 2026
+### Added
+- Replace the Luma shell, account, cart, catalog and product page scripts with Alpine.js, without RequireJS, Knockout or jQuery on those pages
+- Add a product gallery viewer with video playback, a price popup and recently viewed widgets
+- Replace the reCAPTCHA, date of birth and password strength widgets without legacy JavaScript
+- Make PayPal Express buttons, review and order completion work without legacy JavaScript, and ask whether to create a billing agreement
+- Make the multishipping checkout work, including gift messages
+- Keep legacy scripts on pages where the storefront cannot be replaced
+
+### Changed
+- BREAKING: Activate the replacement only when all required modules are enabled and the storefront can be fully replaced; otherwise plain Luma stays active
+- BREAKING: Require the strict CSP companion modules and the Loki Checkout core and Luma modules
+- BREAKING: Ignore configured themes that do not derive from Magento Blank or Luma, and drop the renamed Loki/base theme from the defaults
+- BREAKING: Remove the AddJsComponents observer and the RequestConfig class
+- Batch private section requests and reload only the sections that were invalidated
+
+### Fixed
+- Fix the minicart (price, options, image, subtotal, edit and remove), order cancellation (also on Magento 2.4.7), tracking links, guest order lookup and the success page registration
+- Keep messages of redirected requests and form posts from being lost or consumed by a section request
+- Never prefetch links that change state
+- Fix mobile layered navigation, gallery focus and zoom, and image viewer names for keyboard and screen reader users
+
 ## [0.0.30] - 26 November 2026
 ### Removed
 - Drop support for PHP 8.1
