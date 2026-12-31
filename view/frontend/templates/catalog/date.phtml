@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+/** @version 1.0.0 */
+
 $option = $block->getOption();
 $id = (int) $option->getId();
 $values = (array) $block->getProduct()->getPreconfiguredValues()->getData('options/' . $id);

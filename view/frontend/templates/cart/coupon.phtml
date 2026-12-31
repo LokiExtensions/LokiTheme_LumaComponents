@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+/** @version 1.0.0 */
+
 $coupon = (string)$block->getCouponCode();
 ?>
 <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('checkout/cart/couponPost')) ?>">

@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+/** @version 1.0.0 */
+
 $config = $block->getData('viewModel')->decode($block->getGiftOptionsConfigJson());
 $items = $config['giftMessage']['itemLevel'] ?? [];
 $items = is_array($items) ? $items : [];
