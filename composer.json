@@ -29,9 +29,11 @@
     "require-dev": {
         "ext-json": "*",
         "giorgiosironi/eris": "^0.14.1 || ^1.0",
+        "loki/magento2-functional-tests": "@dev",
         "magento/module-multishipping": "^100.4",
         "magento/module-payment": "^100.4",
-        "phpunit/phpunit": "^9.6 || ^10.5"
+        "phpunit/phpunit": "^9.6 || ^10.5",
+        "yireo/magento2-integration-test-helper": "~0.0"
     },
     "suggest": {
         "magento/module-gift-message": "Keep gift messages working in multishipping without legacy JavaScript",
@@ -56,5 +58,15 @@
     "keywords": [
         "loki-theme",
         "loki-experimental"
-    ]
+    ],
+    "archive": {
+        "exclude": [
+            ".github",
+            ".gitlab-ci",
+            ".gitlab-ci.yml",
+            ".gitlab-ci-local-env",
+            "Test",
+            "MODULE.json"
+        ]
+    }
 }
