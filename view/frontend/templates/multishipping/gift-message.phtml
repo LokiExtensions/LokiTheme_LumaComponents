@@ -36,11 +36,11 @@ if (!$forms) {
         $id = 'gift-message-' . $form['type'] . '-' . (int)$form['id'];
         $message = $form['message'];
         $values = [
-            'from' => [__('From'), trim((string)$message->getSender()) ?: $block->getDefaultFrom()],
-            'to' => [__('To'), trim((string)$message->getRecipient()) ?: $block->getDefaultTo()],
+            'from' => [__('From'), trim((string)$message->getSender(), " \f\n\r\t\v\x00") ?: $block->getDefaultFrom()],
+            'to' => [__('To'), trim((string)$message->getRecipient(), " \f\n\r\t\v\x00") ?: $block->getDefaultTo()],
         ];
         ?>
-        <details<?= trim((string)$message->getMessage()) !== '' ? ' open' : '' ?>>
+        <details<?= trim((string)$message->getMessage(), " \f\n\r\t\v\x00") !== '' ? ' open' : '' ?>>
             <summary><?= $escaper->escapeHtml($form['title']) ?></summary>
             <?php if ($form['type'] === 'quote_address_item'): ?>
                 <input type="hidden" name="<?= $escaper->escapeHtmlAttr($name . '[address]') ?>"

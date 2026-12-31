@@ -56,7 +56,7 @@ class PayPalShortcutTest extends TestCase
 
     public function testInContextProductShortcutRespectsProductPageVisibility(): void
     {
-        $this->assertSame('', trim($this->render(['is_in_catalog_product' => true], '', false)));
+        $this->assertSame('', trim($this->render(['is_in_catalog_product' => true], '', false), " \f\n\r\t\v\x00"));
         $this->assertStringContainsString(
             'name="return_url"',
             $this->render(['is_in_catalog_product' => true], '', true)
